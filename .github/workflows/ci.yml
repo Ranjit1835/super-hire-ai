@@ -32,10 +32,8 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check edge functions
-        # referral has a pre-existing B2C type error (B2C is frozen; reported, not fixed here).
         run: |
           for f in supabase/functions/*/index.ts; do
-            case "$f" in */referral/*) continue;; esac
             deno check "$f" || exit 1
           done
       - name: Production build (B2B flag off)

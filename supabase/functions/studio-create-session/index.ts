@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { recordReferralCommission } from "../_shared/fulfil-payment.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -147,6 +148,8 @@ serve(async (req) => {
 
       if (!payment) {
         console.error(`[STUDIO SESSION] Payment record not found for order ${razorpayOrderId}`);
+      } else {
+        await recordReferralCommission(admin, payment.id);
       }
 
       // Calculate expiry

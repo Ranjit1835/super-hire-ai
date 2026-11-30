@@ -1,7 +1,7 @@
 // The price list (landing and /pricing), recruiter's-desk style: rows, not cards. Prices come from
 // src/config/pricing.ts in the visitor's currency.
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCurrency } from "@/hooks/useCurrency";
 import { authUrlFor } from "@/lib/safe-redirect";
@@ -84,6 +84,17 @@ export function PriceList({ onCheckResume, initialPlan = null }: { onCheckResume
         Want about 150 applications? <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => buy("AUTO_APPLY_PRO")}>Choose Pro ({pricing.AUTO_APPLY_PRO.display})</button>.
         {" "}Students: <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => buy("PRO_STUDENT_MONTH")}>Student Pro ({pricing.PRO_STUDENT_MONTH.display})</button>.
       </p>
+
+      <div className="mt-12 border-t border-border pt-6">
+        <p className="text-lg">
+          Know someone job hunting?{" "}
+          <Link to={user ? "/dashboard#referral" : authUrlFor("/dashboard")} className="text-primary font-semibold underline underline-offset-4">
+            Share your link and earn 25%
+          </Link>{" "}
+          of what they buy in their first year.
+        </p>
+        <p className="text-sm text-muted-foreground mt-1">10% on done-for-you services. Paid by UPI or PayPal once you reach ₹500 / $10.</p>
+      </div>
 
       <PlanCheckout plan={plan} onClose={() => setPlan(null)} />
     </div>

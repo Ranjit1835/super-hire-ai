@@ -1,97 +1,140 @@
-import { useEffect, useState } from "react";
+// Dashboard referral panel: your link, the programme terms, what you've earned and a payout request.
+// Earnings are read straight from referral_commissions / referral_payouts (RLS: your own rows only).
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Copy, Check, Gift, Users } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Copy, Check, Gift } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
+import { formatPrice, type Currency } from "@/config/pricing";
+import { MIN_PAYOUT, referralLink } from "@/lib/referral";
 
-interface ReferralInfo {
-  referral_code: string;
-  referral_credits: number;
-  referral_count: number;
-  successful_count: number;
+interface Commission { currency: Currency; amount: number; status: "held" | "requested" | "paid" | "reversed"; available_at: string }
+interface Payout { id: string; currency: Currency; amount: number; method: string; status: string; created_at: string; admin_note: string | null }
+
+// These tables aren't in the generated Supabase types yet.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = supabase as any;
+
+export function summarise(rows: Commission[], now = Date.now()) {
+  const empty = () => ({ waiting: 0, available: 0, requested: 0, paid: 0 });
+  const out: Record<Currency, ReturnType<typeof empty>> = { INR: empty(), USD: empty() };
+  for (const r of rows) {
+    const b = out[r.currency];
+    if (!b) continue;
+    if (r.status === "held") {
+      if (new Date(r.available_at).getTime() <= now) b.available += r.amount;
+      else b.waiting += r.amount;
+    } else if (r.status === "requested") b.requested += r.amount;
+    else if (r.status === "paid") b.paid += r.amount;
+  }
+  return out;
 }
 
 export function ReferralWidget() {
   const { user } = useAuth();
-  const [info, setInfo] = useState<ReferralInfo | null>(null);
+  const { toast } = useToast();
+  const [code, setCode] = useState<string | null>(null);
+  const [count, setCount] = useState(0);
+  const [rows, setRows] = useState<Commission[]>([]);
+  const [payouts, setPayouts] = useState<Payout[]>([]);
   const [copied, setCopied] = useState(false);
+  const [method, setMethod] = useState<"upi" | "paypal">("upi");
+  const [dest, setDest] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
+  const load = async () => {
     if (!user) return;
-    supabase.functions.invoke("referral", {
-      body: { action: "get_referral_info", user_id: user.id }
-    }).then(({ data, error }) => {
-      if (error) console.error("Referral widget error:", error);
-      if (data) setInfo(data);
-    });
-  }, [user]);
+    const [info, comm, pay] = await Promise.all([
+      supabase.functions.invoke("referral", { body: { action: "info" } }),
+      db.from("referral_commissions").select("currency, amount, status, available_at").eq("referrer_user_id", user.id),
+      db.from("referral_payouts").select("id, currency, amount, method, status, created_at, admin_note").eq("user_id", user.id).order("created_at", { ascending: false }),
+    ]);
+    if (info.data) { setCode(info.data.referral_code); setCount(info.data.referred_count ?? 0); }
+    setRows((comm.data as Commission[]) ?? []);
+    setPayouts((pay.data as Payout[]) ?? []);
+  };
+  useEffect(() => { void load(); }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const referralUrl = info
-    ? `https://hiresume.in/?ref=${info.referral_code}&utm_source=referral&utm_medium=personal`
-    : "";
+  const totals = useMemo(() => summarise(rows), [rows]);
+  const link = code ? referralLink(code) : "";
+  const payable = (["INR", "USD"] as Currency[]).find((c) => totals[c].available >= MIN_PAYOUT[c]);
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(referralUrl);
+  const copy = () => {
+    void navigator.clipboard.writeText(link);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const shareWhatsApp = () => {
-    const msg = `Hey! I've been using HiResume to improve my ATS score — it's amazing for job seekers! Sign up with my link and check your resume free 🚀\n${referralUrl}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+  const requestPayout = async () => {
+    if (!payable) return;
+    setBusy(true);
+    const { error } = await db.rpc("request_referral_payout", { p_currency: payable, p_method: method, p_destination: dest });
+    setBusy(false);
+    if (error) toast({ title: "Couldn't request payout", description: error.message, variant: "destructive" });
+    else { toast({ title: "Payout requested", description: "We'll send it and mark it paid here." }); setDest(""); void load(); }
   };
 
-  if (!info) return null;
-
   return (
-    <Card className="border border-purple-500/20 bg-card/60">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base flex items-center gap-2">
-          <Gift className="h-4 w-4 text-purple-400" />
-          Refer &amp; Earn Free Resume Fix
-        </CardTitle>
-        <p className="text-xs text-muted-foreground">Share your link. When a friend runs their first analysis, you both win — you get a free resume fix credit.</p>
+    <Card id="referral" className="glass scroll-mt-24">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base"><Gift className="h-4 w-4 text-primary" /> Refer friends, earn 25%</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
-        {/* Stats row */}
-        <div className="flex gap-4">
-          <div className="text-center">
-            <div className="text-xl font-bold text-purple-400">{info.referral_count}</div>
-            <div className="text-xs text-muted-foreground">Referred</div>
-          </div>
-          <div className="text-center">
-            <div className="text-xl font-bold text-green-400">{info.successful_count}</div>
-            <div className="text-xs text-muted-foreground">Activated</div>
-          </div>
-          <div className="text-center">
-            <div className="text-xl font-bold text-yellow-400">{info.referral_credits}</div>
-            <div className="text-xs text-muted-foreground">Credits</div>
-          </div>
-        </div>
+      <CardContent className="space-y-5 text-sm">
+        <p className="text-muted-foreground">
+          Share your link. You earn 25% of everything a friend you refer buys in their first 12 months (10% on done-for-you
+          services). Each earning is held 30 days, then you can ask for a payout once it reaches ₹500 or $10: UPI in India,
+          PayPal elsewhere.
+        </p>
 
-        {info.referral_credits > 0 && (
-          <Badge variant="secondary" className="bg-green-500/10 text-green-400 border-green-500/30">
-            🎉 You have {info.referral_credits} free fix credit{info.referral_credits > 1 ? "s" : ""}!
-          </Badge>
-        )}
-
-        {/* Referral link */}
         <div className="flex gap-2">
-          <div className="flex-1 text-xs bg-muted/50 border border-border rounded px-2 py-1.5 font-mono truncate text-muted-foreground">
-            {referralUrl}
-          </div>
-          <Button variant="outline" size="sm" onClick={copyLink} className="shrink-0 gap-1">
-            {copied ? <Check className="h-3 w-3 text-green-400" /> : <Copy className="h-3 w-3" />}
-            {copied ? "Copied" : "Copy"}
+          <Input readOnly value={link || "Loading…"} aria-label="Your referral link" className="font-mono text-xs" />
+          <Button type="button" variant="outline" onClick={copy} disabled={!link} aria-label="Copy referral link">
+            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           </Button>
         </div>
 
-        <Button variant="outline" size="sm" onClick={shareWhatsApp} className="w-full gap-2 border-green-500/30 text-green-400 hover:bg-green-500/10">
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          Share on WhatsApp
-        </Button>
+        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div><dt className="text-muted-foreground">Friends referred</dt><dd className="text-lg font-semibold">{count}</dd></div>
+          {(["INR", "USD"] as Currency[]).filter((c) => c === "INR" || rows.some((r) => r.currency === c)).flatMap((c) => [
+            <div key={`${c}-w`}><dt className="text-muted-foreground">Held ({c})</dt><dd className="text-lg font-semibold">{formatPrice(totals[c].waiting, c)}</dd></div>,
+            <div key={`${c}-a`}><dt className="text-muted-foreground">Available ({c})</dt><dd className="text-lg font-semibold">{formatPrice(totals[c].available, c)}</dd></div>,
+            <div key={`${c}-p`}><dt className="text-muted-foreground">Paid ({c})</dt><dd className="text-lg font-semibold">{formatPrice(totals[c].paid, c)}</dd></div>,
+          ])}
+        </dl>
+
+        {payable ? (
+          <form className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); void requestPayout(); }}>
+            <div className="grid gap-1">
+              <Label htmlFor="payout-method">Pay me by</Label>
+              <select id="payout-method" value={method} onChange={(e) => setMethod(e.target.value as "upi" | "paypal")} className="h-10 rounded-md border border-border bg-background px-3">
+                <option value="upi">UPI</option>
+                <option value="paypal">PayPal</option>
+              </select>
+            </div>
+            <div className="grid gap-1">
+              <Label htmlFor="payout-dest">{method === "upi" ? "UPI ID" : "PayPal email"}</Label>
+              <Input id="payout-dest" value={dest} onChange={(e) => setDest(e.target.value)} placeholder={method === "upi" ? "name@bank" : "you@example.com"} />
+            </div>
+            <Button type="submit" disabled={busy || dest.trim().length < 3}>Request {formatPrice(totals[payable].available, payable)}</Button>
+          </form>
+        ) : (
+          <p className="text-muted-foreground">Payouts open once your available balance reaches ₹500 or $10.</p>
+        )}
+
+        {payouts.length > 0 && (
+          <ul className="space-y-1">
+            {payouts.map((p) => (
+              <li key={p.id} className="flex flex-wrap justify-between gap-2 border-t border-border/40 pt-2">
+                <span>{new Date(p.created_at).toLocaleDateString()} · {formatPrice(p.amount, p.currency)} by {p.method.toUpperCase()}</span>
+                <span className="text-muted-foreground">{p.status === "requested" ? "Requested" : p.status === "paid" ? "Paid" : "Not paid"}{p.admin_note ? ` · ${p.admin_note}` : ""}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </CardContent>
     </Card>
   );
