@@ -1,27 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { INR_AMOUNTS, PAYMENT_TYPES, USD_AMOUNTS } from "../_shared/prices.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
-// --- Pricing tables (INR in paise, USD in cents) ---
-const INR_AMOUNTS: Record<string, number> = {
-  ONE_TIME_FIX: 9900, RESUME_FIX: 9900,
-  EARLY_BIRD_ACCESS: 149900, UNLIMITED_PLAN: 199900,
-  MOCK_INTERVIEW: 59900, AI_INTERVIEW: 59900,
-  RESUME_BUILDER: 29900, RESUME_BUILD: 29900,
-  COMBO_PLAN: 59900,
-  STUDIO_SINGLE: 14900, STUDIO_WEEKLY: 59900, STUDIO_YEARLY: 249900,
-};
-const USD_AMOUNTS: Record<string, number> = {
-  ONE_TIME_FIX: 400, RESUME_FIX: 400,
-  EARLY_BIRD_ACCESS: 2900, UNLIMITED_PLAN: 3900,
-  MOCK_INTERVIEW: 1900, AI_INTERVIEW: 1900,
-  RESUME_BUILDER: 900, RESUME_BUILD: 900,
-  COMBO_PLAN: 1900,
-  STUDIO_SINGLE: 500, STUDIO_WEEKLY: 1900, STUDIO_YEARLY: 7900,
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -115,9 +98,7 @@ serve(async (req) => {
     let resumeAnalysisId: string | undefined = body.resumeAnalysisId;
     const currency: "INR" | "USD" = body.currency === "USD" ? "USD" : "INR";
 
-    if (!["ONE_TIME_FIX", "EARLY_BIRD_ACCESS", "RESUME_BUILDER", "MOCK_INTERVIEW",
-          "RESUME_FIX", "RESUME_BUILD", "AI_INTERVIEW", "COMBO_PLAN", "UNLIMITED_PLAN",
-          "STUDIO_SINGLE", "STUDIO_WEEKLY", "STUDIO_YEARLY"].includes(paymentType)) {
+    if (!PAYMENT_TYPES.includes(paymentType)) {
       throw new Error("Invalid paymentType");
     }
 
@@ -248,6 +229,18 @@ serve(async (req) => {
       const { data: resume } = await admin.from("resume_analyses").select("id, user_id").eq("id", resumeAnalysisId).single();
       if (!resume || resume.user_id !== user.id) throw new Error("Resume not found");
       if (isUnlimitedPlan) return new Response(JSON.stringify({ alreadyUnlocked: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    // Student Pro: only for someone whose latest resume check reads as a student / fresher resume.
+    if (paymentType === "PRO_STUDENT_MONTH") {
+      const { data: latest } = await admin
+        .from("resume_analyses")
+        .select("resume_type")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (latest?.resume_type !== "STUDENT") throw new Error("Student Pro is for student and fresher resumes. Check your resume first.");
     }
 
     const amountMap = currency === "USD" ? USD_AMOUNTS : INR_AMOUNTS;

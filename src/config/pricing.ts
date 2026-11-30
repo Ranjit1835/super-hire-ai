@@ -16,59 +16,75 @@ export interface PricingTable {
   symbol: string;
   RESUME_FIX: PriceEntry;
   RESUME_BUILD: PriceEntry;
+  // Pricing v2 (2026-11-30)
+  PRO_MONTH: PriceEntry;          // 30-day pass, no auto-renew
+  PRO_STUDENT_MONTH: PriceEntry;
+  INTERVIEW_PACK_5: PriceEntry;
+  PROFILE_OPTIMIZATION: PriceEntry;
+  AUTO_APPLY_STARTER: PriceEntry; // per 30 days
+  AUTO_APPLY_PRO: PriceEntry;     // per 30 days
+  // Studio passes: SINGLE = 7 days, WEEKLY = 30 days, YEARLY = 90 days (keys kept from v1)
+  STUDIO_SINGLE: PriceEntry;
+  STUDIO_WEEKLY: PriceEntry;
+  STUDIO_YEARLY: PriceEntry;
+  // Legacy (no longer on sale on the site; old flows still read them)
   AI_INTERVIEW: PriceEntry;
   COMBO_PLAN: PriceEntry;
   UNLIMITED_PLAN: PriceEntry;
   UNLIMITED_STUDENT: PriceEntry;
-  // Legacy aliases
   ONE_TIME_FIX: PriceEntry;
   RESUME_BUILDER: PriceEntry;
   MOCK_INTERVIEW: PriceEntry;
   EARLY_BIRD_ACCESS: PriceEntry;
-  // Studio plans
-  STUDIO_SINGLE: PriceEntry;
-  STUDIO_WEEKLY: PriceEntry;
-  STUDIO_YEARLY: PriceEntry;
 }
 
+// Must equal supabase/functions/_shared/prices.ts (supabase/tests/unit/prices.test.ts checks).
 const INR_PRICING: PricingTable = {
   currency: "INR",
   symbol: "₹",
-  RESUME_FIX:        { amount: 9900,   display: "₹99" },
-  RESUME_BUILD:      { amount: 29900,  display: "₹299" },
-  AI_INTERVIEW:      { amount: 59900,  display: "₹599" },
-  COMBO_PLAN:        { amount: 59900,  display: "₹599" },
-  UNLIMITED_PLAN:    { amount: 199900, display: "₹1,999" },
-  UNLIMITED_STUDENT: { amount: 149900, display: "₹1,499" },
-  // Legacy aliases (same as above)
-  ONE_TIME_FIX:      { amount: 9900,   display: "₹99" },
-  RESUME_BUILDER:    { amount: 29900,  display: "₹299" },
-  MOCK_INTERVIEW:    { amount: 59900,  display: "₹599" },
-  EARLY_BIRD_ACCESS: { amount: 149900, display: "₹1,499" },
-  // Studio
-  STUDIO_SINGLE:     { amount: 14900,  display: "₹149" },
-  STUDIO_WEEKLY:     { amount: 59900,  display: "₹599" },
-  STUDIO_YEARLY:     { amount: 249900, display: "₹2,499" },
+  RESUME_FIX:           { amount: 9900,   display: "₹99" },
+  RESUME_BUILD:         { amount: 29900,  display: "₹299" },
+  PRO_MONTH:            { amount: 49900,  display: "₹499" },
+  PRO_STUDENT_MONTH:    { amount: 29900,  display: "₹299" },
+  INTERVIEW_PACK_5:     { amount: 39900,  display: "₹399" },
+  PROFILE_OPTIMIZATION: { amount: 149900, display: "₹1,499" },
+  AUTO_APPLY_STARTER:   { amount: 299900, display: "₹2,999" },
+  AUTO_APPLY_PRO:       { amount: 599900, display: "₹5,999" },
+  STUDIO_SINGLE:        { amount: 14900,  display: "₹149" },
+  STUDIO_WEEKLY:        { amount: 59900,  display: "₹599" },
+  STUDIO_YEARLY:        { amount: 149900, display: "₹1,499" },
+  AI_INTERVIEW:         { amount: 59900,  display: "₹599" },
+  COMBO_PLAN:           { amount: 59900,  display: "₹599" },
+  UNLIMITED_PLAN:       { amount: 199900, display: "₹1,999" },
+  UNLIMITED_STUDENT:    { amount: 149900, display: "₹1,499" },
+  ONE_TIME_FIX:         { amount: 9900,   display: "₹99" },
+  RESUME_BUILDER:       { amount: 29900,  display: "₹299" },
+  MOCK_INTERVIEW:       { amount: 59900,  display: "₹599" },
+  EARLY_BIRD_ACCESS:    { amount: 149900, display: "₹1,499" },
 };
 
 const USD_PRICING: PricingTable = {
   currency: "USD",
   symbol: "$",
-  RESUME_FIX:        { amount: 400,   display: "$4" },
-  RESUME_BUILD:      { amount: 900,   display: "$9" },
-  AI_INTERVIEW:      { amount: 1900,  display: "$19" },
-  COMBO_PLAN:        { amount: 1900,  display: "$19" },
-  UNLIMITED_PLAN:    { amount: 3900,  display: "$39" },
-  UNLIMITED_STUDENT: { amount: 2900,  display: "$29" },
-  // Legacy aliases
-  ONE_TIME_FIX:      { amount: 400,   display: "$4" },
-  RESUME_BUILDER:    { amount: 900,   display: "$9" },
-  MOCK_INTERVIEW:    { amount: 1900,  display: "$19" },
-  EARLY_BIRD_ACCESS: { amount: 2900,  display: "$29" },
-  // Studio
-  STUDIO_SINGLE:     { amount: 500,   display: "$5" },
-  STUDIO_WEEKLY:     { amount: 1900,  display: "$19" },
-  STUDIO_YEARLY:     { amount: 7900,  display: "$79" },
+  RESUME_FIX:           { amount: 899,   display: "$8.99" },
+  RESUME_BUILD:         { amount: 899,   display: "$8.99" },
+  PRO_MONTH:            { amount: 2399,  display: "$23.99" },
+  PRO_STUDENT_MONTH:    { amount: 1499,  display: "$14.99" },
+  INTERVIEW_PACK_5:     { amount: 1499,  display: "$14.99" },
+  PROFILE_OPTIMIZATION: { amount: 4899,  display: "$48.99" },
+  AUTO_APPLY_STARTER:   { amount: 9899,  display: "$98.99" },
+  AUTO_APPLY_PRO:       { amount: 17899, display: "$178.99" },
+  STUDIO_SINGLE:        { amount: 899,   display: "$8.99" },
+  STUDIO_WEEKLY:        { amount: 1899,  display: "$18.99" },
+  STUDIO_YEARLY:        { amount: 4499,  display: "$44.99" },
+  AI_INTERVIEW:         { amount: 1900,  display: "$19" },
+  COMBO_PLAN:           { amount: 1900,  display: "$19" },
+  UNLIMITED_PLAN:       { amount: 3900,  display: "$39" },
+  UNLIMITED_STUDENT:    { amount: 2900,  display: "$29" },
+  ONE_TIME_FIX:         { amount: 899,   display: "$8.99" },
+  RESUME_BUILDER:       { amount: 899,   display: "$8.99" },
+  MOCK_INTERVIEW:       { amount: 1900,  display: "$19" },
+  EARLY_BIRD_ACCESS:    { amount: 2900,  display: "$29" },
 };
 
 export const PRICING: Record<Currency, PricingTable> = {
@@ -102,5 +118,5 @@ export function formatPrice(amount: number, currency: Currency): string {
   if (currency === "INR" && value >= 1000) {
     return `${symbol}${value.toLocaleString("en-IN")}`;
   }
-  return `${symbol}${value}`;
+  return `${symbol}${Number.isInteger(value) ? value : value.toFixed(2)}`;
 }

@@ -5,6 +5,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fulfilPayment, type FulfilablePayment } from "../../functions/_shared/fulfil-payment";
+import { PAYMENT_TYPES } from "../../functions/_shared/prices";
 
 type Row = Record<string, unknown>;
 
@@ -15,6 +16,7 @@ function fakeAdmin(failRpc = false) {
     resume_analyses: [{ id: "resume", is_paid_fix_unlocked: false }],
     resume_builders: [{ id: "build", is_paid: false }],
     guest_analyses: [{ id: "guest", fix_paid_at: null, expires_at: "2026-12-07T00:00:00.000Z" }],
+    service_orders: [],
   };
   const from = (table: string) => {
     const filters: ((r: Row) => boolean)[] = [];
@@ -26,6 +28,7 @@ function fakeAdmin(failRpc = false) {
     };
     const q = {
       update(v: Row) { patch = v; return q; },
+      insert(v: Row) { tables[table].push({ ...v }); return q; },
       select() { return q; },
       eq(c: string, v: unknown) { filters.push((r) => r[c] === v); return q; },
       is(c: string, v: unknown) { filters.push((r) => (r[c] ?? null) === v); return q; },
@@ -47,6 +50,51 @@ function fakeAdmin(failRpc = false) {
 
 const paymentOf = (payment_type: string): FulfilablePayment => ({
   id: "pay", user_id: "u", payment_type, resume_analysis_id: "resume", resume_builder_id: "build",
+});
+
+describe("fulfilPayment — pricing v2", () => {
+  const now = new Date("2026-11-30T00:00:00Z");
+
+  it("gives Pro 30 days of early-bird access and plan PRO", async () => {
+    const admin = fakeAdmin();
+    await fulfilPayment(admin, paymentOf("PRO_MONTH"), now);
+    expect(admin.tables.profiles[0]).toMatchObject({
+      plan_type: "PRO", plan_expiry_date: "2026-12-30T00:00:00.000Z",
+      early_bird_active: true, early_bird_expiry_date: "2026-12-30T00:00:00.000Z",
+    });
+  });
+
+  it("adds 30 days to the end of an active Pro pass", async () => {
+    const admin = fakeAdmin();
+    Object.assign(admin.tables.profiles[0], { plan_type: "PRO", plan_expiry_date: "2026-12-10T00:00:00.000Z", early_bird_expiry_date: "2026-12-10T00:00:00.000Z" });
+    await fulfilPayment(admin, paymentOf("PRO_STUDENT_MONTH"), now);
+    expect(admin.tables.profiles[0].early_bird_expiry_date).toBe("2027-01-09T00:00:00.000Z");
+  });
+
+  it("never downgrades an active yearly Unlimited plan", async () => {
+    const admin = fakeAdmin();
+    Object.assign(admin.tables.profiles[0], { plan_type: "UNLIMITED", plan_expiry_date: "2027-06-01T00:00:00.000Z" });
+    await fulfilPayment(admin, paymentOf("PRO_MONTH"), now);
+    expect(admin.tables.profiles[0]).toMatchObject({ plan_type: "UNLIMITED", plan_expiry_date: "2027-06-01T00:00:00.000Z" });
+  });
+
+  it("gives the interview pack five credits", async () => {
+    const admin = fakeAdmin();
+    await fulfilPayment(admin, paymentOf("INTERVIEW_PACK_5"), now);
+    expect(admin.tables.profiles[0].interview_credits).toBe(5);
+  });
+
+  it("opens a service order awaiting intake; auto-apply runs 30 days", async () => {
+    const admin = fakeAdmin();
+    await fulfilPayment(admin, paymentOf("AUTO_APPLY_STARTER"), now);
+    expect(admin.tables.service_orders).toEqual([{
+      user_id: "u", payment_id: "pay", service_type: "AUTO_APPLY_STARTER", status: "awaiting_intake",
+      period_end: "2026-12-30T00:00:00.000Z",
+    }]);
+    const admin2 = fakeAdmin();
+    await fulfilPayment(admin2, paymentOf("PROFILE_OPTIMIZATION"), now);
+    expect(admin2.tables.service_orders[0]).toMatchObject({ service_type: "PROFILE_OPTIMIZATION", period_end: null });
+  });
 });
 
 describe("fulfilPayment", () => {
@@ -112,9 +160,10 @@ describe("fulfilPayment", () => {
   });
 
   it("delivers something for every product create-payment-order sells", async () => {
+    // create-payment-order sells exactly the keys of _shared/prices.ts (PAYMENT_TYPES).
     const source = readFileSync(join(__dirname, "../../functions/create-payment-order/index.ts"), "utf8");
-    const list = source.match(/if \(!\[([\s\S]*?)\]\.includes\(paymentType\)\)/)?.[1] ?? "";
-    const types = [...list.matchAll(/"([A-Z_]+)"/g)].map((m) => m[1]);
+    expect(source).toContain("PAYMENT_TYPES.includes(paymentType)");
+    const types = PAYMENT_TYPES;
     expect(types.length).toBeGreaterThan(5);
 
     for (const type of types.filter((t) => !t.startsWith("STUDIO_"))) { // Studio: studio-create-session
@@ -124,7 +173,9 @@ describe("fulfilPayment", () => {
         admin.tables.resume_analyses[0].is_paid_fix_unlocked === true ||
         admin.tables.resume_builders[0].is_paid === true ||
         admin.tables.profiles[0].plan_type === "UNLIMITED" ||
-        admin.tables.profiles[0].interview_credits === 1;
+        admin.tables.profiles[0].plan_type === "PRO" ||
+        (admin.tables.profiles[0].interview_credits as number) >= 1 ||
+        admin.tables.service_orders.length === 1;
       expect(delivered, `${type} delivers nothing`).toBe(true);
     }
     expect(types).toEqual(expect.arrayContaining(["STUDIO_SINGLE", "STUDIO_WEEKLY", "STUDIO_YEARLY"]));

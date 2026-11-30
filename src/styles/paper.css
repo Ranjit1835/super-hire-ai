@@ -1,0 +1,32 @@
+/* "Recruiter's desk" theme (owner picked direction B, 2026-11-30): warm paper, ink, one red pen.
+   Scoped to .theme-paper so only the landing and pricing pages change; the shared shadcn variables
+   are overridden inside it, so the site header, footer and UI components follow automatically.
+   Contrast: ink on paper 15:1, muted 6.6:1, red pen 6.1:1 (all pass 4.5:1). */
+.theme-paper {
+  --background: 40 47% 94%;      /* #F6F1E7 paper */
+  --foreground: 40 12% 10%;      /* #1D1B17 ink */
+  --card: 0 0% 100%;
+  --card-foreground: 40 12% 10%;
+  --popover: 40 47% 97%;
+  --popover-foreground: 40 12% 10%;
+  --primary: 7 74% 41%;          /* #B42D1B red pen */
+  --primary-foreground: 40 47% 96%;
+  --secondary: 40 34% 89%;       /* #EFE8DA band */
+  --secondary-foreground: 40 12% 10%;
+  --muted: 40 34% 89%;
+  --muted-foreground: 37 10% 33%; /* #5E574C */
+  --accent: 40 34% 89%;
+  --accent-foreground: 40 12% 10%;
+  --border: 39 25% 80%;          /* #D9D0BF */
+  --input: 39 25% 72%;
+  --ring: 7 74% 41%;
+  --success: 152 55% 28%;
+  --warning: 28 80% 38%;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+.theme-paper .font-display { font-family: 'Newsreader', 'Libre Caslon Text', Georgia, serif; }
+.theme-paper .font-hand { font-family: 'Caveat', 'Segoe Print', cursive; }
+.theme-paper .pen-circle { border: 2px solid hsl(var(--primary)); border-radius: 22px 14px 18px 12px; }
+.theme-paper .pen-underline { text-decoration: underline wavy hsl(var(--primary)); text-underline-offset: 4px; }

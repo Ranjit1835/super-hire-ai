@@ -151,14 +151,11 @@ serve(async (req) => {
 
       // Calculate expiry
       const now = Date.now();
-      let expiresAt: string;
-      if (passType === "single") {
-        expiresAt = new Date(now + 24 * 60 * 60 * 1000).toISOString();
-      } else if (passType === "weekly") {
-        expiresAt = new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString();
-      } else {
-        expiresAt = new Date(now + 365 * 24 * 60 * 60 * 1000).toISOString();
-      }
+      // Pricing v2 (2026-11-30): the pass keys kept their names; single = 7 days, weekly = 30 days,
+      // yearly = 90 days (see _shared/prices.ts).
+      const DAY = 24 * 60 * 60 * 1000;
+      const days = passType === "single" ? 7 : passType === "weekly" ? 30 : 90;
+      const expiresAt = new Date(now + days * DAY).toISOString();
 
       const { data: session, error: sessionErr } = await admin
         .from("studio_sessions")

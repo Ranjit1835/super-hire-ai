@@ -33,6 +33,7 @@ function useWorkspaceLinks(): { href: string; label: string; icon: typeof Buildi
   if (B2B_ENABLED && !staff.length && student) links.push({ href: "/learn/v1", label: "My placements", icon: Building2 });
   // With B2B switched off the only admin page is the institution-enquiries inbox (fed by the B2C college page).
   if (isSuper.data) links.push({ href: B2B_ENABLED ? "/admin/orgs" : "/admin/enquiries", label: "Super admin", icon: Shield });
+  if (isSuper.data) links.push({ href: "/admin/service-orders", label: "Service orders", icon: Shield });
   return links;
 }
 
@@ -88,7 +89,13 @@ function AccountMenu() {
  * @param spacer Reserve the header's height in the page flow. App pages need it; marketing pages
  *               already leave room for the fixed header in their own top padding.
  */
-export function SiteHeader({ spacer = false }: { spacer?: boolean }) {
+export function SiteHeader({ spacer = false, variant = "default" }: { spacer?: boolean; variant?: "default" | "paper" }) {
+  // "paper": the light recruiter's-desk look of the landing and pricing pages (src/styles/paper.css).
+  const paper = variant === "paper";
+  const bar = paper ? "bg-background/95 backdrop-blur border-b border-border" : "glass-strong border-b border-border/30";
+  const hover = paper ? "hover:bg-black/5" : "hover:bg-white/5";
+  const activeBg = paper ? "bg-black/[0.06]" : "bg-white/10";
+  const cta = paper ? "bg-foreground text-background hover:bg-foreground/90 border-0" : "bg-gradient-to-r from-violet-600 to-cyan-600 border-0";
   const { user, loading, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -99,7 +106,7 @@ export function SiteHeader({ spacer = false }: { spacer?: boolean }) {
 
   return (
     <>
-      <header className={`fixed top-0 inset-x-0 z-50 glass-strong border-b border-border/30 ${HEADER_HEIGHT_CLASS}`}>
+      <header className={`fixed top-0 inset-x-0 z-50 ${bar} ${HEADER_HEIGHT_CLASS}`}>
         <div className="container h-full flex items-center justify-between gap-4 px-4">
           <Link to={user ? "/dashboard" : "/"} className="flex items-center gap-2 shrink-0" aria-label="HiResume home">
             <img src="/logo.svg" alt="" className="h-8 w-8 rounded-lg" />
@@ -114,8 +121,8 @@ export function SiteHeader({ spacer = false }: { spacer?: boolean }) {
                 aria-current={isActive(l, location.pathname) ? "page" : undefined}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   isActive(l, location.pathname)
-                    ? "text-foreground bg-white/10"
-                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                    ? `text-foreground ${activeBg}`
+                    : `text-muted-foreground hover:text-foreground ${hover}`
                 }`}
               >
                 {l.label}
@@ -133,18 +140,18 @@ export function SiteHeader({ spacer = false }: { spacer?: boolean }) {
               <>
                 <Link
                   to={authUrlFor(here)}
-                  className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
+                  className={`hidden sm:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground ${hover} transition-colors`}
                 >
                   Sign in
                 </Link>
-                <Button asChild size="sm" className="hidden sm:inline-flex bg-gradient-to-r from-violet-600 to-cyan-600 border-0 shadow-lg shadow-violet-500/20">
+                <Button asChild size="sm" className={`hidden sm:inline-flex ${cta} ${paper ? "" : "shadow-lg shadow-violet-500/20"}`}>
                   <Link to="/auth">Get started <ArrowRight className="h-4 w-4 ml-1" /></Link>
                 </Button>
               </>
             )}
             <button
               onClick={() => setOpen((o) => !o)}
-              className="lg:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
+              className={`lg:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground ${hover} transition-colors`}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="site-menu"
@@ -159,7 +166,7 @@ export function SiteHeader({ spacer = false }: { spacer?: boolean }) {
         <nav
           id="site-menu"
           aria-label="Main"
-          className="fixed top-16 inset-x-0 z-[49] glass-strong border-b border-border/30 shadow-2xl lg:hidden max-h-[calc(100vh-4rem)] overflow-y-auto"
+          className={`fixed top-16 inset-x-0 z-[49] ${bar} shadow-2xl lg:hidden max-h-[calc(100vh-4rem)] overflow-y-auto`}
         >
           <div className="p-3 space-y-1">
             {[...links, ...(user ? [...workspaces, ...ACCOUNT_NAV] : [])].map((l) => (
@@ -168,7 +175,7 @@ export function SiteHeader({ spacer = false }: { spacer?: boolean }) {
                 to={l.href}
                 onClick={() => setOpen(false)}
                 className={`block px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
-                  isActive(l, location.pathname) ? "text-foreground bg-violet-500/10" : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                  isActive(l, location.pathname) ? `text-foreground ${paper ? activeBg : "bg-violet-500/10"}` : `text-muted-foreground hover:text-foreground ${hover}`
                 }`}
               >
                 {l.label}
@@ -189,7 +196,7 @@ export function SiteHeader({ spacer = false }: { spacer?: boolean }) {
                   <Button asChild variant="outline" size="sm" className="flex-1">
                     <Link to={authUrlFor(here)} onClick={() => setOpen(false)}>Sign in</Link>
                   </Button>
-                  <Button asChild size="sm" className="flex-1 bg-gradient-to-r from-violet-600 to-cyan-600 border-0">
+                  <Button asChild size="sm" className={`flex-1 ${cta}`}>
                     <Link to="/auth" onClick={() => setOpen(false)}>Get started</Link>
                   </Button>
                 </>
