@@ -43,8 +43,8 @@ export default function Landing() {
 
   if (failure && !processing) {
     return (
-      <div className="min-h-screen bg-background">
-        <PublicNavbar />
+      <div className="theme-paper min-h-screen">
+        <SiteHeader variant="paper" />
         <main className="pt-32 pb-16 px-4">
           <UploadFailurePanel failure={failure} onRetry={retry} onPickAnother={() => retryInputRef.current?.click()} />
           <input
@@ -62,8 +62,8 @@ export default function Landing() {
 
   if (processing) {
     return (
-      <div className="min-h-screen bg-background">
-        <PublicNavbar />
+      <div className="theme-paper min-h-screen">
+        <SiteHeader variant="paper" />
         <ScanningAnimation />
       </div>
     );

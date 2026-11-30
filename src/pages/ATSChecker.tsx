@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { AnimatedGradientMesh } from "@/components/premium";
 import { SEOHead } from "@/components/SEOHead";
 import { PublicNavbar } from "@/components/PublicNavbar";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { ScanningAnimation } from "@/components/ScanningAnimation";
 import { UploadFailurePanel } from "@/components/UploadFailurePanel";
@@ -40,8 +41,8 @@ export default function ATSChecker() {
 
   if (processing) {
     return (
-      <div className="min-h-screen bg-background">
-        <PublicNavbar />
+      <div className="theme-paper min-h-screen">
+        <SiteHeader variant="paper" />
         <ScanningAnimation />
       </div>
     );

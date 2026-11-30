@@ -175,10 +175,7 @@ export default function Dashboard() {
   /* ── Uploading (scanning) state ────────────────── */
   if (uploading) {
     return (
-      <div className="min-h-screen bg-background">
-        <AnimatedGradientMesh />
-        <ScanningAnimation />
-      </div>
+      <ScanningAnimation />
     );
   }
 
