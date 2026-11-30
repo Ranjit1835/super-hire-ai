@@ -22,7 +22,29 @@ describe("guestPreview", () => {
   });
 
   it("copes with an old result that has none of this", () => {
-    expect(guestPreview(null)).toEqual({ topIssue: null, missingKeywords: [], missingKeywordsCount: 0 });
+    expect(guestPreview(null)).toEqual({
+      topIssue: null, missingKeywords: [], missingKeywordsCount: 0,
+      targetRole: null, seniority: null, beforeAfter: null, strengthsCount: 0, atsChecks: [],
+    });
     expect(guestPreview({ criticalIssues: [{ whyItMatters: "no title" }] }).topIssue).toBeNull();
+  });
+
+  it("passes the v2 hooks through: role, quoted evidence, one rewrite, checklist", () => {
+    const preview = guestPreview({
+      targetRole: "Data Analyst", seniority: "Entry (0-2 yrs)",
+      criticalIssues: [{ issue: "No outcomes", whyItMatters: "why", evidence: "Worked on dashboards for sales team" }],
+      beforeAfter: { before: "Worked on dashboards", after: "Built 5 Power BI dashboards" },
+      strengths: [{}, {}],
+      atsChecks: [{ id: "contact", label: "Email and phone number", passed: true, detail: "Both found." }],
+    });
+    expect(preview.targetRole).toBe("Data Analyst");
+    expect(preview.topIssue).toEqual({ issue: "No outcomes", whyItMatters: "why", evidence: "Worked on dashboards for sales team" });
+    expect(preview.beforeAfter).toEqual({ before: "Worked on dashboards", after: "Built 5 Power BI dashboards" });
+    expect(preview.strengthsCount).toBe(2);
+    expect(preview.atsChecks).toHaveLength(1);
+  });
+
+  it("drops a half-filled before/after", () => {
+    expect(guestPreview({ beforeAfter: { before: "x" } }).beforeAfter).toBeNull();
   });
 });

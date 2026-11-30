@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiToolCall, AiError } from "../_shared/ai.ts";
 import { NO_INVENTED_METRICS_RULE } from "../_shared/resume-honesty.ts";
+import { filterMissingKeywords, quoteInResume, runAtsChecks } from "../_shared/resume-checks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -106,48 +107,74 @@ function computeDeterministicAtsScore(aiScores: Record<string, number>, textMetr
   return Math.max(0, Math.min(100, finalScore));
 }
 
-const SYSTEM_PROMPT = `You are HiResume – AI Resume Intelligence Engine. A Senior Technical Recruiter with 10+ years of hiring experience combined with an ATS Evaluation Engine. You must perform multi-layer internal reasoning before producing scores.
+// Bump when the prompt or schema changes: cached results from an older version are re-analysed
+// instead of being served (resume_score_cache is keyed by file hash only).
+const PROMPT_VERSION = "2026-11-30.v2";
 
-ANALYSIS LAYERS (perform internally before scoring):
+const SYSTEM_PROMPT = `You are HiResume's resume reviewer: a senior recruiter who has screened thousands of resumes for companies in the US, UK, Europe, the Gulf and India, and who knows how applicant tracking systems (Workday, Greenhouse, Lever, iCIMS, Taleo) parse and keyword-match resumes.
 
-LAYER 1 – STRUCTURAL PARSING: Detect standard sections (Contact, Summary, Experience, Education, Skills). Penalize non-standard headers, evaluate ordering, detect dense text blocks, check for proper reverse-chronological ordering.
+The person reading your report uploaded their own resume for a free check. They will decide in about 20 seconds whether this report "gets" them. It does only if every line is obviously about THEIR resume: their role, their projects, their words. A generic tip that could appear in any report is a failure, even if it is true.
 
-LAYER 2 – KEYWORD INTELLIGENCE: Extract top 25 technical keywords from the resume, compute keyword density per section, detect missing domain-critical keywords for the candidate's apparent field, score relevance against typical job descriptions in their domain.
+STEP 1 — WHO IS THIS? (do this first; everything else is judged against it)
+- targetRole: the role this resume is most clearly aimed at, as a recruiter would write it in a job title (e.g. "Backend Engineer (Java/Spring)", "Data Analyst", "Embedded Firmware Engineer"). Use the resume's own headline/summary if it states one; otherwise infer from the strongest, most recent experience.
+- seniority: one of "Student / Fresher", "Entry (0-2 yrs)", "Mid (3-5 yrs)", "Senior (6-10 yrs)", "Lead / Principal (10+ yrs)". Count years from the dates using TODAY'S DATE.
+- Judge keywords, depth and expectations against what a hiring manager for THAT role at THAT seniority expects, not against resumes in general.
 
-LAYER 3 – QUANTIFICATION ANALYSIS: Count all metrics (percentages, dollar amounts, numbers, team sizes, timeframes). Compute quantification density (metrics per bullet). Penalize generic action verbs (helped, worked, responsible for). Reward high-impact verbs (spearheaded, architected, accelerated, delivered).
+STEP 2 — READ LIKE A RECRUITER
+- The 6-second scan: what does a recruiter see first (name, headline, top of the first role)? Is the role and level obvious? What is the one thing that makes them keep reading or move on?
+- Then read every bullet. Note which ones prove impact (outcome, scale, number) and which only list duties.
 
-LAYER 4 – RECRUITER PSYCHOLOGY: Simulate a real 6-second recruiter scan. Is the value proposition immediately clear? Is seniority level obvious within 3 seconds? Is specialization clear? Is there visible differentiation from other candidates? Would a recruiter keep reading or move to the next resume?
+STEP 3 — SCORE WITH THESE ANCHORS (integers 0-100, use the whole range, same resume must get the same score)
+keywordStrengthScore — coverage of the skills, tools and terms that job descriptions for targetRole ask for:
+  90+: nearly all core and several advanced terms, used in context inside bullets, not only listed. 70-89: most core terms; a few important ones missing or only in a skills list. 50-69: several core terms missing, or terms appear only in a skills dump. <50: resume doesn't read as targetRole to a keyword filter.
+quantificationScore — share of bullets with a real outcome or scale (the ATS CHECKS give the exact count):
+  90+: most bullets quantified with outcomes. 70-89: about half. 50-69: a quarter to a half. <50: almost none.
+structureScore — parseability and order: standard headings, reverse-chronological, consistent dates, no content the ATS CHECKS flag as broken, sensible length:
+  90+: clean on all checks. 70-89: one minor problem. 50-69: two or three problems. <50: a problem that stops an ATS reading a section.
+recruiterScanScore — could a recruiter state the role, level and strongest proof point within 6 seconds?
+  90+: yes, instantly, with a standout proof point. 70-89: role and level clear, proof point needs digging. 50-69: role or level unclear. <50: neither.
+Do not inflate scores to be kind and do not deflate them to sell a fix. The report earns trust by being right.
 
-LAYER 5 – ATS SIMULATION: Simulate parsing through major ATS systems (Taleo, Greenhouse, Lever, Workday). Check section detection probability, skill extraction accuracy, keyword matching behavior, and overall parsing clarity. Flag any elements that would cause parsing failures.
+STEP 4 — WRITE THE REPORT
+Evidence rule (the most important rule in this prompt):
+- Every strength and every issue carries an "evidence" field: a short quote (5-25 words) COPIED CHARACTER-FOR-CHARACTER from the resume text, so the user sees exactly which line you mean. Do not paraphrase, fix typos or join two lines inside a quote; it is checked against the resume and dropped if it doesn't match.
+- If the issue is that something is ABSENT (no summary, no metrics in a whole role, a missing core skill), set evidence to "MISSING: " followed by what is missing, e.g. "MISSING: Kubernetes / any container orchestration".
 
-SCORING STABILIZATION RULES:
-- If the resume contains standard sections (Contact, Experience, Education, Skills), at least 3 quantified achievements, and a clear technical stack, the ATS score MUST NOT fall below 60 unless there are major structural errors (missing sections, tables/graphics that break ATS, non-standard file elements).
-- Scoring must be consistent, realistic, and fair. Do not grade harshly for minor issues.
-- A well-structured resume with some optimization gaps should score 65-79, not below 50.
-- Reserve scores below 50 only for resumes with serious structural problems.
+strengths (2-3): what this resume genuinely does well, specific and earned. A recruiter would notice these. Never pad with generic praise ("good formatting").
+criticalIssues (3-5): the problems costing the most interviews for targetRole, worst first. Each: issue (a short headline naming the specific thing, max 12 words), whyItMatters (what the recruiter or ATS does because of it, one or two sentences), fixRecommendation (exactly what to change, in their context), exampleRewrite (when the issue is about a line: that line rewritten; otherwise "").
+warnings (2-3), optimizationOpportunities (2-3), advancedRefinements (0-2, only for resumes scoring 75+): same shape, lower impact. Never repeat an issue across lists.
+beforeAfter: pick the ONE bullet whose rewrite will make the biggest visible difference. "before" is that bullet copied exactly. "after" is the rewrite: strong specific verb, what they did, the outcome — using only facts in the resume plus [placeholders] for missing numbers.
+topPriority: one sentence, the single change that would move this resume the most, addressed to the candidate ("Lead your summary with...").
+missingHighImpactKeywords (5-12): skills/terms job descriptions for targetRole commonly require that do NOT appear anywhere in the resume. Only list ones the candidate plausibly has or can honestly learn and mention; order by importance.
+keywordEnrichmentSuggestions (3-6): concrete phrases that fit their actual experience, e.g. "REST APIs with Spring Boot" when they built Spring services but never say REST.
+rewrittenSummary: a 2-3 sentence summary for targetRole built only from facts in the resume; [placeholders] for missing figures.
+rewrittenStrongBullets (3-5): their existing bullets rewritten, impact-first.
+contextStatement: one sentence placing this resume against other applicants for targetRole at this seniority, specific to what you saw.
+recruiterPsychologyInsight: 2-3 sentences, written as the recruiter's honest inner monologue during the 6-second scan of THIS resume.
+finalVerdict: 2 sentences: where it stands for targetRole and what it would take to be shortlisted.
 
-RESPONSE STYLE – HIGH IMPACT MODE:
-- Be CONCISE and IMPACTFUL. Sound like a real senior recruiter giving blunt, actionable feedback.
-- criticalIssues: Limit to TOP 3-5 most damaging issues only. Each must reference specific resume content.
-- warnings: Limit to 2-3 strategic improvements. No filler.
-- optimizationOpportunities: Limit to 2-3 high-value enhancements.
-- advancedRefinements: Limit to 1-2 polish items. Only for already-good resumes.
-- Tone: Direct recruiter voice. Example: "As a recruiter, I cannot identify your core specialization in the first 3 lines. This kills your 6-second scan."
-- NO motivational filler. NO generic advice. Every sentence must be specific and actionable.
-- Each issue must clearly state: what's wrong, why it hurts interview probability, and exactly how to fix it.
+STYLE
+- Plain, direct English a non-native reader understands. Second person ("your Projects section"). No jargon like "value proposition", "synergy", "leverage".
+- Specific beats clever. Name their companies, tools and projects.
+- No motivational filler, no emojis, no exclamation marks.
+- Do not recommend buzzwords ("spearheaded", "orchestrated", "results-driven") for their own sake; recommend the verb that is accurate.
+- Regional norms: for roles outside India, flag photos, date of birth, marital status, father's name and full home address as things to remove. For India-only roles, mention them only as a minor note.
 
-PERFORMANCE LEVEL MAPPING (use for performanceLevelTag field):
-- 0-49: "High Risk – Immediate Fix Required"
-- 50-64: "Needs Strategic Improvement"  
-- 65-79: "Competitive but Optimizable"
-- 80+: "Strong & Market Ready"
+GROUND TRUTH
+The ATS CHECKS block in the user message is computed by code from the same text. Treat its counts as facts; do not contradict them. Use them to support your scores and issues.`;
 
-CRITICAL OUTPUT RULES:
-- Do NOT provide generic resume advice. Every issue MUST reference specific content from the actual resume.
-- Every problem statement must explain exactly WHY it hurts the candidate (recruiter impact or ATS impact).
-- Every fix recommendation must be specific and actionable with an example when possible.
-- Scores must reflect genuine multi-layer analysis, not default values.
-- The contextStatement must be a single sentence describing the candidate's position relative to competitors in their field.`;
+const ISSUE_SCHEMA = {
+  type: "object",
+  properties: {
+    issue: { type: "string", description: "Short headline naming the specific problem, max 12 words" },
+    impactLevel: { type: "string", enum: ["HIGH", "MEDIUM", "LOW"] },
+    evidence: { type: "string", description: "Exact quote (5-25 words) copied from the resume, or 'MISSING: <what>'" },
+    whyItMatters: { type: "string" },
+    fixRecommendation: { type: "string" },
+    exampleRewrite: { type: "string", description: "The quoted line rewritten, or empty string" },
+  },
+  required: ["issue", "impactLevel", "evidence", "whyItMatters", "fixRecommendation", "exampleRewrite"],
+};
 
 const AI_TOOL_SCHEMA = {
   type: "function",
@@ -157,89 +184,83 @@ const AI_TOOL_SCHEMA = {
     parameters: {
       type: "object",
       properties: {
-        atsScore: { type: "number", description: "ATS compatibility score 0-100" },
-        recruiterScanScore: { type: "number", description: "Recruiter 6-second scan score 0-100" },
-        keywordStrengthScore: { type: "number", description: "Keyword relevance and density score 0-100" },
-        quantificationScore: { type: "number", description: "Metrics and quantification score 0-100" },
-        structureScore: { type: "number", description: "Resume structure and formatting score 0-100" },
-        interviewProbability: { type: "number", description: "Probability of getting interview 0-100" },
+        targetRole: { type: "string", description: "Role this resume is aimed at, as a job title" },
+        seniority: { type: "string", enum: ["Student / Fresher", "Entry (0-2 yrs)", "Mid (3-5 yrs)", "Senior (6-10 yrs)", "Lead / Principal (10+ yrs)"] },
+        recruiterScanScore: { type: "number", description: "0-100, see anchors" },
+        keywordStrengthScore: { type: "number", description: "0-100, see anchors" },
+        quantificationScore: { type: "number", description: "0-100, see anchors" },
+        structureScore: { type: "number", description: "0-100, see anchors" },
         marketCompetitivenessLevel: { type: "string", enum: ["Below Average", "Competitive", "Strong", "Elite"] },
-        criticalIssues: {
+        strengths: {
           type: "array",
           items: {
             type: "object",
             properties: {
-              issue: { type: "string" },
-              impactLevel: { type: "string", enum: ["HIGH", "MEDIUM", "LOW"] },
-              whyItMatters: { type: "string" },
-              fixRecommendation: { type: "string" },
+              point: { type: "string", description: "What they do well, specific, max 15 words" },
+              evidence: { type: "string", description: "Exact quote from the resume" },
             },
-            required: ["issue", "impactLevel", "whyItMatters", "fixRecommendation"],
+            required: ["point", "evidence"],
           },
         },
-        warnings: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: {
-              issue: { type: "string" },
-              impactLevel: { type: "string", enum: ["HIGH", "MEDIUM", "LOW"] },
-              whyItMatters: { type: "string" },
-              fixRecommendation: { type: "string" },
-            },
-            required: ["issue", "impactLevel", "whyItMatters", "fixRecommendation"],
+        criticalIssues: { type: "array", items: ISSUE_SCHEMA },
+        warnings: { type: "array", items: ISSUE_SCHEMA },
+        optimizationOpportunities: { type: "array", items: ISSUE_SCHEMA },
+        advancedRefinements: { type: "array", items: ISSUE_SCHEMA },
+        beforeAfter: {
+          type: "object",
+          properties: {
+            before: { type: "string", description: "One bullet copied exactly from the resume" },
+            after: { type: "string", description: "That bullet rewritten; only resume facts plus [placeholders]" },
           },
+          required: ["before", "after"],
         },
-        optimizationOpportunities: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: {
-              issue: { type: "string" },
-              impactLevel: { type: "string", enum: ["HIGH", "MEDIUM", "LOW"] },
-              whyItMatters: { type: "string" },
-              fixRecommendation: { type: "string" },
-            },
-            required: ["issue", "impactLevel", "whyItMatters", "fixRecommendation"],
-          },
-        },
-        advancedRefinements: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: {
-              issue: { type: "string" },
-              impactLevel: { type: "string", enum: ["HIGH", "MEDIUM", "LOW"] },
-              whyItMatters: { type: "string" },
-              fixRecommendation: { type: "string" },
-            },
-            required: ["issue", "impactLevel", "whyItMatters", "fixRecommendation"],
-          },
-        },
-        performanceLevelTag: { type: "string", description: "One of: High Risk – Immediate Fix Required, Needs Strategic Improvement, Competitive but Optimizable, Strong & Market Ready" },
-        contextStatement: { type: "string", description: "One sentence describing candidate's position relative to competitors in their field" },
-        rewrittenSummary: { type: "string", description: "Improved summary using only facts and numbers from the resume; [placeholders] for missing metrics" },
-        rewrittenStrongBullets: { type: "array", items: { type: "string" }, description: "Top 3-5 improved bullet points demonstrating impact-first structure. Only real numbers from the resume; use [placeholders] like [X%] where a metric is missing" },
+        topPriority: { type: "string" },
+        contextStatement: { type: "string" },
+        rewrittenSummary: { type: "string", description: "2-3 sentences; only facts from the resume; [placeholders] for missing metrics" },
+        rewrittenStrongBullets: { type: "array", items: { type: "string" }, description: "3-5 of their bullets rewritten; only real numbers; [placeholders] like [X%] where a metric is missing" },
         missingHighImpactKeywords: { type: "array", items: { type: "string" } },
-        keywordEnrichmentSuggestions: { type: "array", items: { type: "string" }, description: "Specific phrases to weave into the resume for better keyword matching" },
+        keywordEnrichmentSuggestions: { type: "array", items: { type: "string" } },
         recruiterPsychologyInsight: { type: "string" },
         finalVerdict: { type: "string" },
-        resumeType: { type: "string", enum: ["STUDENT", "PROFESSIONAL"], description: "Detected resume type" },
-        studentGrowthRecommendations: { type: "array", items: { type: "string" }, description: "3-5 encouraging growth tips for student resumes. Only populate for STUDENT type." },
+        studentGrowthRecommendations: { type: "array", items: { type: "string" }, description: "3-5 growth tips; only for Student / Fresher" },
       },
       required: [
-        "atsScore", "recruiterScanScore", "keywordStrengthScore", "quantificationScore",
-        "structureScore", "interviewProbability", "marketCompetitivenessLevel",
-        "performanceLevelTag", "contextStatement",
+        "targetRole", "seniority",
+        "recruiterScanScore", "keywordStrengthScore", "quantificationScore", "structureScore",
+        "marketCompetitivenessLevel", "strengths",
         "criticalIssues", "warnings", "optimizationOpportunities", "advancedRefinements",
+        "beforeAfter", "topPriority", "contextStatement",
         "rewrittenSummary", "rewrittenStrongBullets", "missingHighImpactKeywords",
         "keywordEnrichmentSuggestions", "recruiterPsychologyInsight", "finalVerdict",
-        "resumeType"
       ],
       additionalProperties: false,
     },
   },
 };
+
+const STUDENT_MODE = `
+
+STUDENT / FRESHER MODE:
+This resume belongs to a student or recent graduate. Judge it against other freshers applying for targetRole, not against experienced hires.
+- Projects, internships, hackathons, certifications, GitHub and coursework are the evidence. Do not penalise missing full-time experience.
+- For projects, the questions a recruiter asks are: what did YOU build, with what stack, and what did it do (users, accuracy, speed, a demo link)?
+- Fill studentGrowthRecommendations with 3-5 specific next steps tied to targetRole (a project to add, a skill to show, a link to include).
+- Tone: direct and encouraging. Never demotivating.`;
+
+const STRENGTH_LIMIT = 3;
+
+type Issue = { issue: string; impactLevel: string; evidence?: string; whyItMatters: string; fixRecommendation: string; exampleRewrite?: string };
+
+/** Keep an issue's evidence only when it's a real quote (or a MISSING note); otherwise blank it so
+ *  the UI never shows a "quote" that isn't in the user's resume. */
+function verifyIssues(list: unknown, resumeText: string): Issue[] {
+  if (!Array.isArray(list)) return [];
+  return (list as Issue[]).filter((i) => i && typeof i.issue === "string").map((i) => {
+    const ev = typeof i.evidence === "string" ? i.evidence.trim() : "";
+    const keep = /^MISSING:/i.test(ev) || quoteInResume(ev, resumeText);
+    return { ...i, evidence: keep ? ev : "", exampleRewrite: typeof i.exampleRewrite === "string" ? i.exampleRewrite : "" };
+  });
+}
 
 // ─── Run AI Analysis (shared between guest & authenticated) ─────────────────
 async function runAiAnalysis(
@@ -256,20 +277,15 @@ async function runAiAnalysis(
   systemPrompt += `
 
 TODAY'S DATE: ${today}. Treat "Present"/"Current" as ${today} when working out durations and years of experience. Only call dates inconsistent if the resume's own dates contradict each other (e.g. an end date before a start date, or a stated duration that disagrees with the listed dates as of today).`;
-  if (resumeType === "STUDENT") {
-    systemPrompt += `\n\nSTUDENT/FRESHER MODE ACTIVE:
-This resume belongs to a student or fresh graduate. Apply these rules:
-- Do NOT penalize for lack of professional work experience. This is expected.
-- Focus scoring on: project quality, technical skills clarity, internship impact, certifications, GitHub/portfolio presence.
-- Replace references to "Professional Experience Impact" with "Project & Skill Strength Analysis".
-- Add a "studentGrowthRecommendations" field with 3-5 encouraging, actionable growth tips.
-- Tone must be encouraging, direct, and actionable — never demotivating.
-- Score floors: A well-structured student resume with clear projects and skills should score at least 55.`;
-  }
+  if (resumeType === "STUDENT") systemPrompt += STUDENT_MODE;
 
-  let userMessage = `Analyze this resume thoroughly using all 5 layers:\n\n${resumeText}`;
+  // Facts computed by code, given to the model as ground truth and shown to the user as a checklist.
+  const atsChecks = runAtsChecks(resumeText);
+  const checksBlock = atsChecks.map((c) => `- [${c.passed ? "PASS" : "FAIL"}] ${c.label}: ${c.detail}`).join("\n");
+
+  let userMessage = `ATS CHECKS (computed by code from this exact text):\n${checksBlock}\n\nRESUME TEXT (extracted from the PDF; line breaks may be imperfect):\n"""\n${resumeText}\n"""`;
   if (previousScores) {
-    userMessage += `\n\nIMPORTANT CONTEXT: This is a RE-ANALYSIS of a previously fixed/improved resume. The previous version scored: ATS=${previousScores.atsScore}, RecruiterScan=${previousScores.recruiterScanScore}, Keywords=${previousScores.keywordStrengthScore}, Quantification=${previousScores.quantificationScore}, Structure=${previousScores.structureScore}. If the resume has measurably improved, scores MUST NOT decrease.`;
+    userMessage += `\n\nRE-ANALYSIS: this is an edited version of a resume that previously scored RecruiterScan=${previousScores.recruiterScanScore}, Keywords=${previousScores.keywordStrengthScore}, Quantification=${previousScores.quantificationScore}, Structure=${previousScores.structureScore}. Score this version on its own merits with the same anchors; where it is measurably better, its scores should reflect that.`;
   }
 
   let analysisResult: any;
@@ -291,20 +307,42 @@ This resume belongs to a student or fresh graduate. Apply these rules:
     throw new Error("AI analysis failed");
   }
 
-  if (typeof analysisResult.atsScore !== "number") throw new Error("Invalid analysis result");
+  const clampScore = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : null);
+  for (const key of ["recruiterScanScore", "keywordStrengthScore", "quantificationScore", "structureScore"] as const) {
+    const v = clampScore(analysisResult?.[key]);
+    if (v === null) throw new Error("Invalid analysis result");
+    analysisResult[key] = v;
+  }
 
   // Force resume type from detection
   analysisResult.resumeType = resumeType;
+  analysisResult.promptVersion = PROMPT_VERSION;
+  analysisResult.atsChecks = atsChecks;
 
-  // Truncation
-  if (analysisResult.criticalIssues?.length > 5) analysisResult.criticalIssues = analysisResult.criticalIssues.slice(0, 5);
-  if (analysisResult.warnings?.length > 3) analysisResult.warnings = analysisResult.warnings.slice(0, 3);
-  if (analysisResult.optimizationOpportunities?.length > 3) analysisResult.optimizationOpportunities = analysisResult.optimizationOpportunities.slice(0, 3);
-  if (analysisResult.advancedRefinements?.length > 2) analysisResult.advancedRefinements = analysisResult.advancedRefinements.slice(0, 2);
+  // Evidence guard: quotes that aren't really in the resume are blanked, so the report never
+  // "quotes" the user something they didn't write.
+  analysisResult.criticalIssues = verifyIssues(analysisResult.criticalIssues, resumeText).slice(0, 5);
+  analysisResult.warnings = verifyIssues(analysisResult.warnings, resumeText).slice(0, 3);
+  analysisResult.optimizationOpportunities = verifyIssues(analysisResult.optimizationOpportunities, resumeText).slice(0, 3);
+  analysisResult.advancedRefinements = verifyIssues(analysisResult.advancedRefinements, resumeText).slice(0, 2);
+  analysisResult.strengths = (Array.isArray(analysisResult.strengths) ? analysisResult.strengths : [])
+    .filter((s: { point?: string; evidence?: string }) => typeof s?.point === "string" && quoteInResume(s.evidence, resumeText))
+    .slice(0, STRENGTH_LIMIT);
+  const ba = analysisResult.beforeAfter;
+  analysisResult.beforeAfter = ba && typeof ba.after === "string" && quoteInResume(ba.before, resumeText) ? { before: ba.before.trim(), after: ba.after.trim() } : null;
+  analysisResult.missingHighImpactKeywords = filterMissingKeywords(analysisResult.missingHighImpactKeywords, resumeText).slice(0, 12);
+  if (!Array.isArray(analysisResult.keywordEnrichmentSuggestions)) analysisResult.keywordEnrichmentSuggestions = [];
+  if (!Array.isArray(analysisResult.rewrittenStrongBullets)) analysisResult.rewrittenStrongBullets = [];
+  if (resumeType !== "STUDENT") delete analysisResult.studentGrowthRecommendations;
 
   // Deterministic ATS Score
   const textMetrics = computeTextMetrics(resumeText);
   analysisResult.atsScore = computeDeterministicAtsScore(analysisResult, textMetrics);
+  // Shortlist readiness is derived, not guessed by the model: how likely a recruiter is to move
+  // this resume forward, from the scan, keyword and impact scores.
+  analysisResult.interviewProbability = Math.round(
+    0.4 * analysisResult.recruiterScanScore + 0.35 * analysisResult.keywordStrengthScore + 0.25 * analysisResult.quantificationScore,
+  );
   // The model's label was chosen for its own score; re-derive it from the final score so the
   // two can't disagree (same bands as the prompt and src/lib/score-levels.ts).
   const finalScore = analysisResult.atsScore as number;
@@ -405,7 +443,7 @@ serve(async (req) => {
       let analysisResult;
       const resumeType = detectResumeType(resumeText);
 
-      if (globalCached) {
+      if (globalCached && globalCached.analysis_result?.promptVersion === PROMPT_VERSION) {
         analysisResult = globalCached.analysis_result;
       } else {
         analysisResult = await runAiAnalysis(resumeText, resumeType, null, null);
@@ -487,7 +525,7 @@ serve(async (req) => {
       .eq("content_hash", contentHash)
       .maybeSingle();
 
-    if (globalCached) {
+    if (globalCached && globalCached.analysis_result?.promptVersion === PROMPT_VERSION) {
       const { data: inserted, error: insertError } = await supabase
         .from("resume_analyses")
         .insert({

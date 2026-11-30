@@ -22,6 +22,7 @@ import { PostAnalysisStudioToast } from "@/components/PostAnalysisStudioToast";
 import { performanceLevel, TONE_BADGE } from "@/lib/score-levels";
 import { Placeholders } from "@/lib/resume-placeholders";
 import { useCurrency } from "@/hooks/useCurrency";
+import { AnalyzedAs, AtsChecklist, BeforeAfter, EvidenceQuote, Strengths, TopPriority } from "@/components/analysis/ReportHighlights";
 
 function AnimatedScore({ value }: { value: number }) {
   const [display, setDisplay] = useState(0);
@@ -62,7 +63,7 @@ function IssueCard({ issue, color, icon: Icon }: { issue: AnalysisIssue; color: 
               <span className="font-semibold text-sm text-foreground">{issue.issue}</span>
               <Badge className={`text-[10px] px-2 py-0 ${impactColor}`}>{issue.impactLevel} IMPACT</Badge>
             </div>
-            {!open && (
+            {issue.evidence ? <EvidenceQuote text={issue.evidence} /> : !open && (
               <p className="text-xs text-muted-foreground line-clamp-1">{issue.whyItMatters}</p>
             )}
           </div>
@@ -86,6 +87,11 @@ function IssueCard({ issue, color, icon: Icon }: { issue: AnalysisIssue; color: 
             <div>
               <p className="text-xs font-medium text-primary uppercase tracking-wider mb-1">Exact Fix</p>
               <p className="text-sm text-foreground">{issue.fixRecommendation}</p>
+              {issue.exampleRewrite && (
+                <p className="text-sm text-foreground mt-2 border-l-2 border-primary/40 pl-2">
+                  <Placeholders text={issue.exampleRewrite} />
+                </p>
+              )}
             </div>
           </div>
         </motion.div>
@@ -154,9 +160,11 @@ function PerformanceHeader({ result }: { result: AnalysisResult }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <p className="text-sm text-muted-foreground mb-6">
-        The analysis is complete. Here's your professional resume performance report.
-      </p>
+      <div className="mb-6">
+        {result.targetRole
+          ? <AnalyzedAs targetRole={result.targetRole} seniority={result.seniority} />
+          : <p className="text-sm text-muted-foreground">The analysis is complete. Here's your professional resume performance report.</p>}
+      </div>
       <div className="flex flex-col md:flex-row items-center gap-6 sm:gap-8">
         <div className="flex flex-col items-center">
           <ScoreMeter score={result.atsScore} label="" size={140} />
@@ -171,6 +179,7 @@ function PerformanceHeader({ result }: { result: AnalysisResult }) {
           )}
         </div>
       </div>
+      {result.topPriority && <div className="mt-6"><TopPriority text={result.topPriority} /></div>}
     </motion.div>
   );
 }
@@ -367,6 +376,10 @@ export default function Analysis() {
       <main className="container py-6 sm:py-8 max-w-5xl px-4 relative z-10">
         <PerformanceHeader result={result} />
 
+        <BeforeAfter pair={result.beforeAfter} />
+        <Strengths items={result.strengths} />
+        <AtsChecklist checks={result.atsChecks} />
+
         {/* Score Grid */}
         <motion.section className="mb-8 sm:mb-10" {...fadeUp(0.1)}>
           <div className="flex items-center gap-3 mb-6">
@@ -378,7 +391,7 @@ export default function Analysis() {
             <ScoreMeter score={result.keywordStrengthScore} label="Keyword Strength" />
             <ScoreMeter score={result.quantificationScore} label="Quantification" />
             <ScoreMeter score={result.structureScore} label="Structure" />
-            <ScoreMeter score={result.interviewProbability} label="Interview Prob." />
+            <ScoreMeter score={result.interviewProbability} label={result.promptVersion ? "Shortlist Readiness" : "Interview Prob."} />
           </div>
         </motion.section>
 
@@ -436,16 +449,16 @@ export default function Analysis() {
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
               <TrendingUp className="h-5 w-5" />
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-foreground">Improved Version Preview</h3>
+            <h3 className="text-base sm:text-lg font-bold text-foreground">{isFixUnlocked ? "Improved Version Preview" : "Keyword Gaps"}</h3>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            {result.rewrittenSummary && (
+            {isFixUnlocked && result.rewrittenSummary && (
               <Card className="glass md:col-span-2">
                 <CardHeader><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Rewritten Summary</CardTitle></CardHeader>
                 <CardContent><p className="text-sm leading-relaxed"><Placeholders text={result.rewrittenSummary} /></p></CardContent>
               </Card>
             )}
-            {result.rewrittenStrongBullets?.length > 0 && (
+            {isFixUnlocked && result.rewrittenStrongBullets?.length > 0 && (
               <Card className="glass">
                 <CardHeader><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Top Improved Bullets</CardTitle></CardHeader>
                 <CardContent>
@@ -460,7 +473,7 @@ export default function Analysis() {
                 </CardContent>
               </Card>
             )}
-            <Card className="glass">
+            <Card className={isFixUnlocked ? "glass" : "glass md:col-span-2"}>
               <CardHeader><CardTitle className="text-sm text-muted-foreground uppercase tracking-wider">Keyword Enrichment</CardTitle></CardHeader>
               <CardContent>
                 {result.missingHighImpactKeywords?.length > 0 && (

@@ -12,6 +12,8 @@ import { performanceLevel, TONE_BADGE } from "@/lib/score-levels";
 import { AnimatedGradientMesh } from "@/components/premium";
 import { GoogleIcon } from "@/components/GoogleIcon";
 import { rememberRedirect } from "@/lib/safe-redirect";
+import type { AtsCheck } from "@/lib/analysis-types";
+import { AnalyzedAs, AtsChecklist, BeforeAfter, EvidenceQuote } from "@/components/analysis/ReportHighlights";
 
 interface GuestResult {
   atsScore: number;
@@ -27,9 +29,14 @@ interface GuestResult {
   criticalIssuesCount: number;
   warningsCount: number;
   optimizationsCount: number;
-  topIssue?: { issue: string; whyItMatters: string } | null;
+  topIssue?: { issue: string; whyItMatters: string; evidence?: string } | null;
   missingKeywords?: string[];
   missingKeywordsCount?: number;
+  targetRole?: string | null;
+  seniority?: string | null;
+  beforeAfter?: { before: string; after: string } | null;
+  strengthsCount?: number;
+  atsChecks?: AtsCheck[];
 }
 
 function GoogleButton({ onClick, loading, className = "" }: { onClick: () => void; loading: boolean; className?: string }) {
@@ -186,9 +193,10 @@ export default function GuestAnalysis() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <p className="text-sm text-muted-foreground mb-6">
-            Your free score is ready. The full report is free with an account.
-          </p>
+          <div className="mb-6 space-y-1">
+            <AnalyzedAs targetRole={result.targetRole} seniority={result.seniority} />
+            <p className="text-sm text-muted-foreground">Your free score is ready. The full report is free with an account.</p>
+          </div>
           <div className="flex flex-col md:flex-row items-center gap-8">
             <div className="flex flex-col items-center">
               <ScoreMeter score={result.atsScore} label="" size={160} />
@@ -213,6 +221,7 @@ export default function GuestAnalysis() {
                     <XCircle className="h-4 w-4" aria-hidden /> Biggest issue on your resume
                   </p>
                   <p className="font-semibold text-foreground mb-1">{result.topIssue.issue}</p>
+                  {result.topIssue.evidence && <div className="mb-2"><EvidenceQuote text={result.topIssue.evidence} /></div>}
                   <p className="text-sm text-muted-foreground leading-relaxed">{result.topIssue.whyItMatters}</p>
                 </CardContent>
               </Card>
@@ -233,6 +242,9 @@ export default function GuestAnalysis() {
           </motion.section>
         )}
 
+        <BeforeAfter pair={result.beforeAfter} />
+        <AtsChecklist checks={result.atsChecks} />
+
         {/* Scores */}
         <motion.section className="mb-10" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <h2 className="text-xl font-bold mb-6 text-foreground">Detailed Scores</h2>
@@ -241,7 +253,7 @@ export default function GuestAnalysis() {
             <ScoreMeter score={result.keywordStrengthScore} label="Keyword Strength" />
             <ScoreMeter score={result.quantificationScore} label="Quantification" />
             <ScoreMeter score={result.structureScore} label="Structure" />
-            <ScoreMeter score={result.interviewProbability} label="Interview Prob." />
+            <ScoreMeter score={result.interviewProbability} label={result.targetRole ? "Shortlist Readiness" : "Interview Prob."} />
           </div>
         </motion.section>
 
