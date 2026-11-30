@@ -81,7 +81,7 @@ serve(async (req) => {
       const body = await req.json();
       if (!body?.guestToken) throw new Error("Missing authorization");
       const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-      return new Response(JSON.stringify(await guestFixOrder(admin, body, chargeCurrency(req, body.currency))), {
+      return new Response(JSON.stringify(await guestFixOrder(admin, body, await chargeCurrency(req, body.currency))), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -99,7 +99,7 @@ serve(async (req) => {
     let resumeAnalysisId: string | undefined = body.resumeAnalysisId;
     // The visitor's country (from the edge) sets the currency, so the India price can't be chosen
     // from abroad by editing the request.
-    const currency = chargeCurrency(req, body.currency);
+    const currency = await chargeCurrency(req, body.currency);
 
     if (!PAYMENT_TYPES.includes(paymentType)) {
       throw new Error("Invalid paymentType");
