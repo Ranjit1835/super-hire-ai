@@ -15,6 +15,7 @@ Disallow: /auth
 Disallow: /verify-otp
 Disallow: /reset-password
 Disallow: /reels-campaign
+Disallow: /services
 
 # B2B (institutions): admin, student and invite pages, and per-institute public tests
 Disallow: /admin/

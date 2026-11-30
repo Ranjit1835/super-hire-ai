@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 export const faqs = [
   {
     q: "Is HiResume's ATS resume checker really free?",
-    a: "Yes. Your ATS score is free with no signup, in about 15 seconds. The full report with every issue, your missing keywords and how to fix them is free with an account. Paid plans unlock the AI rewrite, recruiter scan simulation, and voice interview practice.",
+    a: "Yes. Your ATS score is free with no signup, in about 15 seconds. The full report with every issue, your missing keywords and how to fix them is free with an account. The report quotes the exact lines from your resume it is talking about and rewrites one of your bullets for free. Paid options unlock the full rewrite, Resume Studio and voice interview practice.",
   },
   {
     q: "What is an ATS score and why does it matter?",
@@ -14,7 +14,7 @@ export const faqs = [
   },
   {
     q: "How does the AI resume rewrite work?",
-    a: "Upload your resume and paste the job description. Our AI identifies missing keywords, weak bullet points, and formatting issues. It then rewrites your resume to match the job's language and pass ATS filters — while keeping your actual experience intact. The rewrite is delivered as a downloadable PDF.",
+    a: "After your free check, the Resume Fix rewrites every bullet for the role your resume targets: stronger verbs, outcomes first, and the missing keywords added where they are true. It never invents numbers; where a bullet needs one your resume doesn't have, it leaves a [bracket] for you to fill in. You get it in 5 ATS-friendly PDF templates and can edit it before downloading.",
   },
   {
     q: "What's included in the AI Mock Interview?",
@@ -26,7 +26,15 @@ export const faqs = [
   },
   {
     q: "How is HiResume different from other resume checkers?",
-    a: "Along with the ATS score, HiResume gives you: (1) a keyword gap analysis against a specific job description, (2) a recruiter scan view of what stands out when someone skims your resume, (3) an AI rewrite of your resume rather than just a list of tips, and (4) voice-based mock interview practice. It covers the path from resume to interview in one place.",
+    a: "Along with the ATS score, HiResume gives you: (1) a keyword gap analysis against the role your resume targets, with every issue quoted from your own resume, (2) a recruiter scan view of what stands out when someone skims your resume, (3) an AI rewrite of your resume rather than just a list of tips, and (4) voice-based mock interview practice. It covers the path from resume to interview in one place.",
+  },
+  {
+    q: "Do I need an account to buy the Resume Fix?",
+    a: "No. After your free check you can pay for the Resume Fix with just an email for the receipt. The link to your fixed resume is your access; you can save it to a free account later.",
+  },
+  {
+    q: "Does Pro renew automatically?",
+    a: "No. Pro is a 30-day pass. Nothing is charged again unless you buy it again; if you buy while it's active, the 30 days are added to the end.",
   },
   {
     q: "What payment methods do you accept?",

@@ -64,7 +64,8 @@ serve(async (req) => {
       .select("plan_type, plan_expiry_date")
       .eq("user_id", user.id)
       .single();
-    const isUnlimitedUser = chatProfile?.plan_type === "UNLIMITED" && chatProfile?.plan_expiry_date && new Date(chatProfile.plan_expiry_date) > new Date();
+    // Unlimited (yearly, legacy) and Pro (30-day pass) both include Resume Studio.
+    const isUnlimitedUser = (chatProfile?.plan_type === "UNLIMITED" || chatProfile?.plan_type === "PRO") && chatProfile?.plan_expiry_date && new Date(chatProfile.plan_expiry_date) > new Date();
 
     // Check free tier message limit (UNLIMITED plan users bypass this)
     if (!isUnlimitedUser && session.pass_type === "free" && session.messages_used >= FREE_MESSAGE_LIMIT) {

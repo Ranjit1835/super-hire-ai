@@ -32,6 +32,7 @@ export const APP_NAV: NavLinkItem[] = [
 /** Secondary links in the signed-in account menu. */
 export const ACCOUNT_NAV: NavLinkItem[] = [
   { href: "/pricing", label: "Plans & pricing" },
+  { href: "/services", label: "Done-for-you orders" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/account", label: "Account & privacy" },
 ];

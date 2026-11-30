@@ -18,6 +18,10 @@ const FIX_TYPES = new Set(["ONE_TIME_FIX", "RESUME_FIX", "COMBO_PLAN"]);
 const BUILD_TYPES = new Set(["RESUME_BUILDER", "RESUME_BUILD"]);
 const YEAR_PLAN_TYPES = new Set(["EARLY_BIRD_ACCESS", "UNLIMITED_PLAN"]);
 const INTERVIEW_TYPES = new Set(["AI_INTERVIEW", "MOCK_INTERVIEW", "COMBO_PLAN"]);
+const PRO_TYPES = new Set(["PRO_MONTH", "PRO_STUDENT_MONTH"]);
+const SERVICE_TYPES = new Set(["PROFILE_OPTIMIZATION", "AUTO_APPLY_STARTER", "AUTO_APPLY_PRO"]);
+const PRO_DAYS = 30;
+const PACK_INTERVIEWS = 5;
 
 function check(result: { error?: { message: string } | null }) {
   if (result.error) throw new Error(result.error.message);
@@ -72,6 +76,46 @@ async function grant(admin: any, payment: FulfilablePayment, now: Date) {
 
   if (INTERVIEW_TYPES.has(type)) {
     check(await admin.rpc("add_b2c_interview_credit", { p_user_id: payment.user_id }));
+  }
+
+  if (type === "INTERVIEW_PACK_5") {
+    for (let i = 0; i < PACK_INTERVIEWS; i++) {
+      check(await admin.rpc("add_b2c_interview_credit", { p_user_id: payment.user_id }));
+    }
+  }
+
+  // Pro is a 30-day pass (no auto-renew). It rides on the early-bird access every paid check already
+  // honours (fix unlocked, 10 interviews a month, builder free) plus plan_type PRO for Studio. Buying
+  // again while active adds 30 days to the end; an active yearly Unlimited plan is never downgraded.
+  if (PRO_TYPES.has(type)) {
+    const { data: current } = await admin
+      .from("profiles")
+      .select("plan_type, plan_expiry_date, early_bird_expiry_date")
+      .eq("user_id", payment.user_id)
+      .single();
+    const activeUntil = [current?.early_bird_expiry_date, current?.plan_type === "PRO" ? current?.plan_expiry_date : null]
+      .filter(Boolean).map((d: string) => new Date(d)).filter((d: Date) => d > now)
+      .sort((a: Date, b: Date) => b.getTime() - a.getTime())[0];
+    const expiry = new Date(activeUntil ?? now);
+    expiry.setDate(expiry.getDate() + PRO_DAYS);
+    const unlimitedActive = current?.plan_type === "UNLIMITED" && current?.plan_expiry_date && new Date(current.plan_expiry_date) > now;
+    check(await admin.from("profiles").update({
+      ...(unlimitedActive ? {} : { plan_type: "PRO", plan_expiry_date: expiry.toISOString() }),
+      early_bird_active: true,
+      early_bird_expiry_date: expiry.toISOString(),
+    }).eq("user_id", payment.user_id));
+  }
+
+  if (SERVICE_TYPES.has(type)) {
+    const periodEnd = new Date(now);
+    periodEnd.setDate(periodEnd.getDate() + 30);
+    check(await admin.from("service_orders").insert({
+      user_id: payment.user_id,
+      payment_id: payment.id,
+      service_type: type,
+      status: "awaiting_intake",
+      period_end: type === "PROFILE_OPTIMIZATION" ? null : periodEnd.toISOString(),
+    }));
   }
 
   const { data: profile } = await admin

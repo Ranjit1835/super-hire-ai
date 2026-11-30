@@ -36,6 +36,8 @@ const Auth = lazy(() => import("./pages/Auth"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const OtpVerification = lazy(() => import("./pages/OtpVerification"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const MyServices = lazy(() => import("./pages/MyServices"));
+const AdminServiceOrders = lazy(() => import("./pages/AdminServiceOrders"));
 const Analysis = lazy(() => import("./pages/Analysis"));
 const FixResume = lazy(() => import("./pages/FixResume"));
 const GuestAnalysis = lazy(() => import("./pages/GuestAnalysis"));
@@ -105,6 +107,8 @@ function AppRoutes() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/analysis/guest/:token" element={<GuestAnalysis />} />
       <Route path="/dashboard" element={<B2CGuard><ProtectedRoute><Dashboard /></ProtectedRoute></B2CGuard>} />
+      <Route path="/services" element={<B2CGuard><ProtectedRoute><MyServices /></ProtectedRoute></B2CGuard>} />
+      <Route path="/admin/service-orders" element={<ProtectedRoute><AdminServiceOrders /></ProtectedRoute>} />
       <Route path="/analysis/:id" element={<B2CGuard><ProtectedRoute><Analysis /></ProtectedRoute></B2CGuard>} />
       <Route path="/fix/guest/:token" element={<B2CGuard><FixResume /></B2CGuard>} />
       <Route path="/fix/:id" element={<B2CGuard><ProtectedRoute><FixResume /></ProtectedRoute></B2CGuard>} />

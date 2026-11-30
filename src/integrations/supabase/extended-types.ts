@@ -3,7 +3,7 @@
  * auto-generated types.ts. Import from here instead of modifying types.ts.
  */
 
-export type PlanType = "FREE" | "COMBO" | "UNLIMITED";
+export type PlanType = "FREE" | "COMBO" | "UNLIMITED" | "PRO";
 
 export interface ProfileRow {
   user_id: string;
@@ -40,7 +40,47 @@ export function isEarlyBirdActive(profile: Partial<ProfileRow>): boolean {
 export function planLabel(plan: PlanType | null | undefined): string {
   switch (plan) {
     case "UNLIMITED": return "Unlimited";
+    case "PRO": return "Pro";
     case "COMBO": return "Combo";
     default: return "Free";
   }
 }
+
+/** Done-for-you order (public.service_orders, 20261130000002). */
+export type ServiceType = "PROFILE_OPTIMIZATION" | "AUTO_APPLY_STARTER" | "AUTO_APPLY_PRO";
+export type ServiceStatus = "awaiting_intake" | "in_progress" | "delivered" | "cancelled";
+
+export interface ServiceIntake {
+  targetRoles: string;
+  locations: string;
+  experienceYears: string;
+  linkedinUrl: string;
+  otherProfiles: string;
+  contact: string;
+  notes: string;
+}
+
+export interface ServiceOrderRow {
+  id: string;
+  user_id: string;
+  service_type: ServiceType;
+  status: ServiceStatus;
+  intake: Partial<ServiceIntake> | null;
+  intake_submitted_at: string | null;
+  period_end: string | null;
+  admin_note: string | null;
+  created_at: string;
+}
+
+export const SERVICE_LABEL: Record<ServiceType, string> = {
+  PROFILE_OPTIMIZATION: "Job profile optimization",
+  AUTO_APPLY_STARTER: "Profiles + we apply (about 60 applications)",
+  AUTO_APPLY_PRO: "Profiles + we apply (about 150 applications)",
+};
+
+export const SERVICE_STATUS_LABEL: Record<ServiceStatus, string> = {
+  awaiting_intake: "Needs your details",
+  in_progress: "In progress",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
