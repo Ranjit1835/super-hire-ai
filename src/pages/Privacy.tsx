@@ -20,7 +20,7 @@ const COLLECT: { what: string; why: string }[] = [
   { what: "Sign-in and security records: sign-in times, device and browser, IP address, and failed sign-in attempts.",
     why: "To keep your account safe, stop abuse, and investigate problems." },
   { what: "Resumes checked without an account (guest scans).",
-    why: "To show you the result. They are deleted after 7 days unless you sign in to keep them." },
+    why: "To show you the result. They are deleted after 7 days unless you sign in to keep them. If you buy a Resume Fix without an account, the check and your fix are kept for 90 days after purchase." },
 ];
 
 const PROCESSORS: { name: string; does: string; where: string }[] = [
@@ -36,7 +36,7 @@ const PROCESSORS: { name: string; does: string; where: string }[] = [
 
 const KEEP: { what: string; how: string }[] = [
   { what: "Your account, resumes and interviews", how: "Until you delete them or your account." },
-  { what: "Guest scans", how: "7 days." },
+  { what: "Guest scans", how: "7 days (90 days after purchase if you bought a Resume Fix without an account)." },
   { what: "Payment and billing records", how: "8 years, as Indian tax law requires, in a restricted store that the app does not use." },
   { what: "Security and sign-in records", how: "Up to 1 year, then deleted." },
   { what: "College and company programmes", how: "As set by your college or company; proctoring evidence is deleted automatically after its retention period (90 days unless they set another)." },

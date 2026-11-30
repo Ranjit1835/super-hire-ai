@@ -6,12 +6,101 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// --- Pricing tables (INR in paise, USD in cents) ---
+const INR_AMOUNTS: Record<string, number> = {
+  ONE_TIME_FIX: 9900, RESUME_FIX: 9900,
+  EARLY_BIRD_ACCESS: 149900, UNLIMITED_PLAN: 199900,
+  MOCK_INTERVIEW: 59900, AI_INTERVIEW: 59900,
+  RESUME_BUILDER: 29900, RESUME_BUILD: 29900,
+  COMBO_PLAN: 59900,
+  STUDIO_SINGLE: 14900, STUDIO_WEEKLY: 59900, STUDIO_YEARLY: 249900,
+};
+const USD_AMOUNTS: Record<string, number> = {
+  ONE_TIME_FIX: 400, RESUME_FIX: 400,
+  EARLY_BIRD_ACCESS: 2900, UNLIMITED_PLAN: 3900,
+  MOCK_INTERVIEW: 1900, AI_INTERVIEW: 1900,
+  RESUME_BUILDER: 900, RESUME_BUILD: 900,
+  COMBO_PLAN: 1900,
+  STUDIO_SINGLE: 500, STUDIO_WEEKLY: 1900, STUDIO_YEARLY: 7900,
+};
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+async function createRazorpayOrder(amount: number, currency: "INR" | "USD", notes: Record<string, string>) {
+  const keyId = Deno.env.get("RAZORPAY_KEY_ID")!;
+  const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET")!;
+  const rpRes = await fetch("https://api.razorpay.com/v1/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Basic " + btoa(`${keyId}:${keySecret}`) },
+    body: JSON.stringify({ amount, currency, receipt: crypto.randomUUID(), payment_capture: 1, notes }),
+  });
+  if (!rpRes.ok) throw new Error(`Razorpay order failed: ${await rpRes.text()}`);
+  return { order: await rpRes.json(), keyId };
+}
+
+// Guest checkout (no account): only a Resume Fix, for an unclaimed, unexpired guest analysis. The
+// guest token from the results link is the credential; the email is for the receipt and for support.
+// deno-lint-ignore no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function guestFixOrder(admin: any, body: Record<string, unknown>) {
+  const guestToken = body.guestToken;
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const currency: "INR" | "USD" = body.currency === "USD" ? "USD" : "INR";
+  if (body.paymentType !== "RESUME_FIX") throw new Error("Sign in to buy this plan");
+  if (typeof guestToken !== "string" || !UUID.test(guestToken)) throw new Error("Invalid guest token");
+  if (!EMAIL.test(email) || email.length > 254) throw new Error("Enter a valid email for your receipt");
+
+  const { data: guest } = await admin
+    .from("guest_analyses")
+    .select("id, expires_at, fix_paid_at, claimed_by")
+    .eq("session_token", guestToken)
+    .maybeSingle();
+  if (!guest || guest.claimed_by) throw new Error("Analysis not found. Check your resume again.");
+  if (guest.fix_paid_at) return { alreadyUnlocked: true };
+  if (new Date(guest.expires_at) < new Date()) throw new Error("Analysis expired. Please upload again.");
+
+  // Anyone with the link can start a checkout, so cap open orders per analysis.
+  const { count } = await admin
+    .from("payments")
+    .select("id", { count: "exact", head: true })
+    .eq("guest_analysis_id", guest.id)
+    .gte("created_at", new Date(Date.now() - 3600_000).toISOString());
+  if ((count ?? 0) >= 5) throw new Error("Too many payment attempts. Please try again in an hour.");
+
+  const amount = (currency === "USD" ? USD_AMOUNTS : INR_AMOUNTS).RESUME_FIX;
+  const { order, keyId } = await createRazorpayOrder(amount, currency, { guest_analysis_id: guest.id, email });
+
+  const { data: payment, error } = await admin.from("payments").insert({
+    user_id: null,
+    guest_analysis_id: guest.id,
+    guest_email: email,
+    payment_type: "RESUME_FIX",
+    amount,
+    currency,
+    razorpay_order_id: order.id,
+    status: "INITIATED",
+  }).select("id").single();
+  if (error) throw error;
+  await admin.from("guest_analyses").update({ guest_email: email }).eq("id", guest.id);
+
+  console.log(`[PAYMENT AUDIT] guest=${guest.id} type=RESUME_FIX currency=${currency} amount=${amount}`);
+  return { orderId: order.id, keyId, amount, currency, paymentId: payment.id, email };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("Missing authorization");
+    if (!authHeader) {
+      const body = await req.json();
+      if (!body?.guestToken) throw new Error("Missing authorization");
+      const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      return new Response(JSON.stringify(await guestFixOrder(admin, body)), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -161,23 +250,6 @@ serve(async (req) => {
       if (isUnlimitedPlan) return new Response(JSON.stringify({ alreadyUnlocked: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    // --- Pricing tables (INR in paise, USD in cents) ---
-    const INR_AMOUNTS: Record<string, number> = {
-      ONE_TIME_FIX: 9900, RESUME_FIX: 9900,
-      EARLY_BIRD_ACCESS: 149900, UNLIMITED_PLAN: 199900,
-      MOCK_INTERVIEW: 59900, AI_INTERVIEW: 59900,
-      RESUME_BUILDER: 29900, RESUME_BUILD: 29900,
-      COMBO_PLAN: 59900,
-      STUDIO_SINGLE: 14900, STUDIO_WEEKLY: 59900, STUDIO_YEARLY: 249900,
-    };
-    const USD_AMOUNTS: Record<string, number> = {
-      ONE_TIME_FIX: 400, RESUME_FIX: 400,
-      EARLY_BIRD_ACCESS: 2900, UNLIMITED_PLAN: 3900,
-      MOCK_INTERVIEW: 1900, AI_INTERVIEW: 1900,
-      RESUME_BUILDER: 900, RESUME_BUILD: 900,
-      COMBO_PLAN: 1900,
-      STUDIO_SINGLE: 500, STUDIO_WEEKLY: 1900, STUDIO_YEARLY: 7900,
-    };
     const amountMap = currency === "USD" ? USD_AMOUNTS : INR_AMOUNTS;
     let baseAmount = amountMap[paymentType] ?? (currency === "USD" ? 900 : 29900);
     let amount = baseAmount;
@@ -226,29 +298,7 @@ serve(async (req) => {
 
     console.log(`[PAYMENT AUDIT] user=${user.id} type=${paymentType} currency=${currency} baseAmount=${baseAmount} finalAmount=${amount} isStudent=${isStudent} discountApplied=${discountApplied}`);
 
-    const RAZORPAY_KEY_ID = Deno.env.get("RAZORPAY_KEY_ID")!;
-    const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET")!;
-
-    // Create Razorpay order
-    const rpRes = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Basic " + btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`),
-      },
-      body: JSON.stringify({
-        amount,
-        currency,
-        receipt: crypto.randomUUID(),
-        payment_capture: 1,
-      }),
-    });
-
-    if (!rpRes.ok) {
-      const errText = await rpRes.text();
-      throw new Error(`Razorpay order failed: ${errText}`);
-    }
-    const rpOrder = await rpRes.json();
+    const { order: rpOrder, keyId: RAZORPAY_KEY_ID } = await createRazorpayOrder(amount, currency, { user_id: user.id });
 
     // Save payment record
     const { data: payment, error: insertErr } = await admin.from("payments").insert({

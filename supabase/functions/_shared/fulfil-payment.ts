@@ -6,7 +6,9 @@
 
 export interface FulfilablePayment {
   id: string;
-  user_id: string;
+  /** Null for a guest checkout (Resume Fix bought without an account). */
+  user_id: string | null;
+  guest_analysis_id?: string | null;
   payment_type: string;
   resume_analysis_id?: string | null;
   resume_builder_id?: string | null;
@@ -24,6 +26,20 @@ function check(result: { error?: { message: string } | null }) {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function grant(admin: any, payment: FulfilablePayment, now: Date) {
   const type = payment.payment_type;
+
+  // Guest checkout: only a Resume Fix can be bought, and it unlocks the guest analysis. The row is kept
+  // for 90 days (not 7) so the buyer can come back through their link.
+  if (!payment.user_id) {
+    if (!FIX_TYPES.has(type) || !payment.guest_analysis_id) throw new Error("Guest payment has nothing to unlock");
+    const keepUntil = new Date(now);
+    keepUntil.setDate(keepUntil.getDate() + 90);
+    check(await admin.from("guest_analyses").update({
+      fix_paid_at: now.toISOString(),
+      fix_payment_id: payment.id,
+      expires_at: keepUntil.toISOString(),
+    }).eq("id", payment.guest_analysis_id));
+    return;
+  }
 
   if (FIX_TYPES.has(type) && payment.resume_analysis_id) {
     check(await admin.from("resume_analyses").update({

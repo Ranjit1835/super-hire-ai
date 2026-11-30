@@ -14,6 +14,7 @@ function fakeAdmin(failRpc = false) {
     profiles: [{ user_id: "u", interview_credits: 0, total_payments: 0, plan_type: "FREE" }],
     resume_analyses: [{ id: "resume", is_paid_fix_unlocked: false }],
     resume_builders: [{ id: "build", is_paid: false }],
+    guest_analyses: [{ id: "guest", fix_paid_at: null, expires_at: "2026-12-07T00:00:00.000Z" }],
   };
   const from = (table: string) => {
     const filters: ((r: Row) => boolean)[] = [];
@@ -49,6 +50,24 @@ const paymentOf = (payment_type: string): FulfilablePayment => ({
 });
 
 describe("fulfilPayment", () => {
+  it("unlocks a guest's fix without touching any profile, and keeps the guest row 90 days", async () => {
+    const admin = fakeAdmin();
+    const guest: FulfilablePayment = { id: "pay", user_id: null, guest_analysis_id: "guest", payment_type: "RESUME_FIX" };
+    expect(await fulfilPayment(admin, guest, new Date("2026-11-30T00:00:00Z"))).toBe(true);
+    expect(admin.tables.guest_analyses[0]).toMatchObject({
+      fix_paid_at: "2026-11-30T00:00:00.000Z", fix_payment_id: "pay", expires_at: "2027-02-28T00:00:00.000Z",
+    });
+    expect(admin.tables.profiles[0].total_payments).toBe(0);
+    expect(admin.tables.resume_analyses[0].is_paid_fix_unlocked).toBe(false);
+  });
+
+  it("refuses a guest payment for anything but a fix, and releases the claim", async () => {
+    const admin = fakeAdmin();
+    const guest: FulfilablePayment = { id: "pay", user_id: null, guest_analysis_id: "guest", payment_type: "UNLIMITED_PLAN" };
+    await expect(fulfilPayment(admin, guest)).rejects.toThrow(/nothing to unlock/);
+    expect(admin.tables.payments[0].fulfilled_at).toBeNull();
+  });
+
   it("gives an interview purchase one credit", async () => {
     const admin = fakeAdmin();
     expect(await fulfilPayment(admin, paymentOf("AI_INTERVIEW"))).toBe(true);

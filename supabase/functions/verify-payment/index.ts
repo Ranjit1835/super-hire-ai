@@ -21,17 +21,24 @@ serve(async (req) => {
 
   try {
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("Missing authorization");
+    const body = await req.json();
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, guestToken } = body;
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } }
-    );
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
-    if (authErr || !user) throw new Error("Unauthorized");
-
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await req.json();
+    // Signed in: the payment must be this user's. Guest checkout: the caller must hold the guest
+    // analysis token the payment was made for.
+    let user: { id: string } | null = null;
+    if (authHeader) {
+      const supabase = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } }
+      );
+      const { data, error: authErr } = await supabase.auth.getUser();
+      if (authErr || !data.user) throw new Error("Unauthorized");
+      user = data.user;
+    } else if (typeof guestToken !== "string") {
+      throw new Error("Missing authorization");
+    }
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       throw new Error("Missing payment verification fields");
     }
@@ -49,7 +56,14 @@ serve(async (req) => {
       .single();
 
     if (!payment) throw new Error("Payment not found");
-    if (payment.user_id !== user.id) throw new Error("Payment does not belong to user");
+    if (user) {
+      if (payment.user_id !== user.id) throw new Error("Payment does not belong to user");
+    } else {
+      if (payment.user_id || !payment.guest_analysis_id) throw new Error("Payment does not belong to this analysis");
+      const { data: guest } = await admin
+        .from("guest_analyses").select("id").eq("id", payment.guest_analysis_id).eq("session_token", guestToken).maybeSingle();
+      if (!guest) throw new Error("Payment does not belong to this analysis");
+    }
 
     // Idempotent: already verified and delivered
     if (payment.status === "SUCCESS" && payment.fulfilled_at) {
@@ -82,7 +96,7 @@ serve(async (req) => {
 
     await fulfilPayment(admin, payment);
 
-    console.log(`[PAYMENT VERIFIED] user=${user.id} type=${payment.payment_type} amount=${payment.amount} orderId=${razorpay_order_id}`);
+    console.log(`[PAYMENT VERIFIED] ${user ? `user=${user.id}` : `guest=${payment.guest_analysis_id}`} type=${payment.payment_type} amount=${payment.amount} orderId=${razorpay_order_id}`);
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

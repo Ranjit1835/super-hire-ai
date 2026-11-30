@@ -62,6 +62,8 @@ serve(async (req) => {
       warningsCount: result?.warnings?.length ?? 0,
       optimizationsCount: result?.optimizationOpportunities?.length ?? 0,
       ...guestPreview(result),
+      // Bought a Resume Fix without an account: the page offers the fix instead of the paywall.
+      fixPaid: !!data.fix_paid_at,
     };
 
     return new Response(JSON.stringify({

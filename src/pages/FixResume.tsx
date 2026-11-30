@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { countUnsupportedChars } from "@/lib/pdf-text";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import ResumePreview, { FixedContent } from "@/components/fix-resume/ResumePrevi
 import { AnimatedGradientMesh } from "@/components/premium";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { countPlaceholders } from "@/lib/resume-placeholders";
+import { rememberGuestFix } from "@/lib/razorpay";
 
 const templates: { id: TemplateType; label: string; icon: typeof FileText; desc: string; color: string }[] = [
   { id: "classic", label: "Classic ATS", icon: FileText, desc: "Black & white, maximum ATS compatibility", color: "violet" },
@@ -22,7 +23,10 @@ const templates: { id: TemplateType; label: string; icon: typeof FileText; desc:
 ];
 
 export default function FixResume() {
-  const { id } = useParams();
+  // /fix/:id for a signed-in user, /fix/guest/:token for a Resume Fix bought without an account.
+  const { id, token } = useParams();
+  const isGuest = !!token;
+  const backTo = isGuest ? `/analysis/guest/${token}` : `/analysis/${id}`;
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -34,7 +38,32 @@ export default function FixResume() {
   const [confirmDownload, setConfirmDownload] = useState(false);
 
   useEffect(() => {
-    if (!id || !user) return;
+    if (!isGuest) return;
+    rememberGuestFix(token!);
+    let tries = 0;
+    // Right after paying, the payment can still be confirming (webhook vs browser), so retry briefly.
+    const run = async (): Promise<void> => {
+      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/fix-resume`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+        body: JSON.stringify({ guestToken: token }),
+      });
+      if (res.status === 402 && tries++ < 5) { await new Promise((r) => setTimeout(r, 3000)); return run(); }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast({ title: res.status === 402 ? "Payment not found yet" : "Couldn't open your fix", description: data?.error, variant: "destructive" });
+        navigate(backTo);
+        return;
+      }
+      applyFixedContent(data.fixedContent);
+    };
+    setGenerating(true);
+    run().catch((e) => toast({ title: "Fix generation failed", description: e.message, variant: "destructive" }))
+      .finally(() => { setLoading(false); setGenerating(false); });
+  }, [token]);
+
+  useEffect(() => {
+    if (isGuest || !id || !user) return;
 
     const checkAccess = async () => {
       try {
@@ -46,12 +75,12 @@ export default function FixResume() {
         const accessData = await res.json();
         if (!accessData.canAccess) {
           toast({ title: "Payment required", description: "Please unlock this resume fix first.", variant: "destructive" });
-          navigate(`/analysis/${id}`);
+          navigate(backTo);
           return;
         }
       } catch {
         toast({ title: "Access check failed", variant: "destructive" });
-        navigate(`/analysis/${id}`);
+        navigate(backTo);
         return;
       }
 
@@ -73,12 +102,24 @@ export default function FixResume() {
   const generateFix = async (analysisData: any) => {
     setGenerating(true);
     try {
+      // The server reads the resume itself and checks this analysis is paid for.
       const { data, error } = await supabase.functions.invoke("fix-resume", {
-        body: { resumeText: analysisData.resume_text, analysisResult: analysisData.analysis_result },
+        body: { resumeAnalysisId: analysisData.id },
       });
       if (error) throw error;
-      if (!data?.fixedContent) throw new Error("No content returned");
-      const fc = data.fixedContent;
+      applyFixedContent(data?.fixedContent);
+    } catch (err: any) {
+      console.error("Fix generation failed:", err);
+      toast({ title: "Fix generation failed", description: err.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+      setGenerating(false);
+    }
+  };
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const applyFixedContent = (fc: any) => {
+      if (!fc) throw new Error("No content returned");
       setFixedContent({
         name: fc.name || "Name",
         email: fc.email || "",
@@ -97,13 +138,6 @@ export default function FixResume() {
         })),
         skills: (fc.skills || []).filter((s: any) => typeof s === "string" && s.trim()),
       });
-    } catch (err: any) {
-      console.error("Fix generation failed:", err);
-      toast({ title: "Fix generation failed", description: err.message, variant: "destructive" });
-    } finally {
-      setLoading(false);
-      setGenerating(false);
-    }
   };
 
   // The AI leaves [placeholders] where the resume had no real number; don't let them slip into a PDF unnoticed.
@@ -159,7 +193,7 @@ export default function FixResume() {
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            onClick={() => navigate(`/analysis/${id}`)}
+            onClick={() => navigate(backTo)}
             className="px-6 py-2.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all"
           >
             Back to Analysis
@@ -176,7 +210,7 @@ export default function FixResume() {
       <div className="border-b border-violet-500/10 glass-strong sticky top-16 z-40">
         <div className="container flex items-center justify-between h-14">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={() => navigate(`/analysis/${id}`)} className="text-muted-foreground hover:text-foreground hover:bg-violet-500/5">
+            <Button variant="ghost" size="icon" onClick={() => navigate(backTo)} className="text-muted-foreground hover:text-foreground hover:bg-violet-500/5">
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <span className="font-semibold text-sm text-foreground">Fix My Resume</span>
@@ -203,6 +237,20 @@ export default function FixResume() {
       </div>
 
       <main className="container py-8 max-w-6xl relative z-10">
+        {isGuest && (
+          <div className="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm flex flex-col sm:flex-row sm:items-center gap-3">
+            <p className="flex-1 text-foreground">
+              <span className="font-semibold">Bookmark this page.</span> This link is your access to the fix you bought.
+              Create a free account to keep it with your resume checks.
+            </p>
+            <Link
+              to={`/auth?returnTo=guest&guestToken=${token}`}
+              className="shrink-0 px-3 py-1.5 rounded-lg border border-primary/40 text-primary font-medium hover:bg-primary/10"
+            >
+              Save to an account
+            </Link>
+          </div>
+        )}
         {/* Template Selection */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
           <h2 className="text-xl font-bold mb-2 text-foreground">Choose Your Template</h2>
