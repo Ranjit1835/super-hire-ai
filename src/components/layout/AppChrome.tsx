@@ -5,7 +5,7 @@ import { useLocation } from "react-router-dom";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 
-const APP_PAGES = [/^\/dashboard\/?$/, /^\/analysis\//, /^\/fix\//, /^\/build-resume\/?$/, /^\/voice-interview\/?$/, /^\/studio\/?$/, /^\/services\/?$/, /^\/admin\/service-orders\/?$/];
+const APP_PAGES = [/^\/dashboard\/?$/, /^\/analysis\//, /^\/fix\//, /^\/build-resume\/?$/, /^\/voice-interview\/?$/, /^\/studio\/?$/, /^\/services\/?$/, /^\/admin\/service-orders\/?$/, /^\/admin\/referral-payouts\/?$/];
 
 export const hasAppChrome = (pathname: string) => APP_PAGES.some((re) => re.test(pathname));
 

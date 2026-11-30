@@ -39,6 +39,7 @@ function fakeAdmin(failRpc = false) {
     return q;
   };
   const rpc = async (name: string, args: { p_user_id: string }) => {
+    if (name === "record_referral_commission") { tables.payments[0].commission_recorded = true; return { data: null, error: null }; }
     if (failRpc) return { data: null, error: { message: "db down" } };
     expect(name).toBe("add_b2c_interview_credit");
     const profile = tables.profiles.find((p) => p.user_id === args.p_user_id)!;
@@ -50,6 +51,14 @@ function fakeAdmin(failRpc = false) {
 
 const paymentOf = (payment_type: string): FulfilablePayment => ({
   id: "pay", user_id: "u", payment_type, resume_analysis_id: "resume", resume_builder_id: "build",
+});
+
+describe("fulfilPayment — referrals", () => {
+  it("records the referral commission after delivering", async () => {
+    const admin = fakeAdmin();
+    await fulfilPayment(admin, paymentOf("PRO_MONTH"));
+    expect(admin.tables.payments[0].commission_recorded).toBe(true);
+  });
 });
 
 describe("fulfilPayment — pricing v2", () => {

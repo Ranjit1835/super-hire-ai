@@ -154,5 +154,18 @@ export async function fulfilPayment(admin: any, payment: FulfilablePayment, now 
     await admin.from("payments").update({ fulfilled_at: null }).eq("id", payment.id);
     throw e;
   }
+  await recordReferralCommission(admin, payment.id);
   return true;
+}
+
+/** 25% (10% on services) to whoever referred the buyer, if within 12 months. Never blocks delivery:
+ *  a failure is logged, and the payment id is unique in referral_commissions so a rerun can't double it. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function recordReferralCommission(admin: any, paymentId: string): Promise<void> {
+  try {
+    const { error } = await admin.rpc("record_referral_commission", { p_payment_id: paymentId });
+    if (error) console.error(`[REFERRAL] commission for payment ${paymentId} failed: ${error.message}`);
+  } catch (e) {
+    console.error(`[REFERRAL] commission for payment ${paymentId} failed:`, e);
+  }
 }

@@ -34,6 +34,7 @@ function useWorkspaceLinks(): { href: string; label: string; icon: typeof Buildi
   // With B2B switched off the only admin page is the institution-enquiries inbox (fed by the B2C college page).
   if (isSuper.data) links.push({ href: B2B_ENABLED ? "/admin/orgs" : "/admin/enquiries", label: "Super admin", icon: Shield });
   if (isSuper.data) links.push({ href: "/admin/service-orders", label: "Service orders", icon: Shield });
+  if (isSuper.data) links.push({ href: "/admin/referral-payouts", label: "Referral payouts", icon: Shield });
   return links;
 }
 

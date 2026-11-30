@@ -9,6 +9,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Landing from "./pages/Landing";
 import { AppHeader, AppFooter } from "./components/layout/AppChrome";
+import { ReferralCapture } from "./components/ReferralCapture";
 import { StudioFAB } from "./components/StudioFAB";
 import { StudioOnboardingTooltip } from "./components/StudioOnboardingTooltip";
 import { B2B_ENABLED } from "./lib/config";
@@ -38,6 +39,7 @@ const OtpVerification = lazy(() => import("./pages/OtpVerification"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const MyServices = lazy(() => import("./pages/MyServices"));
 const AdminServiceOrders = lazy(() => import("./pages/AdminServiceOrders"));
+const AdminReferralPayouts = lazy(() => import("./pages/AdminReferralPayouts"));
 const Analysis = lazy(() => import("./pages/Analysis"));
 const FixResume = lazy(() => import("./pages/FixResume"));
 const GuestAnalysis = lazy(() => import("./pages/GuestAnalysis"));
@@ -109,6 +111,7 @@ function AppRoutes() {
       <Route path="/dashboard" element={<B2CGuard><ProtectedRoute><Dashboard /></ProtectedRoute></B2CGuard>} />
       <Route path="/services" element={<B2CGuard><ProtectedRoute><MyServices /></ProtectedRoute></B2CGuard>} />
       <Route path="/admin/service-orders" element={<ProtectedRoute><AdminServiceOrders /></ProtectedRoute>} />
+      <Route path="/admin/referral-payouts" element={<ProtectedRoute><AdminReferralPayouts /></ProtectedRoute>} />
       <Route path="/analysis/:id" element={<B2CGuard><ProtectedRoute><Analysis /></ProtectedRoute></B2CGuard>} />
       <Route path="/fix/guest/:token" element={<B2CGuard><FixResume /></B2CGuard>} />
       <Route path="/fix/:id" element={<B2CGuard><ProtectedRoute><FixResume /></ProtectedRoute></B2CGuard>} />
@@ -188,6 +191,7 @@ export function AppContent() {
         <PasswordChangeGate />
         <ConsentGate />
         <PendingInvites />
+        <ReferralCapture />
         <AppHeader />
         <Suspense fallback={<PageLoader />}>
           <AppRoutes />
