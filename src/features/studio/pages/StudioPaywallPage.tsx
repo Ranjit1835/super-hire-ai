@@ -123,16 +123,16 @@ function StudioPaywallPage() {
       <AnimatedGradientMesh />
 
       {/* Header */}
-      <header className="relative z-10 flex items-center gap-3 px-6 py-4 border-b border-violet-500/10 glass-strong">
+      <header className="relative z-10 flex items-center gap-3 px-6 py-4 border-b border-primary/10 glass-strong">
         <button
           onClick={() => navigate("/dashboard")}
-          className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
+          className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600 to-cyan-600 flex items-center justify-center shadow-lg shadow-violet-500/20">
-            <Sparkles className="w-3.5 h-3.5 text-white" />
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-primary flex items-center justify-center shadow-lg shadow-foreground/10">
+            <Sparkles className="w-3.5 h-3.5 text-foreground" />
           </div>
           <span className="text-sm font-semibold tracking-tight">Resume Studio</span>
         </div>
@@ -149,7 +149,7 @@ function StudioPaywallPage() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.1 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 text-sm text-violet-300 mb-5"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-sm text-primary mb-5"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>AI-Powered Resume Editor</span>
@@ -169,10 +169,10 @@ function StudioPaywallPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="glass rounded-2xl p-8 mb-8 border-violet-500/15"
+            className="glass rounded-2xl p-8 mb-8 border-primary/15"
           >
             <div className="flex items-center gap-3 mb-6">
-              <Loader2 className="w-5 h-5 text-violet-400 animate-spin" />
+              <Loader2 className="w-5 h-5 text-primary animate-spin" />
               <span className="text-sm font-medium text-foreground">Preparing your studio...</span>
             </div>
             <div className="space-y-4">
@@ -185,25 +185,25 @@ function StudioPaywallPage() {
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
                         isDone
-                          ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                          ? "bg-success/20 text-success border border-success/30"
                           : isActive
-                          ? "bg-violet-500/20 text-violet-400 border border-violet-500/30"
-                          : "bg-white/5 text-muted-foreground border border-transparent"
+                          ? "bg-primary/20 text-primary border border-primary/30"
+                          : "bg-foreground/5 text-muted-foreground border border-transparent"
                       }`}
                     >
                       {isDone ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
                     </div>
                     <span
                       className={`text-sm ${
-                        isDone ? "text-emerald-400" : isActive ? "text-foreground" : "text-muted-foreground/50"
+                        isDone ? "text-success" : isActive ? "text-foreground" : "text-muted-foreground/50"
                       }`}
                     >
                       {step.label}
                     </span>
                     {isActive && (
-                      <div className="flex-1 h-1 bg-white/5 rounded-full overflow-hidden">
+                      <div className="flex-1 h-1 bg-foreground/5 rounded-full overflow-hidden">
                         <motion.div
-                          className="h-full bg-gradient-to-r from-violet-500 to-cyan-500 rounded-full"
+                          className="h-full bg-gradient-to-r from-primary to-primary rounded-full"
                           initial={{ width: "0%" }}
                           animate={{ width: "80%" }}
                           transition={{ duration: 3, ease: "easeOut" }}
@@ -228,8 +228,8 @@ function StudioPaywallPage() {
             onDrop={handleDrop}
             className={`relative border-2 border-dashed rounded-2xl p-12 text-center transition-all cursor-pointer backdrop-blur-xl overflow-hidden ${
               dragOver
-                ? "border-violet-500 bg-violet-500/10 neon-glow"
-                : "border-violet-500/20 bg-[rgba(20,20,35,0.4)] hover:border-violet-500/40 card-hover-glow"
+                ? "border-primary bg-primary/10 neon-glow"
+                : "border-primary/20 bg-[hsl(var(--card))] hover:border-primary/40 card-hover-glow"
             }`}
             onClick={() => {
               const input = document.createElement("input");
@@ -242,12 +242,12 @@ function StudioPaywallPage() {
               input.click();
             }}
           >
-            {dragOver && <SparkleParticles count={12} colors={["#8B5CF6", "#06B6D4"]} />}
+            {dragOver && <SparkleParticles count={12} colors={["hsl(var(--primary))", "hsl(var(--primary))"]} />}
             <motion.div
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
             >
-              <Upload className="w-10 h-10 text-violet-400/60 mx-auto mb-4" />
+              <Upload className="w-10 h-10 text-primary/60 mx-auto mb-4" />
             </motion.div>
             <p className="text-sm text-foreground/80 mb-1">Drop your resume PDF here or click to upload</p>
             <p className="text-xs text-muted-foreground/50">PDF only · Max 10MB</p>
@@ -268,10 +268,10 @@ function StudioPaywallPage() {
                 <button
                   key={r.id}
                   onClick={() => navigate(`/studio/${r.id}`)}
-                  className="w-full flex items-center gap-3 p-3 rounded-xl glass border-violet-500/10 card-hover-glow transition-all text-left"
+                  className="w-full flex items-center gap-3 p-3 rounded-xl glass border-primary/10 card-hover-glow transition-all text-left"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
-                    <FileText className="w-4 h-4 text-violet-400" />
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+                    <FileText className="w-4 h-4 text-primary" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-foreground truncate">{r.title}</p>
@@ -299,7 +299,7 @@ function StudioPaywallPage() {
               { icon: Brain, title: "AI-Powered", desc: "AI that understands context, not just keywords", color: "cyan" },
               { icon: Shield, title: "Truthful Always", desc: "AI enhances phrasing but never fabricates experience", color: "emerald" },
             ].map(({ icon: Icon, title, desc, color }) => (
-              <div key={title} className="glass rounded-xl p-5 card-hover-glow border-violet-500/10">
+              <div key={title} className="glass rounded-xl p-5 card-hover-glow border-primary/10">
                 <div className={`w-9 h-9 rounded-lg bg-${color}-500/10 border border-${color}-500/20 flex items-center justify-center mb-3`}>
                   <Icon className={`w-4 h-4 text-${color}-400`} />
                 </div>

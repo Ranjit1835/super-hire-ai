@@ -154,7 +154,7 @@ export default function PaymentDialog({ open, onOpenChange, resumeAnalysisId, us
           setLoading(false);
         },
         modal: { ondismiss: () => setLoading(false) },
-        theme: { color: "#6366f1" },
+        theme: { color: "#B42D1B" },
       };
 
       const rzp = new window.Razorpay(options);
@@ -262,8 +262,8 @@ export default function PaymentDialog({ open, onOpenChange, resumeAnalysisId, us
               {/* Combo Plan */}
               <Card className="border-2 hover:border-primary/50 transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5" onClick={() => handleSelectPlan("COMBO_PLAN")}>
                 <CardContent className="flex items-start gap-4 py-4">
-                  <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center shrink-0">
-                    <Package className="h-5 w-5 text-blue-500" />
+                  <div className="h-10 w-10 rounded-lg bg-info/10 flex items-center justify-center shrink-0">
+                    <Package className="h-5 w-5 text-info" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">

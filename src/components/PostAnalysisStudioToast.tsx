@@ -40,10 +40,10 @@ export function PostAnalysisStudioToast() {
           transition={{ type: "spring", stiffness: 260, damping: 24 }}
           className="fixed bottom-20 right-4 z-[55] max-w-sm"
         >
-          <div className="glass rounded-xl p-4 shadow-2xl shadow-violet-500/10 border-violet-500/20">
+          <div className="glass rounded-xl p-4 shadow-2xl shadow-foreground/10 border-primary/20">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-600 to-cyan-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-violet-500/20">
-                <Sparkles className="w-4 h-4 text-white" />
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-primary flex items-center justify-center flex-shrink-0 shadow-lg shadow-foreground/10">
+                <Sparkles className="w-4 h-4 text-foreground" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-foreground mb-0.5">Want AI to fix these issues?</p>
@@ -53,7 +53,7 @@ export function PostAnalysisStudioToast() {
               </div>
               <button
                 onClick={dismiss}
-                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/5 flex-shrink-0 transition-colors"
+                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-foreground/5 flex-shrink-0 transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -62,7 +62,7 @@ export function PostAnalysisStudioToast() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => { dismiss(); navigate("/studio"); }}
-              className="mt-3 w-full py-2.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all flex items-center justify-center gap-1.5"
+              className="mt-3 w-full py-2.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all flex items-center justify-center gap-1.5"
             >
               Open Studio <ArrowRight className="w-3 h-3" />
             </motion.button>
@@ -71,7 +71,7 @@ export function PostAnalysisStudioToast() {
               initial={{ scaleX: 1 }}
               animate={{ scaleX: 0 }}
               transition={{ duration: 8, ease: "linear" }}
-              className="mt-2 h-0.5 rounded-full bg-gradient-to-r from-violet-500 to-cyan-500 origin-left"
+              className="mt-2 h-0.5 rounded-full bg-gradient-to-r from-primary to-primary origin-left"
             />
           </div>
         </motion.div>

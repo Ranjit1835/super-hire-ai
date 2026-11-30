@@ -14,8 +14,8 @@ export function PersonaSelector({ selected, onChange }: PersonaSelectorProps) {
           onClick={() => onChange(p.id)}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all duration-200 ${
             selected === p.id
-              ? "bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-500/20"
-              : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white border border-white/5"
+              ? "bg-gradient-to-r from-primary to-primary text-primary-foreground shadow-lg shadow-foreground/10"
+              : "bg-foreground/5 text-muted-foreground hover:bg-foreground/5 hover:text-primary-foreground border border-border"
           }`}
         >
           <p.icon className="h-3.5 w-3.5" aria-hidden />

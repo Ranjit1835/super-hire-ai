@@ -75,7 +75,7 @@ export default function GuestFixCheckout({ open, onOpenChange, guestToken }: Pro
           }
         },
         modal: { ondismiss: () => setLoading(false) },
-        theme: { color: "#6366f1" },
+        theme: { color: "#B42D1B" },
       });
       rzp.on("payment.failed", (resp: { error?: { description?: string } }) => {
         toast({ title: "Payment failed", description: resp.error?.description || "Please try again", variant: "destructive" });

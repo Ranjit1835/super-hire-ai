@@ -12,9 +12,9 @@ export function UploadFailurePanel({ failure, onRetry, onPickAnother }: {
 }) {
   const Icon = ICONS[failure.kind];
   return (
-    <div role="alert" className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6 text-center max-w-lg mx-auto">
-      <div className="mx-auto mb-3 h-12 w-12 rounded-full bg-amber-500/10 flex items-center justify-center">
-        <Icon className="h-6 w-6 text-amber-400" aria-hidden />
+    <div role="alert" className="rounded-2xl border border-warning/30 bg-warning/5 p-6 text-center max-w-lg mx-auto">
+      <div className="mx-auto mb-3 h-12 w-12 rounded-full bg-warning/10 flex items-center justify-center">
+        <Icon className="h-6 w-6 text-warning" aria-hidden />
       </div>
       <h2 className="text-lg font-semibold mb-1">{failure.title}</h2>
       <p className="text-sm text-muted-foreground leading-relaxed mb-5">{failure.message}</p>

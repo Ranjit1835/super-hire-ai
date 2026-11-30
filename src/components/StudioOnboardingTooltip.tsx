@@ -41,13 +41,13 @@ export function StudioOnboardingTooltip() {
           aria-label="Try Resume Studio"
           className="fixed bottom-24 right-4 sm:right-6 z-[65] max-w-[calc(100vw-2rem)] sm:max-w-xs"
         >
-          <div className="glass rounded-xl p-4 shadow-2xl shadow-violet-500/10 border-violet-500/20">
+          <div className="glass rounded-xl p-4 shadow-2xl shadow-foreground/10 border-primary/20">
             {/* Arrow pointing down at the floating Studio button */}
-            <div className="absolute -bottom-2 right-8 w-4 h-4 glass border-r border-b border-violet-500/20 rotate-45" />
+            <div className="absolute -bottom-2 right-8 w-4 h-4 glass border-r border-b border-primary/20 rotate-45" />
 
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-cyan-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-violet-500/20">
-                <Sparkles className="w-4 h-4 text-white" />
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary flex items-center justify-center flex-shrink-0 shadow-lg shadow-foreground/10">
+                <Sparkles className="w-4 h-4 text-foreground" />
               </div>
               <div className="flex-1">
                 <p className="text-sm font-semibold text-foreground mb-1">Try Resume Studio</p>
@@ -58,7 +58,7 @@ export function StudioOnboardingTooltip() {
               <button
                 onClick={handleDismiss}
                 aria-label="Dismiss"
-                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/5 flex-shrink-0 transition-colors"
+                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-foreground/5 flex-shrink-0 transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -71,7 +71,7 @@ export function StudioOnboardingTooltip() {
                 handleDismiss();
                 window.location.href = "/studio";
               }}
-              className="mt-3 w-full py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all flex items-center justify-center gap-1.5"
+              className="mt-3 w-full py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all flex items-center justify-center gap-1.5"
             >
               Open Studio <ArrowRight className="w-3 h-3" />
             </motion.button>

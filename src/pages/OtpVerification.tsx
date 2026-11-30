@@ -191,20 +191,20 @@ export default function OtpVerification() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-md relative z-10"
       >
-        <div className="glass rounded-2xl shadow-2xl shadow-violet-500/10 border border-violet-500/15 overflow-hidden">
+        <div className="glass rounded-2xl shadow-2xl shadow-foreground/10 border border-primary/15 overflow-hidden">
           <div className="text-center px-6 pt-8 pb-4 relative">
-            <SparkleParticles count={5} colors={["#8B5CF6", "#06B6D4"]} />
+            <SparkleParticles count={5} colors={["hsl(var(--primary))", "hsl(var(--primary))"]} />
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
-              className="mx-auto mb-4 h-14 w-14 rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-600 flex items-center justify-center shadow-lg shadow-violet-500/30"
+              className="mx-auto mb-4 h-14 w-14 rounded-2xl bg-gradient-to-br from-primary to-primary flex items-center justify-center shadow-lg shadow-foreground/10"
             >
-              <ShieldCheck className="h-7 w-7 text-white" />
+              <ShieldCheck className="h-7 w-7 text-foreground" />
             </motion.div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">Verify Your Identity</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Enter the 6-digit code sent to <span className="font-medium text-violet-400">{maskedEmail || email}</span>
+              Enter the 6-digit code sent to <span className="font-medium text-primary">{maskedEmail || email}</span>
             </p>
           </div>
 
@@ -225,7 +225,7 @@ export default function OtpVerification() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  className="w-12 h-14 text-center text-xl font-semibold rounded-xl border-2 border-violet-500/20 bg-white/5 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none transition-all disabled:opacity-50 text-foreground"
+                  className="w-12 h-14 text-center text-xl font-semibold rounded-xl border-2 border-primary/20 bg-foreground/5 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all disabled:opacity-50 text-foreground"
                 />
               ))}
             </div>
@@ -235,13 +235,13 @@ export default function OtpVerification() {
               {expiryCountdown > 0 ? (
                 <p className="text-sm text-muted-foreground flex items-center justify-center gap-1">
                   <Lock className="h-3 w-3" />
-                  Code expires in <span className="font-mono font-medium text-violet-400">{formatTime(expiryCountdown)}</span>
+                  Code expires in <span className="font-mono font-medium text-primary">{formatTime(expiryCountdown)}</span>
                 </p>
               ) : (
-                <p className="text-sm text-red-400 font-medium">Code expired. Please resend.</p>
+                <p className="text-sm text-destructive font-medium">Code expired. Please resend.</p>
               )}
               {locked && (
-                <p className="text-sm text-red-400 font-medium flex items-center justify-center gap-1">
+                <p className="text-sm text-destructive font-medium flex items-center justify-center gap-1">
                   <Lock className="h-3 w-3" /> Account temporarily locked
                 </p>
               )}
@@ -253,11 +253,11 @@ export default function OtpVerification() {
               whileTap={{ scale: 0.99 }}
               onClick={handleVerify}
               disabled={loading || locked || otp.join("").length !== OTP_LENGTH || expiryCountdown <= 0}
-              className="w-full h-11 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full h-11 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <>
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-transparent" />
                   Verifying...
                 </>
               ) : (
@@ -272,7 +272,7 @@ export default function OtpVerification() {
               <button
                 onClick={handleResend}
                 disabled={resendCooldown > 0 || loading}
-                className="text-sm text-muted-foreground hover:text-violet-400 transition-colors disabled:opacity-50 flex items-center justify-center gap-1 mx-auto"
+                className="text-sm text-muted-foreground hover:text-primary transition-colors disabled:opacity-50 flex items-center justify-center gap-1 mx-auto"
               >
                 <RefreshCw className={`h-3 w-3 ${resendCooldown > 0 ? "" : "animate-none"}`} />
                 {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend Code"}
@@ -282,7 +282,7 @@ export default function OtpVerification() {
             <div className="text-center">
               <button
                 onClick={() => navigate("/auth")}
-                className="text-xs text-muted-foreground/60 hover:text-violet-400 transition-colors"
+                className="text-xs text-muted-foreground/60 hover:text-primary transition-colors"
               >
                 &larr; Back to Sign In
               </button>

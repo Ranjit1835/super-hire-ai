@@ -4,6 +4,7 @@
 // can follow them.
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { isPaperPath } from "@/lib/paper-routes";
 import { ArrowRight, Building2, ChevronDown, LogOut, Menu, Shield, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,11 +47,11 @@ function AccountMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
+          className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors"
           aria-label="Account menu"
         >
-          <span className="h-7 w-7 rounded-full bg-violet-500/15 border border-violet-500/25 flex items-center justify-center">
-            <User className="h-3.5 w-3.5 text-violet-300" />
+          <span className="h-7 w-7 rounded-full bg-primary/10 border border-primary/25 flex items-center justify-center">
+            <User className="h-3.5 w-3.5 text-primary" />
           </span>
           <ChevronDown className="h-3.5 w-3.5" />
         </button>
@@ -90,9 +91,11 @@ function AccountMenu() {
  * @param spacer Reserve the header's height in the page flow. App pages need it; marketing pages
  *               already leave room for the fixed header in their own top padding.
  */
-export function SiteHeader({ spacer = false, variant = "default" }: { spacer?: boolean; variant?: "default" | "paper" }) {
-  // "paper": the light recruiter's-desk look of the landing and pricing pages (src/styles/paper.css).
-  const paper = variant === "paper";
+export function SiteHeader({ spacer = false, variant }: { spacer?: boolean; variant?: "default" | "paper" }) {
+  // "paper": the light recruiter's-desk look every consumer page uses (src/styles/paper.css). Without
+  // an explicit variant the route decides, so B2B pages keep the dark bar.
+  const { pathname } = useLocation();
+  const paper = variant ? variant === "paper" : isPaperPath(pathname);
   const bar = paper ? "bg-background/95 backdrop-blur border-b border-border" : "glass-strong border-b border-border/30";
   const hover = paper ? "hover:bg-black/5" : "hover:bg-white/5";
   const activeBg = paper ? "bg-black/[0.06]" : "bg-white/10";

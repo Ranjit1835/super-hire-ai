@@ -93,7 +93,7 @@ export function InterviewPayment({ accessInfo, userEmail, onPaymentSuccess }: Pr
           setLoading(false);
         },
         modal: { ondismiss: () => setLoading(false) },
-        theme: { color: "#ea580c" },
+        theme: { color: "#B42D1B" },
       };
 
       const rzp = new window.Razorpay(options);

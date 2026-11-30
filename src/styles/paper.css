@@ -21,7 +21,13 @@
   --input: 39 25% 72%;
   --ring: 7 74% 41%;
   --success: 152 55% 28%;
+  --success-foreground: 40 47% 96%;
   --warning: 28 80% 38%;
+  --warning-foreground: 40 47% 96%;
+  --destructive: 4 70% 40%;
+  --destructive-foreground: 40 47% 96%;
+  --info: 212 65% 34%;
+  --info-foreground: 40 47% 96%;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -30,3 +36,39 @@
 .theme-paper .font-hand { font-family: 'Caveat', 'Segoe Print', cursive; }
 .theme-paper .pen-circle { border: 2px solid hsl(var(--primary)); border-radius: 22px 14px 18px 12px; }
 .theme-paper .pen-underline { text-decoration: underline wavy hsl(var(--primary)); text-underline-offset: 4px; }
+
+/* The old dark effects, re-drawn for paper so pages that still use the class names look right. */
+.theme-paper .glass,
+.theme-paper .glass-strong,
+.theme-paper .glass-subtle,
+.theme-paper .glass-neon {
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+  box-shadow: 0 1px 2px rgba(29, 27, 23, 0.06);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.theme-paper .gradient-text,
+.theme-paper .gradient-text-new,
+.theme-paper .gradient-text-accent {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: hsl(var(--primary));
+}
+.theme-paper .gradient-border::before,
+.theme-paper .gradient-border-glow::before { background: hsl(var(--border)); }
+.theme-paper .neon-glow,
+.theme-paper .neon-glow-cyan,
+.theme-paper .neon-glow-pink,
+.theme-paper .animate-pulse-glow,
+.theme-paper .animate-glow-border { box-shadow: none; animation: none; }
+.theme-paper .gradient-bg { background: hsl(var(--background)); }
+.theme-paper .card-hover-glow:hover { box-shadow: 0 6px 18px -10px rgba(29, 27, 23, 0.3); border-color: hsl(var(--foreground) / 0.25); }
+.theme-paper .shimmer::after { display: none; }
+
+/* Page and section titles in the display serif, as on the landing page. */
+.theme-paper h1, .theme-paper h2 {
+  font-family: 'Newsreader', 'Libre Caslon Text', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}

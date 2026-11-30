@@ -51,10 +51,10 @@ function GoogleButton({ onClick, loading, className = "" }: { onClick: () => voi
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
       disabled={loading}
-      className={`rounded-lg font-semibold bg-white text-gray-900 border border-gray-200 hover:bg-gray-100 transition-all flex items-center justify-center gap-2 disabled:opacity-60 ${className}`}
+      className={`rounded-lg font-semibold bg-card text-foreground border border-border hover:bg-muted transition-all flex items-center justify-center gap-2 disabled:opacity-60 ${className}`}
     >
       {loading
-        ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-400 border-t-transparent" />
+        ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-transparent" />
         : <GoogleIcon />}
       Continue with Google
     </motion.button>
@@ -145,7 +145,7 @@ export default function GuestAnalysis() {
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
         >
-          <div className="h-8 w-8 rounded-full border-2 border-violet-400 border-t-transparent animate-spin" />
+          <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
         </motion.div>
       </div>
     );
@@ -154,17 +154,17 @@ export default function GuestAnalysis() {
   if (notFound) {
     return (
       <main className="container max-w-lg py-20 px-4 text-center relative z-10">
-        <SearchX className="h-10 w-10 text-violet-400 mx-auto mb-4" aria-hidden />
+        <SearchX className="h-10 w-10 text-primary mx-auto mb-4" aria-hidden />
         <h1 className="text-2xl font-bold mb-2">This result isn't available</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Results from a check without an account are kept for 7 days, so this link may have expired.
           It may also be incomplete. Check your resume again for a fresh score, or sign in to see results saved to your account.
         </p>
         <div className="flex flex-wrap gap-3 justify-center">
-          <Link to="/" className="px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white">
+          <Link to="/" className="px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground">
             Check my resume again
           </Link>
-          <Link to="/auth" className="px-4 py-2 rounded-lg text-sm font-medium border border-border hover:bg-white/5">
+          <Link to="/auth" className="px-4 py-2 rounded-lg text-sm font-medium border border-border hover:bg-foreground/5">
             Sign in
           </Link>
         </div>
@@ -196,7 +196,7 @@ export default function GuestAnalysis() {
       <main className="container py-8 max-w-5xl relative z-10">
         {/* Performance Header */}
         <motion.div
-          className="rounded-2xl border border-violet-500/15 glass p-8 mb-10"
+          className="rounded-2xl border border-primary/15 glass p-8 mb-10"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
@@ -222,9 +222,9 @@ export default function GuestAnalysis() {
         {(result.topIssue || keywords.length > 0) && (
           <motion.section className="mb-10 space-y-4" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
             {result.topIssue && (
-              <Card className="glass border-red-500/20">
+              <Card className="glass border-destructive/20">
                 <CardContent className="pt-6">
-                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-red-400 mb-2">
+                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-destructive mb-2">
                     <XCircle className="h-4 w-4" aria-hidden /> Biggest issue on your resume
                   </p>
                   <p className="font-semibold text-foreground mb-1">{result.topIssue.issue}</p>
@@ -234,9 +234,9 @@ export default function GuestAnalysis() {
               </Card>
             )}
             {keywords.length > 0 && (
-              <Card className="glass border-violet-500/15">
+              <Card className="glass border-primary/15">
                 <CardContent className="pt-6">
-                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-cyan-400 mb-3">
+                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary mb-3">
                     <Tags className="h-4 w-4" aria-hidden /> Missing keywords
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -296,14 +296,14 @@ export default function GuestAnalysis() {
             {result.criticalIssuesCount > 0 && (
               <div>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 rounded-lg bg-red-500/10 text-red-400"><XCircle className="h-5 w-5" /></div>
+                  <div className="p-2 rounded-lg bg-destructive/10 text-destructive"><XCircle className="h-5 w-5" /></div>
                   <h3 className="text-lg font-bold text-foreground">Critical Issues</h3>
                   <Badge variant="secondary">{result.criticalIssuesCount}</Badge>
                 </div>
                 {Array.from({ length: result.criticalIssuesCount }).map((_, i) => (
-                  <div key={i} className="glass rounded-xl mb-3 p-5 border border-violet-500/10">
-                    <div className="h-4 bg-white/5 rounded w-3/4 mb-2" />
-                    <div className="h-3 bg-white/5 rounded w-1/2" />
+                  <div key={i} className="glass rounded-xl mb-3 p-5 border border-primary/10">
+                    <div className="h-4 bg-foreground/5 rounded w-3/4 mb-2" />
+                    <div className="h-3 bg-foreground/5 rounded w-1/2" />
                   </div>
                 ))}
               </div>
@@ -311,14 +311,14 @@ export default function GuestAnalysis() {
             {result.warningsCount > 0 && (
               <div>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400"><AlertTriangle className="h-5 w-5" /></div>
+                  <div className="p-2 rounded-lg bg-warning/10 text-warning"><AlertTriangle className="h-5 w-5" /></div>
                   <h3 className="text-lg font-bold text-foreground">Strategic Warnings</h3>
                   <Badge variant="secondary">{result.warningsCount}</Badge>
                 </div>
                 {Array.from({ length: result.warningsCount }).map((_, i) => (
-                  <div key={i} className="glass rounded-xl mb-3 p-5 border border-violet-500/10">
-                    <div className="h-4 bg-white/5 rounded w-3/4 mb-2" />
-                    <div className="h-3 bg-white/5 rounded w-1/2" />
+                  <div key={i} className="glass rounded-xl mb-3 p-5 border border-primary/10">
+                    <div className="h-4 bg-foreground/5 rounded w-3/4 mb-2" />
+                    <div className="h-3 bg-foreground/5 rounded w-1/2" />
                   </div>
                 ))}
               </div>
@@ -326,23 +326,23 @@ export default function GuestAnalysis() {
             {result.optimizationsCount > 0 && (
               <div>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400"><Lightbulb className="h-5 w-5" /></div>
+                  <div className="p-2 rounded-lg bg-primary/10 text-primary"><Lightbulb className="h-5 w-5" /></div>
                   <h3 className="text-lg font-bold text-foreground">Optimizations</h3>
                   <Badge variant="secondary">{result.optimizationsCount}</Badge>
                 </div>
                 {Array.from({ length: result.optimizationsCount }).map((_, i) => (
-                  <div key={i} className="glass rounded-xl mb-3 p-5 border border-violet-500/10">
-                    <div className="h-4 bg-white/5 rounded w-3/4 mb-2" />
-                    <div className="h-3 bg-white/5 rounded w-1/2" />
+                  <div key={i} className="glass rounded-xl mb-3 p-5 border border-primary/10">
+                    <div className="h-4 bg-foreground/5 rounded w-3/4 mb-2" />
+                    <div className="h-3 bg-foreground/5 rounded w-1/2" />
                   </div>
                 ))}
               </div>
             )}
-            <div className="glass rounded-xl p-5 border border-violet-500/10">
-              <div className="h-4 bg-white/5 rounded w-full mb-3" />
-              <div className="h-4 bg-white/5 rounded w-5/6 mb-3" />
-              <div className="h-4 bg-white/5 rounded w-4/5 mb-3" />
-              <div className="h-4 bg-white/5 rounded w-3/4" />
+            <div className="glass rounded-xl p-5 border border-primary/10">
+              <div className="h-4 bg-foreground/5 rounded w-full mb-3" />
+              <div className="h-4 bg-foreground/5 rounded w-5/6 mb-3" />
+              <div className="h-4 bg-foreground/5 rounded w-4/5 mb-3" />
+              <div className="h-4 bg-foreground/5 rounded w-3/4" />
             </div>
           </div>
 
@@ -353,9 +353,9 @@ export default function GuestAnalysis() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
           >
-            <div className="glass rounded-2xl p-8 max-w-md text-center shadow-2xl shadow-violet-500/10 border border-violet-500/20">
-              <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-violet-600/20 to-cyan-600/20 border border-violet-500/20 flex items-center justify-center mx-auto mb-4">
-                <Lock className="h-7 w-7 text-violet-400" />
+            <div className="glass rounded-2xl p-8 max-w-md text-center shadow-2xl shadow-foreground/10 border border-primary/20">
+              <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-primary/20 to-primary/20 border border-primary/20 flex items-center justify-center mx-auto mb-4">
+                <Lock className="h-7 w-7 text-primary" />
               </div>
               <h3 className="text-xl font-bold mb-2 text-foreground">
                 {totalIssues > 0 ? `See all ${totalIssues} issues and how to fix them` : "See your full report"}
@@ -364,7 +364,7 @@ export default function GuestAnalysis() {
                 Free with an account: every issue, all your missing keywords and your recruiter-grade report. No card needed.
               </p>
               <GoogleButton onClick={continueWithGoogle} loading={googleLoading} className="w-full px-5 py-3 text-sm" />
-              <button onClick={useEmail} className="mt-3 text-xs text-violet-400 hover:text-violet-300 transition-colors">
+              <button onClick={useEmail} className="mt-3 text-xs text-primary hover:text-primary transition-colors">
                 Use email instead
               </button>
             </div>
@@ -373,7 +373,7 @@ export default function GuestAnalysis() {
       </main>
 
       {/* Sticky bottom bar */}
-      <div data-bottom-bar className="fixed bottom-0 left-0 right-0 z-50 glass-strong border-t border-violet-500/10 py-3">
+      <div data-bottom-bar className="fixed bottom-0 left-0 right-0 z-50 glass-strong border-t border-primary/10 py-3">
         <div className="container flex items-center justify-between gap-3 max-w-5xl">
           <p className="text-sm font-medium text-foreground hidden sm:block">See every issue and how to fix it, free</p>
           <GoogleButton onClick={continueWithGoogle} loading={googleLoading} className="w-full sm:w-auto px-4 py-2.5 text-sm" />

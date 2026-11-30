@@ -120,3 +120,6 @@ enable_anonymous_sign_ins = true
 [auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true
+
+[functions.geo]
+verify_jwt = false

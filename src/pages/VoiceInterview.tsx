@@ -316,7 +316,7 @@ export default function VoiceInterview() {
   if (checkingAccess) return (
     <div className="min-h-screen bg-background flex items-center justify-center relative">
       <AnimatedGradientMesh />
-      <Loader2 className="h-8 w-8 animate-spin text-violet-400" />
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
   );
 
@@ -337,20 +337,20 @@ export default function VoiceInterview() {
         {canAccess && phase === "setup" && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
             <div className="mb-8">
-              <div className="h-24 w-24 rounded-full bg-gradient-to-br from-violet-600/15 to-cyan-600/15 border-2 border-violet-500/30 flex items-center justify-center mx-auto mb-6 relative">
-                <Mic className="h-10 w-10 text-violet-400" />
-                <span className="absolute -top-1 -right-1 h-4 w-4 bg-emerald-400 rounded-full border-2 border-background" />
+              <div className="h-24 w-24 rounded-full bg-gradient-to-br from-primary/15 to-primary/15 border-2 border-primary/30 flex items-center justify-center mx-auto mb-6 relative">
+                <Mic className="h-10 w-10 text-primary" />
+                <span className="absolute -top-1 -right-1 h-4 w-4 bg-success rounded-full border-2 border-background" />
               </div>
               <h1 className="text-3xl font-bold mb-2 gradient-text-new">Voice Interview</h1>
               <p className="text-muted-foreground">Speak naturally — just like a real interview. AI listens, responds, and evaluates your answers.</p>
             </div>
 
-            <div className="glass rounded-2xl border border-violet-500/15 max-w-sm mx-auto">
+            <div className="glass rounded-2xl border border-primary/15 max-w-sm mx-auto">
               <div className="p-6 space-y-4">
                 <div>
                   <label className="text-sm font-medium mb-1.5 block text-foreground">Target Role</label>
                   <Select value={role} onValueChange={setRole}>
-                    <SelectTrigger className="bg-white/5 border-violet-500/15"><SelectValue placeholder="Choose a role..." /></SelectTrigger>
+                    <SelectTrigger className="bg-foreground/5 border-primary/15"><SelectValue placeholder="Choose a role..." /></SelectTrigger>
                     <SelectContent>
                       {ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
@@ -359,7 +359,7 @@ export default function VoiceInterview() {
                 <div>
                   <label className="text-sm font-medium mb-1.5 block text-foreground">Experience Level</label>
                   <Select value={experienceLevel} onValueChange={(v: any) => setExperienceLevel(v)}>
-                    <SelectTrigger className="bg-white/5 border-violet-500/15"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="bg-foreground/5 border-primary/15"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="fresher">Fresher (0-1 yrs)</SelectItem>
                       <SelectItem value="mid">Mid-Level (2-5 yrs)</SelectItem>
@@ -368,7 +368,7 @@ export default function VoiceInterview() {
                   </Select>
                 </div>
                 <AudioCheck />
-                <div className="glass-subtle rounded-lg p-3 text-xs text-muted-foreground space-y-1 border border-violet-500/10">
+                <div className="glass-subtle rounded-lg p-3 text-xs text-muted-foreground space-y-1 border border-primary/10">
                   <p>Find a quiet place; headphones with a mic work best</p>
                   <p>Interview takes 10-15 minutes</p>
                 </div>
@@ -377,7 +377,7 @@ export default function VoiceInterview() {
                   whileTap={{ scale: 0.99 }}
                   onClick={startInterview}
                   disabled={starting || !role}
-                  className="w-full h-12 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full h-12 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}
                   {starting ? "Starting..." : "Start Voice Interview"}
@@ -403,13 +403,13 @@ export default function VoiceInterview() {
               {voiceState === "ai-speaking" && (
                 <>
                   <motion.div
-                    className="absolute rounded-full border border-violet-500/20"
+                    className="absolute rounded-full border border-primary/20"
                     animate={{ scale: [1, 1.8], opacity: [0.5, 0] }}
                     transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
                     style={{ width: 140, height: 140 }}
                   />
                   <motion.div
-                    className="absolute rounded-full border border-violet-500/15"
+                    className="absolute rounded-full border border-primary/15"
                     animate={{ scale: [1, 2.2], opacity: [0.4, 0] }}
                     transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut", delay: 0.4 }}
                     style={{ width: 140, height: 140 }}
@@ -418,7 +418,7 @@ export default function VoiceInterview() {
               )}
               {voiceState === "listening" && (
                 <motion.div
-                  className="absolute rounded-full border border-emerald-500/30"
+                  className="absolute rounded-full border border-success/30"
                   animate={{ scale: [1, 1.6], opacity: [0.6, 0] }}
                   transition={{ duration: 1, repeat: Infinity, ease: "easeOut" }}
                   style={{ width: 140, height: 140 }}
@@ -428,12 +428,12 @@ export default function VoiceInterview() {
               <motion.div
                 className={`h-36 w-36 rounded-full flex items-center justify-center relative z-10 border-2 transition-colors duration-500 ${
                   voiceState === "ai-speaking"
-                    ? "bg-violet-500/10 border-violet-500/60"
+                    ? "bg-primary/10 border-primary/60"
                     : voiceState === "listening"
-                    ? "bg-emerald-500/10 border-emerald-500/60"
+                    ? "bg-success/10 border-success/60"
                     : voiceState === "processing"
-                    ? "bg-amber-500/10 border-amber-500/40"
-                    : "glass border-violet-500/15"
+                    ? "bg-warning/10 border-warning/40"
+                    : "glass border-primary/15"
                 }`}
                 animate={voiceState === "ai-speaking" ? { scale: [1, 1.04, 1] } : {}}
                 transition={{ duration: 0.6, repeat: Infinity }}
@@ -443,7 +443,7 @@ export default function VoiceInterview() {
                     {[0.3, 0.7, 1, 0.5, 0.8, 0.4, 0.9].map((h, i) => (
                       <motion.div
                         key={i}
-                        className="w-1.5 bg-violet-400 rounded-full"
+                        className="w-1.5 bg-primary rounded-full"
                         animate={{ scaleY: [h, h * 0.3, h] }}
                         transition={{ duration: 0.5 + i * 0.07, repeat: Infinity, ease: "easeInOut" }}
                         style={{ height: `${h * 40}px`, originY: 1 }}
@@ -456,7 +456,7 @@ export default function VoiceInterview() {
                     {[0.5, 0.8, 1, 0.6, 0.9, 0.4, 0.7].map((h, i) => (
                       <motion.div
                         key={i}
-                        className="w-1.5 bg-emerald-400 rounded-full"
+                        className="w-1.5 bg-success rounded-full"
                         animate={{ scaleY: [h * 0.4, h, h * 0.4] }}
                         transition={{ duration: 0.4 + i * 0.06, repeat: Infinity, ease: "easeInOut" }}
                         style={{ height: `${h * 40}px`, originY: 1 }}
@@ -465,7 +465,7 @@ export default function VoiceInterview() {
                   </div>
                 )}
                 {voiceState === "processing" && (
-                  <Loader2 className="h-10 w-10 text-amber-400 animate-spin" />
+                  <Loader2 className="h-10 w-10 text-warning animate-spin" />
                 )}
                 {voiceState === "idle" && (
                   <Mic className="h-10 w-10 text-muted-foreground" />
@@ -483,20 +483,20 @@ export default function VoiceInterview() {
                 className="text-center"
               >
                 {voiceState === "ai-speaking" && (
-                  <p className="text-sm font-medium text-violet-400">AI Interviewer is speaking...</p>
+                  <p className="text-sm font-medium text-primary">AI Interviewer is speaking...</p>
                 )}
                 {voiceState === "listening" && (
-                  <p className="text-sm font-medium text-emerald-400">Listening to your answer...</p>
+                  <p className="text-sm font-medium text-success">Listening to your answer...</p>
                 )}
                 {voiceState === "processing" && (
-                  <p className="text-sm font-medium text-amber-400">Processing your response...</p>
+                  <p className="text-sm font-medium text-warning">Processing your response...</p>
                 )}
                 {voiceState === "idle" && (
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={startListening}
-                    className="px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all flex items-center gap-1.5"
                   >
                     <Mic className="h-4 w-4" /> Tap to Speak
                   </motion.button>
@@ -505,9 +505,9 @@ export default function VoiceInterview() {
             </AnimatePresence>
 
             {audioIssue && (
-              <div role="alert" className="w-full rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-3">
-                <p className="text-sm flex gap-2 text-amber-100">
-                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-300" />
+              <div role="alert" className="w-full rounded-xl border border-warning/30 bg-warning/10 p-4 space-y-3">
+                <p className="text-sm flex gap-2 text-warning">
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-warning" />
                   {audioIssue === "blocked"
                     ? "Your browser blocked the interviewer's voice. Tap below to enable audio."
                     : audioIssue === "unsupported"
@@ -518,11 +518,11 @@ export default function VoiceInterview() {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {audioIssue !== "unsupported" && audioIssue !== "no-voices" && (
-                    <button type="button" onClick={replayQuestion} className="px-3 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white inline-flex items-center gap-1.5">
+                    <button type="button" onClick={replayQuestion} className="px-3 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground inline-flex items-center gap-1.5">
                       <Volume2 className="h-4 w-4" /> Tap to enable audio
                     </button>
                   )}
-                  <button type="button" onClick={() => { setAudioIssue(null); startListening(); }} className="px-3 py-2 rounded-lg text-sm font-medium border border-violet-500/30 text-foreground">
+                  <button type="button" onClick={() => { setAudioIssue(null); startListening(); }} className="px-3 py-2 rounded-lg text-sm font-medium border border-primary/30 text-foreground">
                     <Mic className="h-4 w-4 inline mr-1" /> Answer without audio
                   </button>
                 </div>
@@ -530,20 +530,20 @@ export default function VoiceInterview() {
             )}
 
             {micIssue && (
-              <div role="alert" className="w-full rounded-xl border border-red-500/30 bg-red-500/10 p-4">
-                <p className="text-sm font-medium text-red-200 flex gap-2"><MicOff className="h-4 w-4 shrink-0 mt-0.5" /> {micHelp(micIssue).title}</p>
+              <div role="alert" className="w-full rounded-xl border border-destructive/30 bg-destructive/10 p-4">
+                <p className="text-sm font-medium text-destructive flex gap-2"><MicOff className="h-4 w-4 shrink-0 mt-0.5" /> {micHelp(micIssue).title}</p>
                 <p className="text-xs text-muted-foreground mt-1">{micHelp(micIssue).steps}</p>
               </div>
             )}
 
             {echoHint && (
-              <p role="status" className="w-full text-xs text-amber-200 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+              <p role="status" className="w-full text-xs text-warning rounded-lg border border-warning/30 bg-warning/10 p-3">
                 Your microphone picked up the interviewer's voice. Use headphones or lower the volume, then answer.
               </p>
             )}
 
             {currentQuestion && (
-              <div className="glass rounded-xl border border-violet-500/15 w-full p-4">
+              <div className="glass rounded-xl border border-primary/15 w-full p-4">
                 <p className="text-xs text-muted-foreground mb-1 font-medium uppercase tracking-wide">AI Interviewer</p>
                 <p className="text-sm leading-relaxed text-foreground">{currentQuestion}</p>
               </div>
@@ -557,7 +557,7 @@ export default function VoiceInterview() {
                   exit={{ opacity: 0, height: 0 }}
                   className="w-full"
                 >
-                  <div className="glass rounded-xl border border-emerald-500/20 w-full p-3">
+                  <div className="glass rounded-xl border border-success/20 w-full p-3">
                     <p className="text-xs text-muted-foreground mb-1 font-medium uppercase tracking-wide">Your Answer</p>
                     <p className="text-sm italic text-muted-foreground">{liveTranscript}</p>
                   </div>
@@ -567,7 +567,7 @@ export default function VoiceInterview() {
 
             <button
               onClick={endInterview}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-all mt-2"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-destructive/30 text-destructive hover:bg-destructive/10 transition-all mt-2"
             >
               <PhoneOff className="h-4 w-4" /> End Interview
             </button>
@@ -576,7 +576,7 @@ export default function VoiceInterview() {
 
         {phase === "scoring" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20">
-            <Loader2 className="h-12 w-12 animate-spin text-violet-400 mx-auto mb-4" />
+            <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
             <h2 className="text-xl font-bold mb-2 text-foreground">Analyzing Your Interview</h2>
             <p className="text-muted-foreground text-sm">AI is evaluating your responses...</p>
             <Progress value={66} className="max-w-xs mx-auto mt-6" />

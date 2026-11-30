@@ -1,12 +1,10 @@
 // Pricing, recruiter's-desk direction (owner, 2026-11-30). Pricing v2: .99 USD prices for the global
 // site, an India price set, Pro as a 30-day pass that never auto-renews, and done-for-you services.
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Globe } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useAuth } from "@/contexts/AuthContext";
-import { useCurrency } from "@/hooks/useCurrency";
 import { PRICING } from "@/config/pricing";
 import { PriceList } from "@/components/paper/PriceList";
 import { CHECKOUT_PLANS, type CheckoutPlan } from "@/components/paper/PlanCheckout";
@@ -15,7 +13,6 @@ import "@/styles/paper.css";
 export default function Pricing() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { currency, setCurrency } = useCurrency();
   const [params] = useSearchParams();
   // Coming back from sign-in with ?buy=PLAN opens that plan's checkout.
   const buy = params.get("buy");
@@ -34,17 +31,7 @@ export default function Pricing() {
 
       <main className="px-4 pt-28 sm:pt-32 pb-20">
         <div className="max-w-4xl mx-auto">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-4">
-            <h1 className="font-display text-5xl sm:text-6xl tracking-tight">Pricing</h1>
-            <button
-              type="button"
-              onClick={() => setCurrency(currency === "INR" ? "USD" : "INR")}
-              className="inline-flex items-center gap-1.5 min-h-[44px] text-sm text-muted-foreground hover:text-foreground border border-border rounded-full px-4"
-            >
-              <Globe className="h-3.5 w-3.5" aria-hidden />
-              {currency === "INR" ? "Show prices in USD" : "Show prices in INR"}
-            </button>
-          </div>
+          <h1 className="font-display text-5xl sm:text-6xl tracking-tight mb-4">Pricing</h1>
           <p className="text-lg text-muted-foreground mb-10 max-w-2xl">
             The check is free. Pay only for what you use: a one-time fix, a 30-day Pro pass while you're
             applying, or let our team do the profiles and applications for you.

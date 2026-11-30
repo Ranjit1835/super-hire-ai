@@ -74,7 +74,7 @@ export function PriceList({ onCheckResume, initialPlan = null }: { onCheckResume
   return (
     <div>
       <p className="text-muted-foreground mb-6">
-        Prices in {currency === "INR" ? "Indian rupees" : "US dollars"}. One-time payments: nothing renews on its own.
+        Prices in {currency === "INR" ? "Indian rupees" : "US dollars"} for where you are. One-time payments: nothing renews on its own.
       </p>
       <div className="border-t-2 border-foreground">{self.map((r) => <PriceRow key={r.name} row={r} />)}</div>
 

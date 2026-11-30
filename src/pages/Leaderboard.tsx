@@ -21,12 +21,12 @@ interface LeaderboardEntry {
 }
 
 const SCORE_COLOR = (s: number) =>
-  s >= 80 ? "text-emerald-400" : s >= 60 ? "text-amber-400" : "text-red-400";
+  s >= 80 ? "text-success" : s >= 60 ? "text-warning" : "text-destructive";
 
 const RANK_ICON = (rank: number) => {
-  if (rank === 1) return <Medal className="h-5 w-5 text-yellow-400" />;
-  if (rank === 2) return <Medal className="h-5 w-5 text-gray-300" />;
-  if (rank === 3) return <Medal className="h-5 w-5 text-amber-600" />;
+  if (rank === 1) return <Medal className="h-5 w-5 text-warning" />;
+  if (rank === 2) return <Medal className="h-5 w-5 text-foreground" />;
+  if (rank === 3) return <Medal className="h-5 w-5 text-warning" />;
   return <span className="text-sm text-muted-foreground font-mono w-5 text-center">{rank}</span>;
 };
 
@@ -81,7 +81,7 @@ export default function Leaderboard() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="text-center mb-8">
             <div className="flex items-center justify-center gap-2 mb-3">
-              <Trophy className="h-8 w-8 text-yellow-400" />
+              <Trophy className="h-8 w-8 text-warning" />
               <h1 className="text-3xl font-bold gradient-text-new">Resume Leaderboard</h1>
             </div>
             <p className="text-muted-foreground max-w-md mx-auto">
@@ -91,7 +91,7 @@ export default function Leaderboard() {
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => navigate("/dashboard")}
-              className="mt-4 px-5 py-2.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all inline-flex items-center gap-2"
+              className="mt-4 px-5 py-2.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all inline-flex items-center gap-2"
             >
               <Upload className="h-4 w-4" /> Check My Score
             </motion.button>
@@ -105,8 +105,8 @@ export default function Leaderboard() {
                 onClick={() => setTab(key)}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                   tab === key
-                    ? "bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-500/20"
-                    : "glass border border-violet-500/10 text-muted-foreground hover:text-foreground hover:border-violet-500/30"
+                    ? "bg-gradient-to-r from-primary to-primary text-primary-foreground shadow-lg shadow-foreground/10"
+                    : "glass border border-primary/10 text-muted-foreground hover:text-foreground hover:border-primary/30"
                 }`}
               >
                 <Icon className="h-4 w-4" /> {label}
@@ -116,17 +116,17 @@ export default function Leaderboard() {
 
           {loading ? (
             <div className="flex justify-center py-16">
-              <Loader2 className="h-8 w-8 animate-spin text-violet-400" />
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : entries.length === 0 ? (
-            <div className="glass rounded-2xl border border-violet-500/10 text-center py-16 px-6">
+            <div className="glass rounded-2xl border border-primary/10 text-center py-16 px-6">
               <Trophy className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground">No public entries yet. Be the first to share your score!</p>
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => navigate("/dashboard")}
-                className="mt-4 px-5 py-2.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all"
+                className="mt-4 px-5 py-2.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all"
               >
                 Upload My Resume
               </motion.button>
@@ -135,8 +135,8 @@ export default function Leaderboard() {
             <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-2">
               {entries.map((entry, i) => (
                 <motion.div key={entry.id} variants={item}>
-                  <div className={`glass rounded-xl border transition-all hover:border-violet-500/30 card-hover-glow ${
-                    i < 3 ? "border-violet-500/20" : "border-violet-500/10"
+                  <div className={`glass rounded-xl border transition-all hover:border-primary/30 card-hover-glow ${
+                    i < 3 ? "border-primary/20" : "border-primary/10"
                   }`}>
                     <div className="flex items-center gap-4 py-3 px-4">
                       <div className="flex items-center justify-center w-8 shrink-0">
@@ -145,11 +145,11 @@ export default function Leaderboard() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-semibold truncate text-foreground">{entry.display_name}</span>
-                          {entry.college && <Badge className="text-xs bg-violet-500/10 text-violet-300 border-violet-500/20">{entry.college}</Badge>}
+                          {entry.college && <Badge className="text-xs bg-primary/10 text-primary border-primary/20">{entry.college}</Badge>}
                           {entry.role_target && <span className="text-xs text-muted-foreground hidden sm:inline">{entry.role_target}</span>}
                         </div>
                         {entry.improvement > 0 && (
-                          <span className="text-xs text-emerald-400">+{entry.improvement} pts improved</span>
+                          <span className="text-xs text-success">+{entry.improvement} pts improved</span>
                         )}
                       </div>
                       <div className={`text-2xl font-bold font-mono shrink-0 ${SCORE_COLOR(entry.ats_score)}`}>

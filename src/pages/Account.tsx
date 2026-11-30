@@ -71,7 +71,7 @@ export default function Account() {
             : managed ? <>You agreed to your organisation's terms when you accepted its invite.</> : <>Current notice: version {PRIVACY_NOTICE_VERSION}.</>}</p>
         </section>
 
-        <section className="rounded-lg border border-red-500/25 p-5 space-y-3">
+        <section className="rounded-lg border border-destructive/25 p-5 space-y-3">
           <h2 className="text-base font-semibold text-foreground">Delete my account</h2>
           {managed ? (
             <p>Your account is managed by {orgs.map((m) => m.organizations?.name).filter(Boolean).join(", ") || "your organisation"}, which
