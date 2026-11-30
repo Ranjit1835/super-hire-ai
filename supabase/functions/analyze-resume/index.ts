@@ -314,8 +314,12 @@ TODAY'S DATE: ${today}. Treat "Present"/"Current" as ${today} when working out d
     analysisResult[key] = v;
   }
 
-  // Force resume type from detection
-  analysisResult.resumeType = resumeType;
+  // Student or not: the model's seniority (it counts years from the dates) decides; the keyword
+  // heuristic is only the fallback. It sets the Resume Fix price (students pay less in India), so a
+  // working engineer whose resume mentions "B.Tech" and "internship" must not read as a student.
+  analysisResult.resumeType = analysisResult.seniority
+    ? (analysisResult.seniority === "Student / Fresher" ? "STUDENT" : "PROFESSIONAL")
+    : resumeType;
   analysisResult.promptVersion = PROMPT_VERSION;
   analysisResult.atsChecks = atsChecks;
 
@@ -333,7 +337,7 @@ TODAY'S DATE: ${today}. Treat "Present"/"Current" as ${today} when working out d
   analysisResult.missingHighImpactKeywords = filterMissingKeywords(analysisResult.missingHighImpactKeywords, resumeText).slice(0, 12);
   if (!Array.isArray(analysisResult.keywordEnrichmentSuggestions)) analysisResult.keywordEnrichmentSuggestions = [];
   if (!Array.isArray(analysisResult.rewrittenStrongBullets)) analysisResult.rewrittenStrongBullets = [];
-  if (resumeType !== "STUDENT") delete analysisResult.studentGrowthRecommendations;
+  if (analysisResult.resumeType !== "STUDENT") delete analysisResult.studentGrowthRecommendations;
 
   // Deterministic ATS Score
   const textMetrics = computeTextMetrics(resumeText);
@@ -459,7 +463,7 @@ serve(async (req) => {
           interview_probability: analysisResult.interviewProbability,
           market_competitiveness: analysisResult.marketCompetitivenessLevel,
           analysis_result: analysisResult,
-          resume_type: resumeType,
+          resume_type: analysisResult.resumeType ?? resumeType,
         });
       }
 
@@ -478,12 +482,12 @@ serve(async (req) => {
         recruiter_scan_score: analysisResult.recruiterScanScore,
         interview_probability: analysisResult.interviewProbability,
         market_competitiveness: analysisResult.marketCompetitivenessLevel,
-        resume_type: resumeType,
+        resume_type: analysisResult.resumeType ?? resumeType,
       });
 
       console.log("[GUEST] Analysis stored with token:", sessionToken);
 
-      return new Response(JSON.stringify({ guestToken: sessionToken, atsScore: analysisResult.atsScore, resumeType }), {
+      return new Response(JSON.stringify({ guestToken: sessionToken, atsScore: analysisResult.atsScore, resumeType: analysisResult.resumeType ?? resumeType }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -541,6 +545,7 @@ serve(async (req) => {
           interview_probability: globalCached.interview_probability,
           market_competitiveness: globalCached.market_competitiveness,
           analysis_result: globalCached.analysis_result,
+          resume_type: globalCached.analysis_result?.resumeType ?? globalCached.resume_type,
         })
         .select("id")
         .single();
@@ -590,7 +595,7 @@ serve(async (req) => {
       interview_probability: analysisResult.interviewProbability,
       market_competitiveness: analysisResult.marketCompetitivenessLevel,
       analysis_result: analysisResult,
-      resume_type: resumeType,
+      resume_type: analysisResult.resumeType ?? resumeType,
     });
 
     // Step 5: Store user-specific record
@@ -609,7 +614,7 @@ serve(async (req) => {
         interview_probability: analysisResult.interviewProbability,
         market_competitiveness: analysisResult.marketCompetitivenessLevel,
         analysis_result: analysisResult,
-        resume_type: resumeType,
+        resume_type: analysisResult.resumeType ?? resumeType,
       })
       .select("id")
       .single();

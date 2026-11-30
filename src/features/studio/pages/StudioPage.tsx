@@ -149,7 +149,7 @@ function StudioPage() {
             animate={{ rotate: 360 }}
             transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
           >
-            <Loader2 className="w-8 h-8 text-violet-400" />
+            <Loader2 className="w-8 h-8 text-primary" />
           </motion.div>
           <p className="text-sm text-muted-foreground">Loading Resume Studio...</p>
         </motion.div>
@@ -164,7 +164,7 @@ function StudioPage() {
           <p className="text-destructive mb-4">{error || "Resume not found"}</p>
           <button
             onClick={() => navigate("/studio")}
-            className="text-sm text-violet-400 hover:text-violet-300 transition-colors"
+            className="text-sm text-primary hover:text-primary transition-colors"
           >
             Back to Studio
           </button>
@@ -176,12 +176,12 @@ function StudioPage() {
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden">
       {/* Top bar */}
-      <header className="flex-shrink-0 border-b border-violet-500/10 glass-strong z-30">
+      <header className="flex-shrink-0 border-b border-primary/10 glass-strong z-30">
         <div className="flex items-center justify-between px-3 py-2 md:px-4">
           <div className="flex items-center gap-2 md:gap-3 min-w-0">
             <button
               onClick={() => navigate("/dashboard")}
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-violet-500/5 transition-colors flex-shrink-0"
+              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors flex-shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -198,8 +198,8 @@ function StudioPage() {
                 onClick={() => setSidePanel(sidePanel === "suggestions" ? "chat" : "suggestions")}
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   sidePanel === "suggestions"
-                    ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                    : "text-muted-foreground hover:text-foreground hover:bg-violet-500/5"
+                    ? "bg-warning/10 text-warning border border-warning/20"
+                    : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
                 }`}
               >
                 <Lightbulb className="w-3.5 h-3.5" />
@@ -223,7 +223,7 @@ function StudioPage() {
               {mobileTab === tab && (
                 <motion.div
                   layoutId="mobileTabIndicator"
-                  className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-gradient-to-r from-violet-500 to-cyan-500"
+                  className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-gradient-to-r from-primary to-primary"
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
@@ -243,7 +243,7 @@ function StudioPage() {
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -20, opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="w-full md:w-[clamp(320px,40%,500px)] flex-shrink-0 border-r-0 md:border-r border-violet-500/10 overflow-hidden flex flex-col"
+              className="w-full md:w-[clamp(320px,40%,500px)] flex-shrink-0 border-r-0 md:border-r border-primary/10 overflow-hidden flex flex-col"
             >
               {sidePanel === "chat" ? (
                 <ChatPanel
@@ -262,9 +262,9 @@ function StudioPage() {
                 />
               ) : (
                 <div className="flex flex-col h-full">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-violet-500/10">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-primary/10">
                     <div className="flex items-center gap-2">
-                      <Lightbulb className="w-4 h-4 text-amber-400" />
+                      <Lightbulb className="w-4 h-4 text-warning" />
                       <span className="text-sm font-semibold text-foreground">Smart Suggestions</span>
                     </div>
                     <button
@@ -402,7 +402,7 @@ function StudioPaywallModal({
             onSuccess();
           }
         },
-        theme: { color: "#8B5CF6" },
+        theme: { color: "#B42D1B" },
       };
 
       const rzp = new (window as any).Razorpay(options);
@@ -424,7 +424,7 @@ function StudioPaywallModal({
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="glass rounded-2xl p-6 max-w-lg w-full shadow-2xl shadow-violet-500/10 border-violet-500/15"
+        className="glass rounded-2xl p-6 max-w-lg w-full shadow-2xl shadow-foreground/10 border-primary/15"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-xl font-bold text-foreground mb-1 tracking-tight">Upgrade Resume Studio</h2>
@@ -438,8 +438,8 @@ function StudioPaywallModal({
               onClick={() => handlePurchase(plan)}
               className={`w-full flex items-center justify-between p-4 rounded-xl border transition-all text-left ${
                 plan.badge === "RECOMMENDED"
-                  ? "border-violet-500/50 bg-violet-500/5 hover:bg-violet-500/10"
-                  : "border-violet-500/15 hover:border-white/20 hover:bg-white/5"
+                  ? "border-primary/50 bg-primary/5 hover:bg-primary/10"
+                  : "border-primary/15 hover:border-border hover:bg-foreground/5"
               }`}
             >
               <div>
@@ -448,8 +448,8 @@ function StudioPaywallModal({
                   {plan.badge && (
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
                       plan.badge === "RECOMMENDED"
-                        ? "bg-violet-500/20 text-violet-300"
-                        : "bg-cyan-500/20 text-cyan-300"
+                        ? "bg-primary/20 text-primary"
+                        : "bg-primary/20 text-primary"
                     }`}>
                       {plan.badge}
                     </span>
@@ -464,7 +464,7 @@ function StudioPaywallModal({
           ))}
         </div>
 
-        <button onClick={onClose} className="w-full mt-4 text-xs text-muted-foreground/60 hover:text-slate-300 py-2">
+        <button onClick={onClose} className="w-full mt-4 text-xs text-muted-foreground/60 hover:text-foreground py-2">
           Continue with free trial
         </button>
       </motion.div>

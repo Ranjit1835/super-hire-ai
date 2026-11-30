@@ -93,11 +93,11 @@ export function ConsentGate() {
         </DialogHeader>
         <div className="space-y-3 text-sm">
           <label className="flex gap-2.5 items-start cursor-pointer">
-            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-violet-500" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-primary" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
             <span>{CONSENT_TEXT.age_18_plus}</span>
           </label>
           <label className="flex gap-2.5 items-start cursor-pointer">
-            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-violet-500" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-primary" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
             <span>I have read the <Link to="/privacy" className="text-primary hover:underline">privacy notice</Link> and agree to my personal data being used as it describes.</span>
           </label>
           {error && <p role="alert" className="text-destructive">{error}</p>}

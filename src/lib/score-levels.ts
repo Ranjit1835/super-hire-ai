@@ -17,16 +17,16 @@ export function performanceLevel(score: number): PerformanceLevel {
 
 /** Text colour for the score number / ring accent. */
 export const TONE_TEXT: Record<PerformanceTone, string> = {
-  risk: "text-red-400",
-  improve: "text-amber-400",
-  competitive: "text-cyan-400",
-  strong: "text-emerald-400",
+  risk: "text-destructive",
+  improve: "text-warning",
+  competitive: "text-info",
+  strong: "text-success",
 };
 
 /** Badge styles for the level label. */
 export const TONE_BADGE: Record<PerformanceTone, string> = {
-  risk: "bg-red-500/15 text-red-400 border-red-500/25",
-  improve: "bg-amber-500/15 text-amber-400 border-amber-500/25",
-  competitive: "bg-cyan-500/15 text-cyan-400 border-cyan-500/25",
-  strong: "bg-emerald-500/15 text-emerald-400 border-emerald-500/25",
+  risk: "bg-destructive/15 text-destructive border-destructive/25",
+  improve: "bg-warning/15 text-warning border-warning/25",
+  competitive: "bg-info/10 text-info border-info/25",
+  strong: "bg-success/15 text-success border-success/25",
 };

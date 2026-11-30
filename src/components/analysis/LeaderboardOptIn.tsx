@@ -41,7 +41,7 @@ export function LeaderboardOptIn({ analysisId, score }: LeaderboardOptInProps) {
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-2 border-yellow-500/40 text-yellow-400 hover:bg-yellow-500/10">
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-2 border-warning/40 text-warning hover:bg-warning/10">
         <Trophy className="h-4 w-4" /> Add to Leaderboard
       </Button>
 
@@ -49,12 +49,12 @@ export function LeaderboardOptIn({ analysisId, score }: LeaderboardOptInProps) {
         <DialogContent className="glass-neon max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-yellow-400" /> Join the Leaderboard
+              <Trophy className="h-5 w-5 text-warning" /> Join the Leaderboard
             </DialogTitle>
           </DialogHeader>
           {done ? (
             <div className="text-center py-6">
-              <Check className="h-12 w-12 text-green-400 mx-auto mb-2" />
+              <Check className="h-12 w-12 text-success mx-auto mb-2" />
               <p className="font-medium">Added! Your score is live.</p>
               <Button className="mt-3" variant="outline" size="sm" onClick={() => navigate("/leaderboard")}>
                 View Leaderboard

@@ -50,8 +50,8 @@ function BlockView({ block }: { block: Block }) {
     case "example":
       return (
         <div className="rounded-xl border border-border overflow-hidden text-sm">
-          <div className="p-4 bg-red-500/5 border-b border-border"><p className="text-xs font-semibold uppercase tracking-wide text-red-400 mb-1">Weak</p><p>{renderInline(block.bad)}</p></div>
-          <div className="p-4 bg-emerald-500/5"><p className="text-xs font-semibold uppercase tracking-wide text-emerald-400 mb-1">Strong</p><p>{renderInline(block.good)}</p></div>
+          <div className="p-4 bg-destructive/5 border-b border-border"><p className="text-xs font-semibold uppercase tracking-wide text-destructive mb-1">Weak</p><p>{renderInline(block.bad)}</p></div>
+          <div className="p-4 bg-success/5"><p className="text-xs font-semibold uppercase tracking-wide text-success mb-1">Strong</p><p>{renderInline(block.good)}</p></div>
           {block.note && <p className="px-4 py-2 text-xs text-muted-foreground border-t border-border">{block.note}</p>}
         </div>
       );

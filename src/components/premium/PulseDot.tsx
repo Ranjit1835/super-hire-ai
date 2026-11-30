@@ -7,7 +7,7 @@ interface Props {
 }
 
 /** Pulsing dot for NEW badges and status indicators */
-export function PulseDot({ color = "#8B5CF6", size = 8, className = "" }: Props) {
+export function PulseDot({ color = "hsl(var(--primary))", size = 8, className = "" }: Props) {
   return (
     <span className={`relative inline-flex ${className}`}>
       <motion.span

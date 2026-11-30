@@ -35,18 +35,18 @@ function StudioSharedPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center">
-        <Loader2 className="w-6 h-6 text-violet-400 animate-spin" />
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-6 h-6 text-primary animate-spin" />
       </div>
     );
   }
 
   if (error || !resumeJson) {
     return (
-      <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center text-center px-4">
+      <div className="min-h-screen bg-background flex items-center justify-center text-center px-4">
         <div>
-          <p className="text-slate-400 mb-4">{error}</p>
-          <a href="https://hiresume.in/studio" className="text-sm text-violet-400 hover:text-violet-300">
+          <p className="text-muted-foreground mb-4">{error}</p>
+          <a href="https://hiresume.in/studio" className="text-sm text-primary hover:text-primary">
             Create your own resume in Studio →
           </a>
         </div>
@@ -55,16 +55,16 @@ function StudioSharedPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f]">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="flex items-center justify-between px-6 py-3 border-b border-white/5">
+      <header className="flex items-center justify-between px-6 py-3 border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-600 to-cyan-600 flex items-center justify-center">
-            <Sparkles className="w-3 h-3 text-white" />
+          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-primary to-primary flex items-center justify-center">
+            <Sparkles className="w-3 h-3 text-foreground" />
           </div>
-          <span className="text-xs font-semibold text-white">Resume Studio</span>
+          <span className="text-xs font-semibold text-foreground">Resume Studio</span>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-slate-500">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Eye className="w-3 h-3" />
           <span>View only</span>
         </div>
@@ -85,7 +85,7 @@ function StudioSharedPage() {
       <div className="text-center pb-12">
         <a
           href="https://hiresume.in/studio"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white text-sm font-medium hover:shadow-lg hover:shadow-violet-500/25 transition-all"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-primary text-primary-foreground text-sm font-medium hover:shadow-lg hover:shadow-foreground/10 transition-all"
         >
           <Sparkles className="w-4 h-4" />
           Create your resume with AI

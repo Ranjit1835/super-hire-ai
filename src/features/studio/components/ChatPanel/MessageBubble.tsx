@@ -31,11 +31,11 @@ export function MessageBubble({ message, isLatest }: MessageBubbleProps) {
         <div
           className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
             isUser
-              ? "bg-gradient-to-br from-violet-500 to-cyan-500"
-              : "bg-gradient-to-br from-slate-700 to-slate-600 ring-1 ring-white/10"
+              ? "bg-gradient-to-br from-primary to-primary"
+              : "bg-gradient-to-br from-muted to-muted ring-1 ring-border"
           }`}
         >
-          {isUser ? <User className="w-4 h-4 text-white" /> : <Bot className="w-4 h-4 text-white" />}
+          {isUser ? <User className="w-4 h-4 text-foreground" /> : <Bot className="w-4 h-4 text-foreground" />}
         </div>
       )}
 
@@ -43,10 +43,10 @@ export function MessageBubble({ message, isLatest }: MessageBubbleProps) {
       <div
         className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
           isUser
-            ? "bg-gradient-to-br from-violet-600 to-violet-700 text-white"
+            ? "bg-gradient-to-br from-primary to-primary text-primary-foreground"
             : isSystem
-            ? "bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs px-3 py-2 flex items-center gap-2"
-            : "bg-[#1a1a2e] border border-white/5 text-slate-200"
+            ? "bg-warning/10 border border-warning/20 text-warning text-xs px-3 py-2 flex items-center gap-2"
+            : "bg-card border border-border text-foreground"
         }`}
       >
         {isSystem && <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />}
@@ -57,7 +57,7 @@ export function MessageBubble({ message, isLatest }: MessageBubbleProps) {
             // Bold
             const formatted = line.replace(
               /\*\*(.*?)\*\*/g,
-              '<strong class="font-semibold text-white">$1</strong>'
+              '<strong class="font-semibold text-foreground">$1</strong>'
             );
             return (
               <p
@@ -71,19 +71,19 @@ export function MessageBubble({ message, isLatest }: MessageBubbleProps) {
 
         {/* Change notification */}
         {changes && changes.length > 0 && !isUser && (
-          <div className="mt-3 pt-3 border-t border-white/10">
-            <p className="text-xs text-cyan-400 font-medium mb-1.5">
+          <div className="mt-3 pt-3 border-t border-border">
+            <p className="text-xs text-primary font-medium mb-1.5">
               Changes applied ({changes.length}):
             </p>
             {changes.slice(0, 3).map((c, i) => (
-              <div key={i} className="text-xs text-slate-400 mb-1 pl-2 border-l-2 border-cyan-500/30">
-                <span className="text-slate-500">{c.path}:</span>{" "}
-                <span className="line-through text-red-400/60">{c.old?.slice(0, 40)}...</span>{" "}
-                <span className="text-emerald-400/80">→ {c.new?.slice(0, 40)}...</span>
+              <div key={i} className="text-xs text-muted-foreground mb-1 pl-2 border-l-2 border-primary/30">
+                <span className="text-muted-foreground">{c.path}:</span>{" "}
+                <span className="line-through text-destructive/60">{c.old?.slice(0, 40)}...</span>{" "}
+                <span className="text-success/80">→ {c.new?.slice(0, 40)}...</span>
               </div>
             ))}
             {changes.length > 3 && (
-              <p className="text-xs text-slate-500 pl-2">+{changes.length - 3} more changes</p>
+              <p className="text-xs text-muted-foreground pl-2">+{changes.length - 3} more changes</p>
             )}
           </div>
         )}

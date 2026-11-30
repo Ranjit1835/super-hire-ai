@@ -80,25 +80,25 @@ export function ChatPanel({
   const isDisabled = isExpired || (!isPaid && messagesRemaining <= 0);
 
   return (
-    <div className="flex flex-col h-full bg-[#0a0a0f]">
+    <div className="flex flex-col h-full bg-background">
       {/* Header */}
-      <div className="flex-shrink-0 border-b border-white/5">
+      <div className="flex-shrink-0 border-b border-border">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600 to-cyan-600 flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5 text-white" />
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-primary flex items-center justify-center">
+              <Sparkles className="w-3.5 h-3.5 text-foreground" />
             </div>
-            <span className="text-sm font-semibold text-white">Resume Studio AI</span>
+            <span className="text-sm font-semibold text-foreground">Resume Studio AI</span>
           </div>
           <div className="flex items-center gap-2">
             {isPaid && timeLeft && (
-              <span className="text-xs text-slate-400 flex items-center gap-1">
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 {timeLeft}
               </span>
             )}
             {!isPaid && (
-              <span className="text-xs text-amber-400 flex items-center gap-1">
+              <span className="text-xs text-warning flex items-center gap-1">
                 {messagesRemaining} free {messagesRemaining === 1 ? "message" : "messages"} left
               </span>
             )}
@@ -116,10 +116,10 @@ export function ChatPanel({
             animate={{ opacity: 1, y: 0 }}
             className="flex gap-3"
           >
-            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-600 ring-1 ring-white/10 flex items-center justify-center">
-              <Bot className="w-4 h-4 text-white" />
+            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-muted to-muted ring-1 ring-border flex items-center justify-center">
+              <Bot className="w-4 h-4 text-foreground" />
             </div>
-            <div className="max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed bg-[#1a1a2e] border border-white/5 text-slate-200">
+            <div className="max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed bg-card border border-border text-foreground">
               <p>
                 Hi{resumeJson.personal_info?.name ? ` ${resumeJson.personal_info.name.split(" ")[0]}` : ""}!
               </p>
@@ -148,23 +148,23 @@ export function ChatPanel({
             animate={{ opacity: 1, y: 0 }}
             className="flex gap-3"
           >
-            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-600 ring-1 ring-white/10 flex items-center justify-center">
-              <Bot className="w-4 h-4 text-white" />
+            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-muted to-muted ring-1 ring-border flex items-center justify-center">
+              <Bot className="w-4 h-4 text-foreground" />
             </div>
-            <div className="max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed bg-[#1a1a2e] border border-white/5 text-slate-200">
+            <div className="max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed bg-card border border-border text-foreground">
               {streamingContent ? (
                 <div className="whitespace-pre-wrap break-words">
                   {streamingContent.replace(/```json[\s\S]*?```/g, "").trim()}
-                  <span className="inline-block w-1.5 h-4 bg-violet-400 animate-pulse ml-0.5 rounded-sm" />
+                  <span className="inline-block w-1.5 h-4 bg-primary animate-pulse ml-0.5 rounded-sm" />
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-slate-400 text-xs">Analyzing your resume</span>
+                  <span className="text-muted-foreground text-xs">Analyzing your resume</span>
                   <span className="flex gap-1">
                     {[0, 1, 2].map((i) => (
                       <motion.span
                         key={i}
-                        className="w-1.5 h-1.5 rounded-full bg-violet-400"
+                        className="w-1.5 h-1.5 rounded-full bg-primary"
                         animate={{ opacity: [0.3, 1, 0.3] }}
                         transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
                       />
@@ -184,7 +184,7 @@ export function ChatPanel({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="flex-shrink-0 border-t border-white/5"
+            className="flex-shrink-0 border-t border-border"
           >
             <QuickActionChips onSelect={handleSend} disabled={isDisabled} />
           </motion.div>
@@ -196,17 +196,17 @@ export function ChatPanel({
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex-shrink-0 border-t border-violet-500/20 bg-gradient-to-r from-violet-900/30 to-cyan-900/30 px-4 py-3"
+          className="flex-shrink-0 border-t border-primary/20 bg-gradient-to-r from-primary/30 to-primary/30 px-4 py-3"
         >
           <div className="flex items-center gap-3">
-            <Lock className="w-4 h-4 text-violet-400 flex-shrink-0" />
+            <Lock className="w-4 h-4 text-primary flex-shrink-0" />
             <div className="flex-1">
-              <p className="text-sm text-white font-medium">Free preview complete</p>
-              <p className="text-xs text-slate-400">Upgrade to continue chatting with AI</p>
+              <p className="text-sm text-foreground font-medium">Free preview complete</p>
+              <p className="text-xs text-muted-foreground">Upgrade to continue chatting with AI</p>
             </div>
             <button
               onClick={onUpgradeClick}
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all"
+              className="px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all"
             >
               Upgrade
             </button>

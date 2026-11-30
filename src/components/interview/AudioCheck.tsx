@@ -60,16 +60,16 @@ export function AudioCheck({ onChange, needMic = true }: { onChange?: (s: AudioC
   const help = micProblem ? micHelp(micProblem) : null;
 
   return (
-    <div className="rounded-xl border border-violet-500/15 bg-white/[0.02] p-4 space-y-4 text-left" aria-label="Test your mic and speaker">
+    <div className="rounded-xl border border-primary/15 bg-foreground/5 p-4 space-y-4 text-left" aria-label="Test your mic and speaker">
       <p className="text-sm font-semibold text-foreground">Test your mic and speaker</p>
 
       {/* Speaker */}
       <div className="space-y-2">
         <div className="flex items-center gap-3">
-          <Volume2 className="h-4 w-4 text-violet-400 shrink-0" aria-hidden />
+          <Volume2 className="h-4 w-4 text-primary shrink-0" aria-hidden />
           <span className="text-sm flex-1">Speaker</span>
           {speaker === "ok" ? (
-            <span className="text-xs text-emerald-400 inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Working</span>
+            <span className="text-xs text-success inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Working</span>
           ) : speaker !== "unsupported" && (
             <Button type="button" size="sm" variant="outline" onClick={playTest} disabled={speaker === "playing"}>
               {speaker === "playing" ? <><Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> Playing</> : speaker === "untested" ? "Play test voice" : "Play again"}
@@ -84,18 +84,18 @@ export function AudioCheck({ onChange, needMic = true }: { onChange?: (s: AudioC
           </div>
         )}
         {speaker === "blocked" && (
-          <p role="alert" className="pl-7 text-xs text-amber-300 flex gap-1.5"><AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+          <p role="alert" className="pl-7 text-xs text-warning flex gap-1.5"><AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
             Your browser blocked the sound. Tap “Play again” — audio can only start after a tap.</p>
         )}
         {speaker === "not-heard" && (
-          <p role="alert" className="pl-7 text-xs text-amber-300 flex gap-1.5"><AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+          <p role="alert" className="pl-7 text-xs text-warning flex gap-1.5"><AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
             Turn up the volume, switch off Silent mode on iPhone, check the tab isn't muted, or try headphones — then tap “Play again”.</p>
         )}
         {speaker === "no-voices" && (
-          <p role="alert" className="pl-7 text-xs text-amber-300">{NO_VOICES_HELP}</p>
+          <p role="alert" className="pl-7 text-xs text-warning">{NO_VOICES_HELP}</p>
         )}
         {speaker === "unsupported" && (
-          <p role="status" className="pl-7 text-xs text-amber-300">This browser can't read questions aloud. Use Chrome, Edge or Safari — questions will still appear on screen.</p>
+          <p role="status" className="pl-7 text-xs text-warning">This browser can't read questions aloud. Use Chrome, Edge or Safari — questions will still appear on screen.</p>
         )}
       </div>
 
@@ -103,10 +103,10 @@ export function AudioCheck({ onChange, needMic = true }: { onChange?: (s: AudioC
       {needMic && (
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <Mic className="h-4 w-4 text-violet-400 shrink-0" aria-hidden />
+            <Mic className="h-4 w-4 text-primary shrink-0" aria-hidden />
             <span className="text-sm flex-1">Microphone</span>
             {mic === "ok" ? (
-              <span className="text-xs text-emerald-400 inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> We can hear you</span>
+              <span className="text-xs text-success inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> We can hear you</span>
             ) : micProblem !== "unsupported" && (
               <Button type="button" size="sm" variant="outline" onClick={testMic} disabled={mic === "listening"}>
                 {mic === "listening" ? "Say something…" : mic === "problem" ? "Try again" : "Test microphone"}
@@ -115,13 +115,13 @@ export function AudioCheck({ onChange, needMic = true }: { onChange?: (s: AudioC
           </div>
           {(mic === "listening" || mic === "ok") && level > 0 && (
             <div className="pl-7" aria-hidden>
-              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                <div className="h-full bg-emerald-400 transition-[width] duration-75" style={{ width: `${Math.round(level * 100)}%` }} />
+              <div className="h-1.5 rounded-full bg-foreground/5 overflow-hidden">
+                <div className="h-full bg-success transition-[width] duration-75" style={{ width: `${Math.round(level * 100)}%` }} />
               </div>
             </div>
           )}
           {help && (
-            <div role={mic === "problem" ? "alert" : "status"} className="pl-7 text-xs text-amber-300">
+            <div role={mic === "problem" ? "alert" : "status"} className="pl-7 text-xs text-warning">
               <p className="font-medium flex gap-1.5"><AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" /> {help.title}</p>
               <p className="text-muted-foreground mt-0.5">{help.steps}</p>
             </div>

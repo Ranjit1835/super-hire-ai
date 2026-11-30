@@ -23,7 +23,7 @@ interface Props {
 }
 
 function ScoreBar({ label, value, delay }: { label: string; value: number; delay: number }) {
-  const color = value >= 75 ? "bg-green-500" : value >= 50 ? "bg-yellow-500" : "bg-red-500";
+  const color = value >= 75 ? "bg-success" : value >= 50 ? "bg-warning" : "bg-destructive";
   return (
     <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay }}>
       <div className="flex justify-between mb-1">
@@ -92,13 +92,13 @@ export const InterviewReport = memo(function InterviewReport({ scores, role, exp
           <Card>
             <CardContent className="py-5">
               <div className="flex items-center gap-2 mb-3">
-                <CheckCircle2 className="h-5 w-5 text-green-500" />
+                <CheckCircle2 className="h-5 w-5 text-success" />
                 <h3 className="font-bold text-sm">Strengths</h3>
               </div>
               <ul className="space-y-1.5">
                 {scores.strengths.map((s, i) => (
                   <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
-                    <span className="text-green-500 mt-0.5">✓</span> {s}
+                    <span className="text-success mt-0.5">✓</span> {s}
                   </li>
                 ))}
               </ul>
@@ -113,13 +113,13 @@ export const InterviewReport = memo(function InterviewReport({ scores, role, exp
           <Card>
             <CardContent className="py-5">
               <div className="flex items-center gap-2 mb-3">
-                <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                <AlertTriangle className="h-5 w-5 text-warning" />
                 <h3 className="font-bold text-sm">Areas to Improve</h3>
               </div>
               <ul className="space-y-1.5">
                 {scores.weakAreas.map((w, i) => (
                   <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
-                    <span className="text-yellow-500 mt-0.5">⚠</span> {w}
+                    <span className="text-warning mt-0.5">⚠</span> {w}
                   </li>
                 ))}
               </ul>

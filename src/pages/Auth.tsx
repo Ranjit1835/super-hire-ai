@@ -202,17 +202,17 @@ export default function Auth() {
         <Link to="/" className="inline-flex items-center gap-1.5 mb-3 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="h-4 w-4" /> Back to home
         </Link>
-        <div className="glass rounded-2xl shadow-2xl shadow-violet-500/10 border border-violet-500/15 overflow-hidden">
+        <div className="glass rounded-2xl shadow-2xl shadow-foreground/10 border border-primary/15 overflow-hidden">
           {/* Header */}
           <div className="text-center px-6 pt-8 pb-4 relative">
-            <SparkleParticles count={6} colors={["#8B5CF6", "#06B6D4"]} />
+            <SparkleParticles count={6} colors={["hsl(var(--primary))", "hsl(var(--primary))"]} />
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
               className="mx-auto mb-4"
             >
-              <img src="/logo.svg" alt="HiResume" className="h-14 w-14 rounded-2xl shadow-lg shadow-violet-500/30" />
+              <img src="/logo.svg" alt="HiResume" className="h-14 w-14 rounded-2xl shadow-lg shadow-foreground/10" />
             </motion.div>
             <h1 className="text-2xl font-bold tracking-tight gradient-text-new">HiResume</h1>
             <p className="text-sm text-muted-foreground mt-1">
@@ -225,8 +225,8 @@ export default function Auth() {
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <form onSubmit={handleForgotPassword} className="space-y-4">
                   <div className="text-center mb-4">
-                    <div className="h-10 w-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mx-auto mb-3">
-                      <KeyRound className="h-5 w-5 text-violet-400" />
+                    <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-3">
+                      <KeyRound className="h-5 w-5 text-primary" />
                     </div>
                     <h3 className="font-semibold text-foreground">Forgot Password?</h3>
                     <p className="text-sm text-muted-foreground">Enter your email to receive a reset link</p>
@@ -239,7 +239,7 @@ export default function Auth() {
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
                       required
-                      className="pl-10 bg-white/5 border-violet-500/15 focus:border-violet-500/40"
+                      className="pl-10 bg-foreground/5 border-primary/15 focus:border-primary/40"
                     />
                   </div>
                   <motion.button
@@ -247,18 +247,18 @@ export default function Auth() {
                     whileTap={{ scale: 0.99 }}
                     type="submit"
                     disabled={forgotLoading}
-                    className="w-full h-11 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all disabled:opacity-50"
+                    className="w-full h-11 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all disabled:opacity-50"
                   >
                     {forgotLoading ? (
                       <span className="flex items-center justify-center gap-2">
-                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-transparent" />
                         Sending...
                       </span>
                     ) : "Send Reset Link"}
                   </motion.button>
                   <button
                     type="button"
-                    className="w-full text-xs text-violet-400 hover:text-violet-300 py-2 transition-colors"
+                    className="w-full text-xs text-primary hover:text-primary py-2 transition-colors"
                     onClick={() => setShowForgotPassword(false)}
                   >
                     &larr; Back to Sign In
@@ -268,16 +268,16 @@ export default function Auth() {
             ) : (
               <>
               {isBlockReason(blocked) && (
-                <div role="alert" className="rounded-lg bg-amber-500/10 border border-amber-500/25 p-3 mb-4">
-                  <p className="text-sm text-amber-200">{BLOCK_MESSAGE[blocked]}</p>
+                <div role="alert" className="rounded-lg bg-warning/10 border border-warning/25 p-3 mb-4">
+                  <p className="text-sm text-warning">{BLOCK_MESSAGE[blocked]}</p>
                 </div>
               )}
               <Tabs defaultValue="signin">
-                <TabsList className="grid w-full grid-cols-2 mb-4 bg-white/5 border border-violet-500/10">
-                  <TabsTrigger value="signin" className="gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-600/80 data-[state=active]:to-cyan-600/80 data-[state=active]:text-white">
+                <TabsList className="grid w-full grid-cols-2 mb-4 bg-foreground/5 border border-primary/10">
+                  <TabsTrigger value="signin" className="gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/80 data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground">
                     <LogIn className="h-3.5 w-3.5" /> Sign In
                   </TabsTrigger>
-                  <TabsTrigger value="signup" className="gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-600/80 data-[state=active]:to-cyan-600/80 data-[state=active]:text-white">
+                  <TabsTrigger value="signup" className="gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/80 data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground">
                     <UserPlus className="h-3.5 w-3.5" /> Sign Up
                   </TabsTrigger>
                 </TabsList>
@@ -289,7 +289,7 @@ export default function Auth() {
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.99 }}
                       type="button"
-                      className="w-full h-10 rounded-lg border border-violet-500/15 bg-white/5 hover:bg-white/10 text-sm font-medium text-foreground flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                      className="w-full h-10 rounded-lg border border-primary/15 bg-foreground/5 hover:bg-foreground/5 text-sm font-medium text-foreground flex items-center justify-center gap-2 transition-all disabled:opacity-50"
                       onClick={handleGoogleSignIn}
                       disabled={oauthLoading !== null}
                     >
@@ -303,7 +303,7 @@ export default function Auth() {
                         whileHover={{ scale: 1.01 }}
                         whileTap={{ scale: 0.99 }}
                         type="button"
-                        className="w-full h-10 rounded-lg border border-violet-500/15 bg-white/5 hover:bg-white/10 text-sm font-medium text-foreground flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                        className="w-full h-10 rounded-lg border border-primary/15 bg-foreground/5 hover:bg-foreground/5 text-sm font-medium text-foreground flex items-center justify-center gap-2 transition-all disabled:opacity-50"
                         onClick={handleAppleSignIn}
                         disabled={oauthLoading !== null}
                       >
@@ -316,8 +316,8 @@ export default function Auth() {
                   </div>
 
                   <div className="relative mb-4">
-                    <div className="h-px bg-gradient-to-r from-transparent via-violet-500/20 to-transparent" />
-                    <span className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[rgba(20,20,35,0.8)] px-3 text-xs text-muted-foreground">
+                    <div className="h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+                    <span className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[hsl(var(--card))] px-3 text-xs text-muted-foreground">
                       or sign in with email
                     </span>
                   </div>
@@ -325,22 +325,22 @@ export default function Auth() {
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input name="email" type="email" placeholder="Email" required className="pl-10 bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                      <Input name="email" type="email" placeholder="Email" required className="pl-10 bg-foreground/5 border-primary/15 focus:border-primary/40" />
                     </div>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input name="password" type="password" placeholder="Password" required className="pl-10 bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                      <Input name="password" type="password" placeholder="Password" required className="pl-10 bg-foreground/5 border-primary/15 focus:border-primary/40" />
                     </div>
                     {signInError && (
                       <motion.div
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="rounded-lg bg-red-500/10 border border-red-500/20 p-3"
+                        className="rounded-lg bg-destructive/10 border border-destructive/20 p-3"
                       >
-                        <p className="text-sm text-red-400 font-medium">{signInError}</p>
+                        <p className="text-sm text-destructive font-medium">{signInError}</p>
                         <button
                           type="button"
-                          className="text-xs text-violet-400 hover:text-violet-300 mt-1 transition-colors"
+                          className="text-xs text-primary hover:text-primary mt-1 transition-colors"
                           onClick={() => { setShowForgotPassword(true); setSignInError(null); }}
                         >
                           Forgot your password?
@@ -357,11 +357,11 @@ export default function Auth() {
                       whileTap={{ scale: 0.99 }}
                       type="submit"
                       disabled={loading || isCoolingDown}
-                      className="w-full h-11 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="w-full h-11 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {loading ? (
                         <>
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-transparent" />
                           Signing in...
                         </>
                       ) : (
@@ -373,7 +373,7 @@ export default function Auth() {
                     <div className="flex justify-end">
                       <button
                         type="button"
-                        className="text-xs text-violet-400 hover:text-violet-300 transition-colors"
+                        className="text-xs text-primary hover:text-primary transition-colors"
                         onClick={() => setShowForgotPassword(true)}
                       >
                         Forgot password?
@@ -385,11 +385,11 @@ export default function Auth() {
                 {/* SIGN UP TAB */}
                 <TabsContent value="signup">
                   <label className="flex gap-2.5 items-start mb-4 text-xs text-muted-foreground cursor-pointer">
-                    <input type="checkbox" required className="mt-0.5 h-4 w-4 accent-violet-500" checked={consented}
+                    <input type="checkbox" required className="mt-0.5 h-4 w-4 accent-primary" checked={consented}
                            onChange={(e) => setConsented(e.target.checked)} aria-describedby="consent-note" />
                     <span id="consent-note">
                       I am {MIN_AGE} or older and I agree to the{" "}
-                      <Link to="/privacy" target="_blank" className="text-violet-400 hover:text-violet-300 underline">privacy notice</Link>.
+                      <Link to="/privacy" target="_blank" className="text-primary hover:text-primary underline">privacy notice</Link>.
                     </span>
                   </label>
                   <div className="space-y-2 mb-4">
@@ -397,7 +397,7 @@ export default function Auth() {
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.99 }}
                       type="button"
-                      className="w-full h-10 rounded-lg border border-violet-500/15 bg-white/5 hover:bg-white/10 text-sm font-medium text-foreground flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                      className="w-full h-10 rounded-lg border border-primary/15 bg-foreground/5 hover:bg-foreground/5 text-sm font-medium text-foreground flex items-center justify-center gap-2 transition-all disabled:opacity-50"
                       onClick={() => { markConsent(); void handleGoogleSignIn(); }}
                       disabled={oauthLoading !== null || !consented}
                     >
@@ -409,8 +409,8 @@ export default function Auth() {
                   </div>
 
                   <div className="relative mb-4">
-                    <div className="h-px bg-gradient-to-r from-transparent via-violet-500/20 to-transparent" />
-                    <span className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[rgba(20,20,35,0.8)] px-3 text-xs text-muted-foreground">
+                    <div className="h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+                    <span className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[hsl(var(--card))] px-3 text-xs text-muted-foreground">
                       or create account with email
                     </span>
                   </div>
@@ -418,11 +418,11 @@ export default function Auth() {
                   <form onSubmit={handleSignUp} className="space-y-4">
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input name="name" placeholder="Full Name" required className="pl-10 bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                      <Input name="name" placeholder="Full Name" required className="pl-10 bg-foreground/5 border-primary/15 focus:border-primary/40" />
                     </div>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input name="email" type="email" placeholder="Email" required className="pl-10 bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                      <Input name="email" type="email" placeholder="Email" required className="pl-10 bg-foreground/5 border-primary/15 focus:border-primary/40" />
                     </div>
                     <div>
                       <div className="relative">
@@ -434,13 +434,13 @@ export default function Auth() {
                           required
                           value={signupPassword}
                           onChange={(e) => setSignupPassword(e.target.value)}
-                          className="pl-10 bg-white/5 border-violet-500/15 focus:border-violet-500/40"
+                          className="pl-10 bg-foreground/5 border-primary/15 focus:border-primary/40"
                         />
                       </div>
                       {signupPassword && signupErrors.length > 0 && (
                         <ul className="mt-1.5 space-y-0.5">
                           {signupErrors.map((err, i) => (
-                            <li key={i} className="text-xs text-red-400 flex items-center gap-1">
+                            <li key={i} className="text-xs text-destructive flex items-center gap-1">
                               <span>•</span> {err}
                             </li>
                           ))}
@@ -457,11 +457,11 @@ export default function Auth() {
                           required
                           value={signupConfirm}
                           onChange={(e) => setSignupConfirm(e.target.value)}
-                          className="pl-10 bg-white/5 border-violet-500/15 focus:border-violet-500/40"
+                          className="pl-10 bg-foreground/5 border-primary/15 focus:border-primary/40"
                         />
                       </div>
                       {signupConfirm && !signupMatch && (
-                        <p className="text-xs text-red-400 mt-1">Passwords do not match</p>
+                        <p className="text-xs text-destructive mt-1">Passwords do not match</p>
                       )}
                     </div>
                     <motion.button
@@ -469,11 +469,11 @@ export default function Auth() {
                       whileTap={{ scale: 0.99 }}
                       type="submit"
                       disabled={loading || signupErrors.length > 0 || !signupMatch || !signupPassword || !consented}
-                      className="w-full h-11 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="w-full h-11 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {loading ? (
                         <>
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-transparent" />
                           Creating account...
                         </>
                       ) : (

@@ -97,27 +97,27 @@ export function PreviewPanel({
   }, []);
 
   return (
-    <div className="flex flex-col h-full bg-[#0d0d15]">
+    <div className="flex flex-col h-full bg-background">
       {/* Toolbar */}
-      <div className="flex-shrink-0 flex items-center justify-between px-3 sm:px-4 py-2 border-b border-white/5">
+      <div className="flex-shrink-0 flex items-center justify-between px-3 sm:px-4 py-2 border-b border-border">
         <div className="flex items-center gap-0.5 sm:gap-1">
-          <button onClick={zoomOut} className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-white/5 active:bg-white/10">
+          <button onClick={zoomOut} className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/5">
             <ZoomOut className="w-4 h-4" />
           </button>
-          <span className="text-xs text-slate-500 w-10 text-center tabular-nums">{Math.round(effectiveScale * 100)}%</span>
-          <button onClick={zoomIn} className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-white/5 active:bg-white/10">
+          <span className="text-xs text-muted-foreground w-10 text-center tabular-nums">{Math.round(effectiveScale * 100)}%</span>
+          <button onClick={zoomIn} className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/5">
             <ZoomIn className="w-4 h-4" />
           </button>
-          <button onClick={resetZoom} className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-white/5 active:bg-white/10">
+          <button onClick={resetZoom} className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/5">
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {showOriginal && (
-          <span className="text-xs text-amber-400 font-medium">Viewing Original</span>
+          <span className="text-xs text-warning font-medium">Viewing Original</span>
         )}
 
-        <div className="text-xs text-slate-500 truncate ml-2">
+        <div className="text-xs text-muted-foreground truncate ml-2">
           {templateId.replace("-", " ").replace(/\b\w/g, (l) => l.toUpperCase())}
         </div>
       </div>
@@ -126,7 +126,7 @@ export function PreviewPanel({
       <div
         ref={containerRef}
         className="flex-1 overflow-y-auto overflow-x-hidden"
-        style={{ background: "radial-gradient(circle at 50% 30%, #1a1a2e 0%, #0a0a0f 70%)" }}
+        style={{ background: "hsl(var(--muted))" }}
       >
         <div className="flex justify-center p-2 sm:p-6">
           <div

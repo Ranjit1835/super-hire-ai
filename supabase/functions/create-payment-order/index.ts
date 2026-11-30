@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { INR_AMOUNTS, PAYMENT_TYPES, USD_AMOUNTS } from "../_shared/prices.ts";
+import { INR_AMOUNTS, PAYMENT_TYPES, USD_AMOUNTS, fixAmount } from "../_shared/prices.ts";
+import { chargeCurrency } from "../_shared/geo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,17 +27,16 @@ async function createRazorpayOrder(amount: number, currency: "INR" | "USD", note
 // guest token from the results link is the credential; the email is for the receipt and for support.
 // deno-lint-ignore no-explicit-any
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function guestFixOrder(admin: any, body: Record<string, unknown>) {
+async function guestFixOrder(admin: any, body: Record<string, unknown>, currency: "INR" | "USD") {
   const guestToken = body.guestToken;
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const currency: "INR" | "USD" = body.currency === "USD" ? "USD" : "INR";
   if (body.paymentType !== "RESUME_FIX") throw new Error("Sign in to buy this plan");
   if (typeof guestToken !== "string" || !UUID.test(guestToken)) throw new Error("Invalid guest token");
   if (!EMAIL.test(email) || email.length > 254) throw new Error("Enter a valid email for your receipt");
 
   const { data: guest } = await admin
     .from("guest_analyses")
-    .select("id, expires_at, fix_paid_at, claimed_by")
+    .select("id, expires_at, fix_paid_at, claimed_by, resume_type")
     .eq("session_token", guestToken)
     .maybeSingle();
   if (!guest || guest.claimed_by) throw new Error("Analysis not found. Check your resume again.");
@@ -51,7 +51,8 @@ async function guestFixOrder(admin: any, body: Record<string, unknown>) {
     .gte("created_at", new Date(Date.now() - 3600_000).toISOString());
   if ((count ?? 0) >= 5) throw new Error("Too many payment attempts. Please try again in an hour.");
 
-  const amount = (currency === "USD" ? USD_AMOUNTS : INR_AMOUNTS).RESUME_FIX;
+  // Student / fresher resumes pay the student price (detected by analyze-resume, stored on the row).
+  const amount = fixAmount(currency, guest.resume_type);
   const { order, keyId } = await createRazorpayOrder(amount, currency, { guest_analysis_id: guest.id, email });
 
   const { data: payment, error } = await admin.from("payments").insert({
@@ -80,7 +81,7 @@ serve(async (req) => {
       const body = await req.json();
       if (!body?.guestToken) throw new Error("Missing authorization");
       const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-      return new Response(JSON.stringify(await guestFixOrder(admin, body)), {
+      return new Response(JSON.stringify(await guestFixOrder(admin, body, chargeCurrency(req, body.currency))), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -96,7 +97,9 @@ serve(async (req) => {
     const body = await req.json();
     const { paymentType, resumeBuilderId } = body;
     let resumeAnalysisId: string | undefined = body.resumeAnalysisId;
-    const currency: "INR" | "USD" = body.currency === "USD" ? "USD" : "INR";
+    // The visitor's country (from the edge) sets the currency, so the India price can't be chosen
+    // from abroad by editing the request.
+    const currency = chargeCurrency(req, body.currency);
 
     if (!PAYMENT_TYPES.includes(paymentType)) {
       throw new Error("Invalid paymentType");
@@ -255,7 +258,8 @@ serve(async (req) => {
         .from("resume_analyses")
         .select("resume_type")
         .eq("id", resumeAnalysisId)
-        .single();
+        .eq("user_id", user.id) // only the buyer's own resume can make them a student
+        .maybeSingle();
       if (resumeData?.resume_type === "STUDENT") {
         isStudent = true;
       }
@@ -273,6 +277,12 @@ serve(async (req) => {
       if (latestResume?.resume_type === "STUDENT") {
         isStudent = true;
       }
+    }
+
+    // Resume Fix of a student / fresher resume: student price.
+    if (isStudent && (paymentType === "RESUME_FIX" || paymentType === "ONE_TIME_FIX")) {
+      amount = fixAmount(currency, "STUDENT");
+      discountApplied = amount !== baseAmount;
     }
 
     if (isStudent) {

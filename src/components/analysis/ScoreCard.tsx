@@ -65,7 +65,7 @@ export function ScoreCardDownload({ score, fileName }: ScoreCardProps) {
     const scoreAngle = (score / 100) * Math.PI * 1.5;
     const scoreColor = score >= 80 ? "#22c55e" : score >= 60 ? "#f59e0b" : "#ef4444";
     const grad = ctx.createLinearGradient(cx - radius, cy, cx + radius, cy);
-    grad.addColorStop(0, "#8b5cf6");
+    grad.addColorStop(0, "#B42D1B");
     grad.addColorStop(1, scoreColor);
     ctx.strokeStyle = grad;
     ctx.lineWidth = 16;
@@ -101,7 +101,7 @@ export function ScoreCardDownload({ score, fileName }: ScoreCardProps) {
 
     // Brand name top left
     ctx.textAlign = "left";
-    ctx.fillStyle = "#8b5cf6";
+    ctx.fillStyle = "#B42D1B";
     ctx.font = "bold 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText("HiResume", 60, 60);
     ctx.fillStyle = "rgba(255,255,255,0.4)";
@@ -116,7 +116,7 @@ export function ScoreCardDownload({ score, fileName }: ScoreCardProps) {
 
     // CTA badge bottom right
     const badgeBg = ctx.createLinearGradient(900, 550, 1140, 610);
-    badgeBg.addColorStop(0, "#7c3aed");
+    badgeBg.addColorStop(0, "#B42D1B");
     badgeBg.addColorStop(1, "#2563eb");
     ctx.fillStyle = badgeBg;
     ctx.roundRect(900, 555, 240, 44, 22);
@@ -133,7 +133,7 @@ export function ScoreCardDownload({ score, fileName }: ScoreCardProps) {
   };
 
   return (
-    <Button variant="outline" size="sm" onClick={generateAndDownload} className="gap-2 border-purple-500/40 text-purple-400 hover:bg-purple-500/10">
+    <Button variant="outline" size="sm" onClick={generateAndDownload} className="gap-2 border-primary/40 text-primary hover:bg-primary/10">
       <ImageIcon className="h-4 w-4" />
       Download Score Card
     </Button>

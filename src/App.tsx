@@ -1,9 +1,10 @@
-import { lazy, Suspense, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, type ComponentType } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
+import { applyThemeForPath } from "@/lib/paper-routes";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -183,10 +184,19 @@ export function preloadPublicPage(pathname: string): Promise<unknown> {
 }
 
 /** Everything inside the router. Shared with src/entry-server.tsx, which renders it at build time. */
+/** Keeps the document's theme in step with the route (paper for consumer pages, dark for B2B). */
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+function ThemeSync() {
+  const { pathname } = useLocation();
+  useIsoLayoutEffect(() => { applyThemeForPath(pathname); }, [pathname]);
+  return null;
+}
+
 export function AppContent() {
   return (
     <AuthProvider>
       <ErrorBoundary>
+        <ThemeSync />
         <AccessGate />
         <PasswordChangeGate />
         <ConsentGate />

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { CheckCircle2, Loader2, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/hooks/useCurrency";
+import { fixPrice } from "@/config/pricing";
 import { loadRazorpay, rememberGuestFix } from "@/lib/razorpay";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
@@ -19,6 +20,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   guestToken: string;
+  resumeType?: string | null;
 }
 
 async function post(fn: string, body: unknown) {
@@ -32,8 +34,10 @@ async function post(fn: string, body: unknown) {
   return data;
 }
 
-export default function GuestFixCheckout({ open, onOpenChange, guestToken }: Props) {
+export default function GuestFixCheckout({ open, onOpenChange, guestToken, resumeType }: Props) {
   const { currency, pricing } = useCurrency();
+  // Student / fresher resumes pay the student price; the server charges the same.
+  const price = fixPrice(pricing, resumeType).display;
   const { toast } = useToast();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -75,7 +79,7 @@ export default function GuestFixCheckout({ open, onOpenChange, guestToken }: Pro
           }
         },
         modal: { ondismiss: () => setLoading(false) },
-        theme: { color: "#6366f1" },
+        theme: { color: "#B42D1B" },
       });
       rzp.on("payment.failed", (resp: { error?: { description?: string } }) => {
         toast({ title: "Payment failed", description: resp.error?.description || "Please try again", variant: "destructive" });
@@ -92,7 +96,7 @@ export default function GuestFixCheckout({ open, onOpenChange, guestToken }: Pro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Fix my resume: {pricing.RESUME_FIX.display}</DialogTitle>
+          <DialogTitle>Fix my resume: {price}</DialogTitle>
           <DialogDescription>One-time payment. No account needed.</DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm">
@@ -108,7 +112,7 @@ export default function GuestFixCheckout({ open, onOpenChange, guestToken }: Pro
         </div>
         <Button className="w-full mt-2" disabled={!valid || loading} onClick={pay}>
           {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Lock className="h-4 w-4 mr-2" />}
-          Pay {pricing.RESUME_FIX.display}
+          Pay {price}
         </Button>
       </DialogContent>
     </Dialog>

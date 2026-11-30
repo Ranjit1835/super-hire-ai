@@ -2,14 +2,17 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App, { preloadPublicPage } from "./App.tsx";
 import "./index.css";
+import "./styles/paper.css";
+import { applyThemeForPath } from "./lib/paper-routes";
 import { MotionGlobalConfig } from "framer-motion";
 
 // Screenshot tests (vite --mode e2e) need still frames: decorative animations jump to their end
 // state. Production builds compile this away (MODE is "production").
 if (import.meta.env.MODE === "e2e") MotionGlobalConfig.skipAnimations = true;
 
-// Force dark mode
-document.documentElement.classList.add("dark");
+// Consumer pages use the light "paper" theme; B2B portals stay dark. App keeps this in sync on
+// navigation; setting it here first avoids a flash of the wrong theme.
+applyThemeForPath(window.location.pathname);
 
 const root = document.getElementById("root")!;
 const app = (

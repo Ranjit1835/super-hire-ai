@@ -53,10 +53,10 @@ export function StudioFAB() {
             initial={{ opacity: 0, x: 10 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 10 }}
-            className="hidden sm:block glass rounded-xl px-3 py-2 shadow-xl max-w-[180px] border-violet-500/20"
+            className="hidden sm:block glass rounded-xl px-3 py-2 shadow-xl max-w-[180px] border-primary/20"
           >
             <p className="text-[11px] text-muted-foreground leading-tight">
-              <strong className="text-violet-400">New!</strong> Chat with AI to edit your resume in real-time
+              <strong className="text-primary">New!</strong> Chat with AI to edit your resume in real-time
             </p>
           </motion.div>
         )}
@@ -68,11 +68,11 @@ export function StudioFAB() {
         onMouseLeave={() => setExpanded(false)}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        className="relative group flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-500/25 hover:shadow-xl hover:shadow-violet-500/30 transition-all overflow-hidden"
+        className="relative group flex items-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primary text-primary-foreground shadow-lg shadow-foreground/10 hover:shadow-xl hover:shadow-foreground/10 transition-all overflow-hidden"
       >
         {/* Shimmer sweep */}
         <motion.div
-          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-transparent via-background/15 to-transparent"
           animate={{ x: ["-100%", "100%"] }}
           transition={{ duration: 3, repeat: Infinity, ease: "linear", repeatDelay: 3 }}
         />
@@ -80,7 +80,7 @@ export function StudioFAB() {
         {/* Pulse ring on first visit */}
         {isFirstVisit && (
           <motion.span
-            className="absolute inset-0 rounded-2xl border-2 border-violet-400"
+            className="absolute inset-0 rounded-2xl border-2 border-primary"
             animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           />

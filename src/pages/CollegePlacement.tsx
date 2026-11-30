@@ -107,8 +107,8 @@ export default function CollegePlacement() {
             animate={{ opacity: 1, y: 0 }}
             className="max-w-3xl mx-auto relative"
           >
-            <SparkleParticles count={8} colors={["#8B5CF6", "#06B6D4", "#EC4899"]} />
-            <Badge className="mb-4 bg-violet-500/15 text-violet-300 border-violet-500/25">College Placement Partnership</Badge>
+            <SparkleParticles count={8} colors={["hsl(var(--primary))", "hsl(var(--primary))", "hsl(var(--primary))"]} />
+            <Badge className="mb-4 bg-primary/15 text-primary border-primary/25">College Placement Partnership</Badge>
             <h1 className="text-4xl sm:text-5xl font-bold mb-6 leading-tight tracking-tight">
               Help Your Students Land<br />
               <span className="gradient-text-new">Jobs They Deserve</span>
@@ -121,7 +121,7 @@ export default function CollegePlacement() {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => document.getElementById("partner-form")?.scrollIntoView({ behavior: "smooth" })}
-                className="px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-xl hover:shadow-violet-500/25 transition-all flex items-center gap-2"
+                className="px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-xl hover:shadow-foreground/10 transition-all flex items-center gap-2"
               >
                 <GraduationCap className="h-5 w-5" /> Partner With Us
               </motion.button>
@@ -129,7 +129,7 @@ export default function CollegePlacement() {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => navigate("/")}
-                className="px-6 py-3 rounded-xl text-sm font-medium border border-violet-500/20 text-foreground hover:bg-violet-500/5 transition-all"
+                className="px-6 py-3 rounded-xl text-sm font-medium border border-primary/20 text-foreground hover:bg-primary/5 transition-all"
               >
                 Try Free Analysis
               </motion.button>
@@ -160,10 +160,10 @@ export default function CollegePlacement() {
                 <motion.div key={b.title} variants={fadeItem}>
                   <motion.div
                     whileHover={{ y: -4 }}
-                    className="glass rounded-xl border border-violet-500/10 card-hover-glow h-full p-6"
+                    className="glass rounded-xl border border-primary/10 card-hover-glow h-full p-6"
                   >
-                    <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-violet-600/15 to-cyan-600/15 border border-violet-500/20 flex items-center justify-center mb-4">
-                      <b.icon className="h-5 w-5 text-violet-400" />
+                    <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-primary/15 to-primary/15 border border-primary/20 flex items-center justify-center mb-4">
+                      <b.icon className="h-5 w-5 text-primary" />
                     </div>
                     <h3 className="font-semibold mb-2 text-foreground">{b.title}</h3>
                     <p className="text-sm text-muted-foreground">{b.desc}</p>
@@ -199,12 +199,12 @@ export default function CollegePlacement() {
                     whileHover={{ y: -4 }}
                     className={`glass rounded-2xl border h-full relative overflow-hidden ${
                       plan.highlighted
-                        ? "border-violet-500/40 shadow-lg shadow-violet-500/10 neon-glow"
-                        : "border-violet-500/10 card-hover-glow"
+                        ? "border-primary/40 shadow-lg shadow-foreground/10 neon-glow"
+                        : "border-primary/10 card-hover-glow"
                     }`}
                   >
                     {plan.highlighted && (
-                      <Badge className="absolute -top-0 left-1/2 -translate-x-1/2 translate-y-3 bg-gradient-to-r from-violet-600 to-cyan-600 text-white border-0 text-xs">Recommended start</Badge>
+                      <Badge className="absolute -top-0 left-1/2 -translate-x-1/2 translate-y-3 bg-gradient-to-r from-primary to-primary text-primary-foreground border-0 text-xs">Recommended start</Badge>
                     )}
                     <div className="p-6 pt-8">
                       <h3 className="text-lg font-semibold text-foreground">{plan.name}</h3>
@@ -214,7 +214,7 @@ export default function CollegePlacement() {
                       <ul className="space-y-2 mb-6">
                         {plan.features.map(f => (
                           <li key={f} className="flex items-center gap-2 text-sm text-foreground">
-                            <CheckCircle2 className="h-4 w-4 text-violet-400 shrink-0" />
+                            <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
                             {f}
                           </li>
                         ))}
@@ -225,8 +225,8 @@ export default function CollegePlacement() {
                         onClick={() => document.getElementById("partner-form")?.scrollIntoView({ behavior: "smooth" })}
                         className={`w-full py-2.5 rounded-lg text-sm font-semibold transition-all ${
                           plan.highlighted
-                            ? "bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25"
-                            : "border border-violet-500/20 text-foreground hover:bg-violet-500/5"
+                            ? "bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10"
+                            : "border border-primary/20 text-foreground hover:bg-primary/5"
                         }`}
                       >
                         Get a quote
@@ -258,13 +258,13 @@ export default function CollegePlacement() {
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 300 }}
                 >
-                  <CheckCircle2 className="h-16 w-16 text-emerald-400 mx-auto mb-4" />
+                  <CheckCircle2 className="h-16 w-16 text-success mx-auto mb-4" />
                 </motion.div>
                 <h3 className="text-xl font-bold mb-2 text-foreground">Thanks — we've received your enquiry</h3>
                 <p className="text-muted-foreground">We'll reply to {form.email}. You can also reach us at <a className="text-primary hover:underline" href={`mailto:${ENQUIRY_EMAIL}`}>{ENQUIRY_EMAIL}</a>.</p>
               </motion.div>
             ) : (
-              <div className="glass rounded-2xl border border-violet-500/15 overflow-hidden">
+              <div className="glass rounded-2xl border border-primary/15 overflow-hidden">
                 <div className="p-6">
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -273,37 +273,37 @@ export default function CollegePlacement() {
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
                         <label className="text-sm font-medium mb-1 block text-foreground">Your Name *</label>
-                        <Input required placeholder="Your name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                        <Input required placeholder="Your name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="bg-foreground/5 border-primary/15 focus:border-primary/40" />
                       </div>
                       <div>
                         <label className="text-sm font-medium mb-1 block text-foreground">Role *</label>
-                        <Input required placeholder="Placement Officer / TPO" value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))} className="bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                        <Input required placeholder="Placement Officer / TPO" value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))} className="bg-foreground/5 border-primary/15 focus:border-primary/40" />
                       </div>
                     </div>
                     <div>
                       <label className="text-sm font-medium mb-1 block text-foreground">College Name *</label>
-                      <Input required placeholder="Your college or institute" value={form.college} onChange={e => setForm(f => ({ ...f, college: e.target.value }))} className="bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                      <Input required placeholder="Your college or institute" value={form.college} onChange={e => setForm(f => ({ ...f, college: e.target.value }))} className="bg-foreground/5 border-primary/15 focus:border-primary/40" />
                     </div>
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
                         <label className="text-sm font-medium mb-1 block text-foreground">Work Email *</label>
-                        <Input required type="email" placeholder="tpo@college.ac.in" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} className="bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                        <Input required type="email" placeholder="tpo@college.ac.in" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} className="bg-foreground/5 border-primary/15 focus:border-primary/40" />
                       </div>
                       <div>
                         <label className="text-sm font-medium mb-1 block text-foreground">Phone</label>
-                        <Input type="tel" placeholder="+91 9999999999" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} className="bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                        <Input type="tel" placeholder="+91 9999999999" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} className="bg-foreground/5 border-primary/15 focus:border-primary/40" />
                       </div>
                     </div>
                     <div>
                       <label className="text-sm font-medium mb-1 block text-foreground">Number of Students</label>
-                      <Input placeholder="e.g. 500" value={form.students} onChange={e => setForm(f => ({ ...f, students: e.target.value }))} className="bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                      <Input placeholder="e.g. 500" value={form.students} onChange={e => setForm(f => ({ ...f, students: e.target.value }))} className="bg-foreground/5 border-primary/15 focus:border-primary/40" />
                     </div>
                     <div>
                       <label className="text-sm font-medium mb-1 block text-foreground">Message (optional)</label>
-                      <Textarea placeholder="Tell us about your placement drive timeline or specific requirements..." value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))} rows={3} className="bg-white/5 border-violet-500/15 focus:border-violet-500/40" />
+                      <Textarea placeholder="Tell us about your placement drive timeline or specific requirements..." value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))} rows={3} className="bg-foreground/5 border-primary/15 focus:border-primary/40" />
                     </div>
                     {error && (
-                      <p role="alert" className="text-sm text-red-300">
+                      <p role="alert" className="text-sm text-destructive">
                         {error === "mailto"
                           ? <>We couldn't send your enquiry just now. <a className="underline" href={mailtoHref()}>Email it to us instead</a>.</>
                           : error}
@@ -314,7 +314,7 @@ export default function CollegePlacement() {
                       whileTap={{ scale: 0.99 }}
                       type="submit"
                       disabled={submitting}
-                      className="w-full py-3 rounded-lg text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 text-white hover:shadow-lg hover:shadow-violet-500/25 transition-all disabled:opacity-50"
+                      className="w-full py-3 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all disabled:opacity-50"
                     >
                       {submitting ? "Sending…" : "Send enquiry"}
                     </motion.button>
