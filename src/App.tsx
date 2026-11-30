@@ -106,6 +106,7 @@ function AppRoutes() {
       <Route path="/analysis/guest/:token" element={<GuestAnalysis />} />
       <Route path="/dashboard" element={<B2CGuard><ProtectedRoute><Dashboard /></ProtectedRoute></B2CGuard>} />
       <Route path="/analysis/:id" element={<B2CGuard><ProtectedRoute><Analysis /></ProtectedRoute></B2CGuard>} />
+      <Route path="/fix/guest/:token" element={<B2CGuard><FixResume /></B2CGuard>} />
       <Route path="/fix/:id" element={<B2CGuard><ProtectedRoute><FixResume /></ProtectedRoute></B2CGuard>} />
       <Route path="/build-resume" element={<B2CGuard><ProtectedRoute><ResumeBuilder /></ProtectedRoute></B2CGuard>} />
       {/* The typed mock interview was retired: interviews are voice only. */}

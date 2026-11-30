@@ -14,6 +14,10 @@ import { GoogleIcon } from "@/components/GoogleIcon";
 import { rememberRedirect } from "@/lib/safe-redirect";
 import type { AtsCheck } from "@/lib/analysis-types";
 import { AnalyzedAs, AtsChecklist, BeforeAfter, EvidenceQuote } from "@/components/analysis/ReportHighlights";
+import GuestFixCheckout from "@/components/GuestFixCheckout";
+import { Button } from "@/components/ui/button";
+import { useCurrency } from "@/hooks/useCurrency";
+import { Wand2 } from "lucide-react";
 
 interface GuestResult {
   atsScore: number;
@@ -37,6 +41,7 @@ interface GuestResult {
   beforeAfter?: { before: string; after: string } | null;
   strengthsCount?: number;
   atsChecks?: AtsCheck[];
+  fixPaid?: boolean;
 }
 
 function GoogleButton({ onClick, loading, className = "" }: { onClick: () => void; loading: boolean; className?: string }) {
@@ -67,6 +72,8 @@ export default function GuestAnalysis() {
   const [notFound, setNotFound] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const { pricing } = useCurrency();
 
   useEffect(() => {
     if (!user || !token || claiming) return;
@@ -243,6 +250,32 @@ export default function GuestAnalysis() {
         )}
 
         <BeforeAfter pair={result.beforeAfter} />
+
+        {/* Buy the fix straight from here: no account needed */}
+        <Card className="glass border-primary/30 bg-primary/5 mb-8">
+          <CardContent className="pt-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex-1">
+              <p className="font-semibold text-foreground">
+                {result.fixPaid ? "Your fixed resume is ready" : "Get your whole resume fixed like this"}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {result.fixPaid
+                  ? "Open it any time from this link."
+                  : `Every bullet rewritten for your target role, in 5 ATS-friendly templates. ${pricing.RESUME_FIX.display} one-time, no sign-up.`}
+              </p>
+            </div>
+            <Button
+              size="lg"
+              className="shrink-0"
+              onClick={() => (result.fixPaid ? navigate(`/fix/guest/${token}`) : setCheckoutOpen(true))}
+            >
+              <Wand2 className="h-4 w-4 mr-2" />
+              {result.fixPaid ? "Open my fixed resume" : `Fix my resume: ${pricing.RESUME_FIX.display}`}
+            </Button>
+          </CardContent>
+        </Card>
+        {token && <GuestFixCheckout open={checkoutOpen} onOpenChange={setCheckoutOpen} guestToken={token} />}
+
         <AtsChecklist checks={result.atsChecks} />
 
         {/* Scores */}

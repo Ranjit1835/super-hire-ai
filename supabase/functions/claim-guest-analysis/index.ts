@@ -64,7 +64,19 @@ serve(async (req) => {
       .eq("content_hash", guest.content_hash)
       .maybeSingle();
 
+    // A Resume Fix bought without an account moves onto the account with the analysis.
+    const carryPurchase = async (analysisId: string) => {
+      if (!guest.fix_paid_at) return;
+      await admin.from("resume_analyses").update({
+        is_paid_fix_unlocked: true,
+        paid_fix_unlocked_at: guest.fix_paid_at,
+      }).eq("id", analysisId);
+      await admin.from("payments").update({ user_id: user.id, resume_analysis_id: analysisId })
+        .eq("guest_analysis_id", guest.id).is("user_id", null);
+    };
+
     if (existing) {
+      await carryPurchase(existing.id);
       // Mark guest as claimed and return existing
       await admin.from("guest_analyses").update({ claimed_by: user.id }).eq("id", guest.id);
       return new Response(JSON.stringify({ id: existing.id }), {
@@ -94,6 +106,7 @@ serve(async (req) => {
       .single();
 
     if (insertErr) throw insertErr;
+    await carryPurchase(inserted.id);
 
     // Mark guest as claimed
     await admin.from("guest_analyses").update({ claimed_by: user.id }).eq("id", guest.id);

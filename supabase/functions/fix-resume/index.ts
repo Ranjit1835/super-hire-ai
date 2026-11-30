@@ -2,43 +2,70 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiToolCall, isRateLimit } from "../_shared/ai.ts";
 import { NO_INVENTED_METRICS_RULE } from "../_shared/resume-honesty.ts";
+import { userCanFix } from "../_shared/fix-access.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const authHeader = req.headers.get("authorization");
-    if (!authHeader) throw new Error("No authorization header");
-
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } }
-    );
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) throw new Error("Unauthorized");
-
     const body = await req.json();
-    const resumeText = body.resumeText;
-    const analysisResult = body.analysisResult;
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-    // ─── Input Validation ────────────────────────────────────────────
-    if (!resumeText || typeof resumeText !== "string") throw new Error("Invalid resume text");
+    // The resume and its analysis come from the database, never from the request: the caller proves
+    // it paid for THIS analysis (signed-in user, or the guest token of a guest checkout).
+    let resumeText: string;
+    let analysisResult: Record<string, unknown>;
+    let guestId: string | null = null;
+
+    if (typeof body.guestToken === "string" && UUID.test(body.guestToken)) {
+      const { data: guest } = await admin
+        .from("guest_analyses")
+        .select("id, resume_text, analysis_result, fix_paid_at, fixed_content")
+        .eq("session_token", body.guestToken)
+        .maybeSingle();
+      if (!guest) return json({ error: "Analysis not found" }, 404);
+      if (!guest.fix_paid_at) return json({ error: "Payment required" }, 402);
+      // Generated once and kept, so reopening the link doesn't pay for the AI again.
+      if (guest.fixed_content) return json({ fixedContent: guest.fixed_content });
+      resumeText = guest.resume_text ?? "";
+      analysisResult = guest.analysis_result ?? {};
+      guestId = guest.id;
+    } else {
+      if (!authHeader) return json({ error: "Unauthorized" }, 401);
+      const supabase = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } }
+      );
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) return json({ error: "Unauthorized" }, 401);
+
+      const id = body.resumeAnalysisId;
+      if (typeof id !== "string" || !UUID.test(id)) return json({ error: "resumeAnalysisId required" }, 400);
+      const [{ data: analysis }, { data: profile }] = await Promise.all([
+        admin.from("resume_analyses").select("resume_text, analysis_result, is_paid_fix_unlocked").eq("id", id).eq("user_id", user.id).maybeSingle(),
+        admin.from("profiles").select("plan_type, plan_expiry_date, early_bird_active, early_bird_expiry_date").eq("user_id", user.id).maybeSingle(),
+      ]);
+      if (!analysis) return json({ error: "Analysis not found" }, 404);
+      if (!userCanFix(profile, analysis)) return json({ error: "Payment required" }, 402);
+      resumeText = analysis.resume_text ?? "";
+      analysisResult = analysis.analysis_result ?? {};
+    }
+
     if (resumeText.length < 50) throw new Error("Resume text too short");
     if (resumeText.length > 50000) throw new Error("Resume text exceeds maximum size");
-    if (!analysisResult || typeof analysisResult !== "object" || Array.isArray(analysisResult)) throw new Error("Invalid analysis result");
-    // Validate expected fields in analysisResult
-    if (analysisResult.criticalIssues !== undefined && !Array.isArray(analysisResult.criticalIssues)) throw new Error("Invalid analysis result structure");
-    if (analysisResult.warnings !== undefined && !Array.isArray(analysisResult.warnings)) throw new Error("Invalid analysis result structure");
-    // Cap analysisResult size to prevent abuse
-    const analysisJson = JSON.stringify(analysisResult);
-    if (analysisJson.length > 100000) throw new Error("Analysis result too large");
 
     const systemPrompt = `You are an elite professional resume writer and ATS optimization specialist. Given a resume and its detailed analysis, generate a measurably improved version.
 
@@ -115,9 +142,11 @@ ${NO_INVENTED_METRICS_RULE}`;
       throw new Error("AI fix generation failed");
     }
 
-    return new Response(JSON.stringify({ fixedContent }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    if (guestId) {
+      await admin.from("guest_analyses").update({ fixed_content: fixedContent }).eq("id", guestId);
+    }
+
+    return json({ fixedContent });
   } catch (e) {
     console.error("fix-resume error:", e);
     return new Response(
