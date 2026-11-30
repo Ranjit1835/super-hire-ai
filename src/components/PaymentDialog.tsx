@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Zap, Crown, Star, Package, CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCurrency } from "@/hooks/useCurrency";
-import { formatPrice } from "@/config/pricing";
+import { formatPrice, fixPrice as fixPriceFor } from "@/config/pricing";
 
 declare global {
   interface Window { Razorpay: any; }
@@ -68,7 +68,10 @@ export default function PaymentDialog({ open, onOpenChange, resumeAnalysisId, us
   }, [open, resumeAnalysisId]);
 
   const getFixPrice = () => {
-    return { price: pricing.RESUME_FIX.display, original: null, discount: false };
+    // Student / fresher resumes pay the student price (₹99 in India), as create-payment-order charges.
+    const student = discountInfo?.isStudent;
+    const entry = fixPriceFor(pricing, student ? "STUDENT" : null);
+    return { price: entry.display, original: student && entry.amount !== pricing.RESUME_FIX.amount ? pricing.RESUME_FIX.display : null, discount: !!student && entry.amount !== pricing.RESUME_FIX.amount };
   };
 
   const getPlanPrice = (type: PaymentType) => {

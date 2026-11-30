@@ -54,7 +54,7 @@ export function PriceList({ onCheckResume, initialPlan = null }: { onCheckResume
 
   const self: Row[] = [
     { name: "ATS Check", desc: "Score, 10 ATS checks, your biggest issue quoted, one bullet rewritten.", price: "Free", action: { label: "Check my resume", run: onCheckResume } },
-    { name: "Resume Fix", desc: "The whole resume rewritten with your facts, in 5 ATS-safe templates. No sign-up needed.", price: pricing.RESUME_FIX.display, action: { label: "Check, then fix", run: onCheckResume } },
+    { name: "Resume Fix", desc: `The whole resume rewritten with your facts, in 5 ATS-safe templates. No sign-up needed.${pricing.RESUME_FIX_STUDENT.amount < pricing.RESUME_FIX.amount ? ` Student or fresher resume? ${pricing.RESUME_FIX_STUDENT.display}, applied automatically.` : ""}`, price: pricing.RESUME_FIX.display, action: { label: "Check, then fix", run: onCheckResume } },
     { name: "Pro", note: "best value while you're applying", featured: true,
       desc: `Unlimited fixes, Resume Studio and 10 voice interviews a month. 30 days, doesn't auto-renew. Students ${pricing.PRO_STUDENT_MONTH.display}.`,
       price: pricing.PRO_MONTH.display, per: "/ 30 days", action: { label: "Go Pro", run: () => buy("PRO_MONTH") } },

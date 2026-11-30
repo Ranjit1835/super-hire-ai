@@ -22,6 +22,7 @@ import { PostAnalysisStudioToast } from "@/components/PostAnalysisStudioToast";
 import { performanceLevel, TONE_BADGE } from "@/lib/score-levels";
 import { Placeholders } from "@/lib/resume-placeholders";
 import { useCurrency } from "@/hooks/useCurrency";
+import { fixPrice } from "@/config/pricing";
 import { AnalyzedAs, AtsChecklist, BeforeAfter, EvidenceQuote, Strengths, TopPriority } from "@/components/analysis/ReportHighlights";
 
 function AnimatedScore({ value }: { value: number }) {
@@ -208,6 +209,8 @@ export default function Analysis() {
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [checkingAccess, setCheckingAccess] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
+  // Student / fresher resumes see (and pay) the student price.
+  const fixDisplay = fixPrice(pricing, analysis?.resume_type ?? result?.resumeType).display;
   const [hasUnlimitedPlan, setHasUnlimitedPlan] = useState(false);
 
   useEffect(() => {
@@ -530,7 +533,7 @@ export default function Analysis() {
                       <span className="text-sm font-medium">Upgrade to unlock full optimized resume</span>
                     </div>
                     <Button onClick={handleFixResume} disabled={checkingAccess} className="transition-transform hover:scale-[1.02]">
-                      <Zap className="h-4 w-4 mr-1" /> Unlock Resume Fix – {pricing.RESUME_FIX.display}
+                      <Zap className="h-4 w-4 mr-1" /> Unlock Resume Fix – {fixDisplay}
                     </Button>
                   </div>
                 </div>
@@ -650,7 +653,7 @@ export default function Analysis() {
                 disabled={checkingAccess}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground shadow-lg shadow-foreground/10 disabled:opacity-50"
               >
-                <Zap className="h-4 w-4" /> Fix My Resume – {pricing.RESUME_FIX.display}
+                <Zap className="h-4 w-4" /> Fix My Resume – {fixDisplay}
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.03 }}

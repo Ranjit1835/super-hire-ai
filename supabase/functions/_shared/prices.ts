@@ -5,7 +5,7 @@
 // yearly = 90 days (studio-create-session).
 
 export const INR_AMOUNTS: Record<string, number> = {
-  RESUME_FIX: 9900, ONE_TIME_FIX: 9900,
+  RESUME_FIX: 14900, ONE_TIME_FIX: 14900,
   RESUME_BUILD: 29900, RESUME_BUILDER: 29900,
   PRO_MONTH: 49900, PRO_STUDENT_MONTH: 29900,
   INTERVIEW_PACK_5: 39900,
@@ -28,6 +28,15 @@ export const USD_AMOUNTS: Record<string, number> = {
 };
 
 export const PAYMENT_TYPES = Object.keys(USD_AMOUNTS);
+
+/** Resume Fix for a resume the analysis read as a student / fresher one (owner, 2026-11-30): ₹99 in
+ *  India instead of ₹149; abroad the normal price. Not a payment type of its own: create-payment-order
+ *  applies it to RESUME_FIX when the analysis being fixed is a student resume. */
+export const STUDENT_FIX_AMOUNTS = { INR: 9900, USD: 899 } as const;
+
+export function fixAmount(currency: "INR" | "USD", resumeType: string | null | undefined): number {
+  return resumeType === "STUDENT" ? STUDENT_FIX_AMOUNTS[currency] : (currency === "USD" ? USD_AMOUNTS : INR_AMOUNTS).RESUME_FIX;
+}
 
 /** Done-for-you services: bought online, then an intake form; sign-in required. */
 export const SERVICE_TYPES = new Set(["PROFILE_OPTIMIZATION", "AUTO_APPLY_STARTER", "AUTO_APPLY_PRO"]);

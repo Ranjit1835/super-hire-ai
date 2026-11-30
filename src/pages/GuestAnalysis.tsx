@@ -17,6 +17,7 @@ import { AnalyzedAs, AtsChecklist, BeforeAfter, EvidenceQuote } from "@/componen
 import GuestFixCheckout from "@/components/GuestFixCheckout";
 import { Button } from "@/components/ui/button";
 import { useCurrency } from "@/hooks/useCurrency";
+import { fixPrice } from "@/config/pricing";
 import { Wand2 } from "lucide-react";
 
 interface GuestResult {
@@ -261,7 +262,7 @@ export default function GuestAnalysis() {
               <p className="text-sm text-muted-foreground">
                 {result.fixPaid
                   ? "Open it any time from this link."
-                  : `Every bullet rewritten for your target role, in 5 ATS-friendly templates. ${pricing.RESUME_FIX.display} one-time, no sign-up.`}
+                  : `Every bullet rewritten for your target role, in 5 ATS-friendly templates. ${fixPrice(pricing, result.resumeType).display} one-time, no sign-up.`}
               </p>
             </div>
             <Button
@@ -270,11 +271,11 @@ export default function GuestAnalysis() {
               onClick={() => (result.fixPaid ? navigate(`/fix/guest/${token}`) : setCheckoutOpen(true))}
             >
               <Wand2 className="h-4 w-4 mr-2" />
-              {result.fixPaid ? "Open my fixed resume" : `Fix my resume: ${pricing.RESUME_FIX.display}`}
+              {result.fixPaid ? "Open my fixed resume" : `Fix my resume: ${fixPrice(pricing, result.resumeType).display}`}
             </Button>
           </CardContent>
         </Card>
-        {token && <GuestFixCheckout open={checkoutOpen} onOpenChange={setCheckoutOpen} guestToken={token} />}
+        {token && <GuestFixCheckout open={checkoutOpen} onOpenChange={setCheckoutOpen} guestToken={token} resumeType={result?.resumeType} />}
 
         <AtsChecklist checks={result.atsChecks} />
 
