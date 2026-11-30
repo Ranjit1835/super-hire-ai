@@ -39,6 +39,17 @@ export const ACCOUNT_NAV: NavLinkItem[] = [
 
 export const FOOTER_COLUMNS: { title: string; links: NavLinkItem[] }[] = [
   {
+    title: "Free checkers",
+    links: [
+      { href: "/resume-checker", label: "Resume checker" },
+      { href: "/cv-checker", label: "CV checker" },
+      { href: "/resume-checker/software-engineer", label: "Software engineer resume" },
+      { href: "/resume-checker/data-analyst", label: "Data analyst resume" },
+      { href: "/resume-checker/nurse", label: "Nursing resume" },
+      { href: "/resume-checker/student", label: "Student & fresher resume" },
+    ],
+  },
+  {
     title: "Product",
     links: [
       { href: "/ats-checker", label: "ATS Score Checker" },
@@ -54,6 +65,9 @@ export const FOOTER_COLUMNS: { title: string; links: NavLinkItem[] }[] = [
       { href: "/blog", label: "Blog" },
       { href: "/blog/ats-friendly-resume-format", label: "ATS resume format" },
       { href: "/blog/fresher-resume-guide", label: "Resume for freshers" },
+      { href: "/blog/us-resume-format", label: "US resume format" },
+      { href: "/blog/uk-cv-format", label: "UK CV format" },
+      { href: "/blog/uae-cv-format", label: "UAE & Gulf CV format" },
       { href: "/leaderboard", label: "Leaderboard" },
     ],
   },

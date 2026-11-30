@@ -7,6 +7,7 @@ import { aiMockInterviewGuide } from "./ai-mock-interview-guide";
 import { resumeMistakes } from "./resume-mistakes-getting-rejected";
 import { resumeActionVerbs } from "./resume-action-verbs";
 import { quantifyResumeAchievements } from "./quantify-resume-achievements";
+import { usResumeFormat, ukCvFormat, canadianResumeFormat, australianResumeFormat, uaeCvFormat, germanCvFormat } from "./country-guides";
 
 export type { Article, Block } from "./types";
 
@@ -20,6 +21,12 @@ export const ARTICLES: Article[] = [
   resumeMistakes,
   resumeActionVerbs,
   quantifyResumeAchievements,
+  usResumeFormat,
+  ukCvFormat,
+  canadianResumeFormat,
+  australianResumeFormat,
+  uaeCvFormat,
+  germanCvFormat,
 ];
 
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug);

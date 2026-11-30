@@ -5,7 +5,7 @@ export function SiteFooter() {
   return (
     <footer className="py-10 px-4 border-t border-border/30 bg-background/50 backdrop-blur-sm">
       <div className="container max-w-5xl">
-        <div className="grid gap-8 sm:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div>
             <Link to="/" className="inline-flex items-center gap-2">
               <img src="/logo.svg" alt="" className="h-7 w-7 rounded-lg" />
