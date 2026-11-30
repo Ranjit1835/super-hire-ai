@@ -56,13 +56,13 @@ const INR_PRICING: PricingTable = {
   STUDIO_SINGLE:        { amount: 14900,  display: "₹149" },
   STUDIO_WEEKLY:        { amount: 59900,  display: "₹599" },
   STUDIO_YEARLY:        { amount: 149900, display: "₹1,499" },
-  AI_INTERVIEW:         { amount: 59900,  display: "₹599" },
+  AI_INTERVIEW:         { amount: 49900,  display: "₹499" },
   COMBO_PLAN:           { amount: 59900,  display: "₹599" },
   UNLIMITED_PLAN:       { amount: 199900, display: "₹1,999" },
   UNLIMITED_STUDENT:    { amount: 149900, display: "₹1,499" },
   ONE_TIME_FIX:         { amount: 14900,  display: "₹149" },
   RESUME_BUILDER:       { amount: 29900,  display: "₹299" },
-  MOCK_INTERVIEW:       { amount: 59900,  display: "₹599" },
+  MOCK_INTERVIEW:       { amount: 49900,  display: "₹499" },
   EARLY_BIRD_ACCESS:    { amount: 149900, display: "₹1,499" },
 };
 
@@ -81,13 +81,13 @@ const USD_PRICING: PricingTable = {
   STUDIO_SINGLE:        { amount: 899,   display: "$8.99" },
   STUDIO_WEEKLY:        { amount: 1899,  display: "$18.99" },
   STUDIO_YEARLY:        { amount: 4499,  display: "$44.99" },
-  AI_INTERVIEW:         { amount: 1900,  display: "$19" },
+  AI_INTERVIEW:         { amount: 1699,  display: "$16.99" },
   COMBO_PLAN:           { amount: 1900,  display: "$19" },
   UNLIMITED_PLAN:       { amount: 3900,  display: "$39" },
   UNLIMITED_STUDENT:    { amount: 2900,  display: "$29" },
   ONE_TIME_FIX:         { amount: 899,   display: "$8.99" },
   RESUME_BUILDER:       { amount: 899,   display: "$8.99" },
-  MOCK_INTERVIEW:       { amount: 1900,  display: "$19" },
+  MOCK_INTERVIEW:       { amount: 1699,  display: "$16.99" },
   EARLY_BIRD_ACCESS:    { amount: 2900,  display: "$29" },
 };
 
