@@ -2,11 +2,11 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Zap, Crown, Star, Package, CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
+import { Zap, Crown, CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useCurrency } from "@/hooks/useCurrency";
 import { formatPrice, fixPrice as fixPriceFor } from "@/config/pricing";
@@ -38,6 +38,7 @@ const PLAN_LABELS: Record<PaymentType, string> = {
 export default function PaymentDialog({ open, onOpenChange, resumeAnalysisId, userEmail, onSuccess }: PaymentDialogProps) {
   const { toast } = useToast();
   const { currency, pricing } = useCurrency();
+  const navigate = useNavigate();
   const [step, setStep] = useState<DialogStep>("select");
   const [selectedPlan, setSelectedPlan] = useState<PaymentType | null>(null);
   const [loading, setLoading] = useState(false);
@@ -240,7 +241,7 @@ export default function PaymentDialog({ open, onOpenChange, resumeAnalysisId, us
           <>
             <DialogHeader>
               <DialogTitle>Unlock Resume Fix</DialogTitle>
-              <DialogDescription>Choose a plan to fix your resume with AI</DialogDescription>
+              <DialogDescription>Fix this resume, or get Pro if you're applying with several.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-3 mt-2">
               {/* Resume Fix */}
@@ -262,35 +263,18 @@ export default function PaymentDialog({ open, onOpenChange, resumeAnalysisId, us
                 </CardContent>
               </Card>
 
-              {/* Combo Plan */}
-              <Card className="border-2 hover:border-primary/50 transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5" onClick={() => handleSelectPlan("COMBO_PLAN")}>
+              {/* Pro: the current pass (the old Combo / Unlimited plans are no longer sold). */}
+              <Card className="border-2 border-foreground/20 hover:border-foreground/40 transition-all duration-200 cursor-pointer hover:shadow-md" onClick={() => { onOpenChange(false); navigate("/pricing?buy=PRO_MONTH"); }}>
                 <CardContent className="flex items-start gap-4 py-4">
-                  <div className="h-10 w-10 rounded-lg bg-info/10 flex items-center justify-center shrink-0">
-                    <Package className="h-5 w-5 text-info" />
+                  <div className="h-10 w-10 rounded-lg bg-foreground/5 flex items-center justify-center shrink-0">
+                    <Crown className="h-5 w-5 text-foreground" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
-                      <p className="font-semibold">Combo Plan</p>
-                      <span className="text-lg font-bold">{pricing.COMBO_PLAN.display}</span>
+                      <p className="font-semibold">Pro, 30 days</p>
+                      <span className="text-lg font-bold">{pricing.PRO_MONTH.display}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-0.5">Resume Fix + AI Interview session.</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Unlimited Plan */}
-              <Card className="border-2 border-primary/30 bg-primary/5 hover:border-primary/60 transition-all duration-200 cursor-pointer relative hover:shadow-md hover:-translate-y-0.5" onClick={() => handleSelectPlan("UNLIMITED_PLAN")}>
-                <Badge className="absolute -top-2.5 right-4 bg-primary text-primary-foreground text-xs">BEST VALUE</Badge>
-                <CardContent className="flex items-start gap-4 py-4">
-                  <div className="h-10 w-10 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
-                    <Crown className="h-5 w-5 text-primary" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <p className="font-semibold">Unlimited Plan</p>
-                      <span className="text-lg font-bold">{pricing.UNLIMITED_PLAN.display}<span className="text-xs font-normal text-muted-foreground">/year</span></span>
-                    </div>
-                    <p className="text-sm text-muted-foreground mt-0.5">3 resume builds + 2 interviews/month for 365 days.</p>
+                    <p className="text-sm text-muted-foreground mt-0.5">Fix every resume you check, plus Resume Studio and 10 voice interviews. Doesn't renew.</p>
                   </div>
                 </CardContent>
               </Card>

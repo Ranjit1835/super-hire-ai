@@ -9,13 +9,33 @@ import { CheckerScanning, CheckerUpload, useCheckerUpload } from "@/components/p
 import { Faq, RoleLinks, Section, WhatWeCheck, faqJsonLd } from "@/components/paper/CheckerSections";
 import { softwareApplicationJsonLd } from "@/seo/schema";
 
-type Kind = "resume" | "cv";
+type Kind = "resume" | "cv" | "ats";
 
 const COPY: Record<Kind, {
   path: string; title: string; description: string; keywords: string; crumb: string;
   kicker: string; h1: string; lead: string; norms: { title: string; rows: [string, string][] } | null;
   faq: { q: string; a: string }[];
+  systems?: boolean;
 }> = {
+  ats: {
+    path: "/ats-checker",
+    title: "Free ATS Resume Checker: Check Your ATS Score Instantly | HiResume",
+    description: "Check your resume's ATS score free, no sign-up. See what applicant tracking software reads, which keywords you're missing and what to fix, line by line.",
+    keywords: "ATS resume checker, ATS score checker, free ATS checker, ATS resume scan, check ATS score, resume ATS compatibility, applicant tracking system checker",
+    crumb: "ATS Resume Checker",
+    kicker: "Free ATS resume checker · no sign-up",
+    h1: "Check your ATS resume score in about 15 seconds",
+    lead: "Most employers run applications through an applicant tracking system before a person reads them. Upload your resume to see whether the ATS can read it, which keywords for your target role it can't find, and the exact lines to fix.",
+    norms: null,
+    systems: true,
+    faq: [
+      { q: "What is an ATS and why does it matter?", a: "An applicant tracking system is software companies use to collect applications and let recruiters search and filter them. If it can't read your resume properly, or your resume lacks the terms recruiters search for, you may not be shortlisted." },
+      { q: "Is the ATS checker really free?", a: "Yes. The ATS score, checklist, biggest issue, missing keywords and one rewritten bullet need no account. A free account shows the full report. You pay only if you want the whole resume rewritten." },
+      { q: "What resume format is best for ATS?", a: "A single-column PDF with standard headings (Experience, Education, Skills), no tables, text boxes or graphics, and contact details in the body rather than the page header." },
+      { q: "How accurate is the ATS score?", a: "It's a guide to what to fix, combining checks computed from your text with an AI review against your target role. No tool can predict exactly how a particular employer's system or recruiter will rank you." },
+      { q: "Can I check more than one resume?", a: "Yes. Tailor your resume for each application and check it each time; checks are free." },
+    ],
+  },
   resume: {
     path: "/resume-checker",
     title: "Free Resume Checker: ATS Score & Line-by-Line Review | HiResume",
@@ -88,6 +108,19 @@ export default function IntentChecker({ kind }: { kind: Kind }) {
             <CheckerUpload upload={upload} label={kind === "cv" ? "Upload your CV (PDF)" : "Upload your resume (PDF)"} />
           </div>
         </section>
+
+        {c.systems && (
+          <section className="px-4 py-8 border-t border-border">
+            <div className="max-w-4xl mx-auto">
+              <p className="text-sm text-muted-foreground mb-3">Applicant tracking systems your resume may pass through</p>
+              <ul className="flex flex-wrap gap-2">
+                {["Workday", "Greenhouse", "Lever", "Taleo", "iCIMS", "SuccessFactors", "SmartRecruiters", "BambooHR", "Jobvite", "Bullhorn", "ADP", "Zoho Recruit"].map((n) => (
+                  <li key={n} className="text-sm rounded-full border border-border bg-card px-3 py-1">{n}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         <WhatWeCheck />
 

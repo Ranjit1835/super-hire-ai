@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -139,7 +140,10 @@ export function InterviewPayment({ accessInfo, userEmail, onPaymentSuccess }: Pr
             {loading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Lock className="h-4 w-4 mr-1" />}
             {loading ? "Processing..." : `Pay ${pricing.AI_INTERVIEW.display} – Start Interview`}
           </Button>
-          <p className="text-xs text-muted-foreground mt-3">Unlimited Plan members get 2 free sessions/month</p>
+          <p className="text-xs text-muted-foreground mt-3">
+            Practising a lot? 5 interviews for {pricing.INTERVIEW_PACK_5.display}, or Pro includes 10 a month.{" "}
+            <Link to="/pricing" className="underline">See pricing</Link>
+          </p>
         </CardContent>
       </Card>
     </motion.div>
