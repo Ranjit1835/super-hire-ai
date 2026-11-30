@@ -56,7 +56,7 @@ export function SEOHead({
       {keywords && <meta name="keywords" content={keywords} />}
       <link rel="canonical" href={fullUrl} />
       <link rel="alternate" hrefLang="x-default" href={fullUrl} />
-      <link rel="alternate" hrefLang="en-IN" href={fullUrl} />
+      <link rel="alternate" hrefLang="en" href={fullUrl} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
 
       {/* Open Graph */}

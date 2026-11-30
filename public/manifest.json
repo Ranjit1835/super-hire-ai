@@ -4,8 +4,8 @@
   "description": "Free AI-powered ATS resume checker and optimizer. Check your resume score in 10 seconds.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d0d14",
-  "theme_color": "#1565ff",
+  "background_color": "#F6F1E7",
+  "theme_color": "#F6F1E7",
   "orientation": "portrait-primary",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },

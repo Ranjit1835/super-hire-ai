@@ -38,7 +38,7 @@ export function PostAnalysisStudioToast() {
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: 320, opacity: 0 }}
           transition={{ type: "spring", stiffness: 260, damping: 24 }}
-          className="fixed bottom-20 right-4 z-[55] max-w-sm"
+          className="fixed bottom-20 right-4 z-40 max-w-sm"
         >
           <div className="glass rounded-xl p-4 shadow-2xl shadow-foreground/10 border-primary/20">
             <div className="flex items-start gap-3">

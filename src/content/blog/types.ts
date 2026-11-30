@@ -13,7 +13,7 @@ export type Block =
 
 export interface Article {
   slug: string;
-  category: "ATS Basics" | "Resume Tips" | "Keywords" | "Interviews" | "Common Mistakes" | "For Students";
+  category: "ATS Basics" | "Resume Tips" | "Keywords" | "Interviews" | "Common Mistakes" | "For Students" | "Country Guides";
   title: string;
   /** <title> tag; defaults to title. Keep under ~60 characters. */
   seoTitle?: string;

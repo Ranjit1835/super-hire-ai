@@ -32,6 +32,7 @@ const PROCESSORS: { name: string; does: string; where: string }[] = [
   { name: "Sarvam AI", does: "Indian-language speech for voice interviews (when enabled)", where: "India" },
   { name: "Razorpay", does: "Taking payments", where: "India" },
   { name: "Resend", does: "Sending account and invite emails", where: "United States" },
+  { name: "country.is", does: "Working out your country from your IP address, to show and charge prices in your currency (the IP is not stored)", where: "Global network" },
 ];
 
 const KEEP: { what: string; how: string }[] = [

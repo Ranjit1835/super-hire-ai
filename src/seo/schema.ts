@@ -4,13 +4,17 @@ import { PRICING } from "@/config/pricing";
 
 export const SITE_URL = "https://hiresume.in";
 
-const inr = (key: keyof typeof PRICING.INR) => {
-  const e = PRICING.INR[key] as { amount: number };
-  return (e.amount / 100).toFixed(0);
-};
+const price = (currency: "INR" | "USD", key: "RESUME_FIX" | "PRO_MONTH" | "INTERVIEW_PACK_5") =>
+  (PRICING[currency][key].amount / 100).toFixed(2);
 
-/** The product with its INR price list (matches /pricing). */
+/** The product and what it costs, in both currencies we sell in (matches /pricing). */
 export function softwareApplicationJsonLd() {
+  const offers = (["USD", "INR"] as const).flatMap((c) => [
+    { "@type": "Offer", name: "ATS resume check", price: "0", priceCurrency: c },
+    { "@type": "Offer", name: "Resume Fix", price: price(c, "RESUME_FIX"), priceCurrency: c },
+    { "@type": "Offer", name: "Pro (30 days)", price: price(c, "PRO_MONTH"), priceCurrency: c },
+    { "@type": "Offer", name: "Mock interviews (5)", price: price(c, "INTERVIEW_PACK_5"), priceCurrency: c },
+  ]);
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -19,22 +23,16 @@ export function softwareApplicationJsonLd() {
     applicationCategory: "BusinessApplication",
     url: `${SITE_URL}/`,
     description:
-      "AI resume checker, resume builder and mock interview platform. Get a free ATS score with keyword and formatting feedback, then fix your resume and practise interviews by voice.",
+      "Free AI resume and CV checker: ATS score, the lines that cost you interviews quoted back to you, missing keywords for your target role and a bullet rewritten. Then fix the whole resume and practise interviews by voice.",
     featureList: [
-      "Free ATS resume score",
-      "Keyword gap analysis against a job description",
-      "AI resume rewrite",
-      "ATS-friendly resume builder",
+      "Free ATS resume and CV score",
+      "Missing keywords for your target role",
+      "Line-by-line resume feedback with quotes",
+      "AI resume rewrite without invented numbers",
+      "ATS-friendly resume templates",
       "AI voice mock interviews",
     ],
-    offers: [
-      { "@type": "Offer", name: "ATS resume check", price: "0", priceCurrency: "INR" },
-      { "@type": "Offer", name: "Resume Fix", price: inr("RESUME_FIX"), priceCurrency: "INR" },
-      { "@type": "Offer", name: "Resume Build", price: inr("RESUME_BUILD"), priceCurrency: "INR" },
-      { "@type": "Offer", name: "AI Interview", price: inr("AI_INTERVIEW"), priceCurrency: "INR" },
-      { "@type": "Offer", name: "Combo Plan", price: inr("COMBO_PLAN"), priceCurrency: "INR" },
-      { "@type": "Offer", name: "Unlimited Plan", price: inr("UNLIMITED_PLAN"), priceCurrency: "INR" },
-    ],
+    offers,
   };
 }
 
@@ -58,7 +56,7 @@ export function articleJsonLd(a: ArticleMeta) {
     mainEntityOfPage: url,
     url,
     image: `${SITE_URL}/og-image.png`,
-    inLanguage: "en-IN",
+    inLanguage: "en",
     author: { "@type": "Organization", name: "HiResume Editorial Team", url: `${SITE_URL}/about` },
     publisher: { "@type": "Organization", name: "HiResume", logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.svg` } },
   };

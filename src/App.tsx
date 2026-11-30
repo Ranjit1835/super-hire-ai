@@ -54,6 +54,9 @@ const StudioPage = lazy(() => import("./features/studio/pages/StudioPage"));
 const StudioPaywallPage = lazy(() => import("./features/studio/pages/StudioPaywallPage"));
 const StudioSharedPage = lazy(() => import("./features/studio/pages/StudioSharedPage"));
 const ATSChecker = preloadable(() => import("./pages/ATSChecker"));
+const ResumeChecker = preloadable(() => import("./pages/ResumeChecker"));
+const CvChecker = preloadable(() => import("./pages/CvChecker"));
+const RoleChecker = preloadable(() => import("./pages/RoleChecker"));
 const Pricing = preloadable(() => import("./pages/Pricing"));
 const About = preloadable(() => import("./pages/About"));
 const Privacy = preloadable(() => import("./pages/Privacy"));
@@ -120,6 +123,9 @@ function AppRoutes() {
       {/* The typed mock interview was retired: interviews are voice only. */}
       <Route path="/mock-interview" element={<Navigate to="/voice-interview" replace />} />
       <Route path="/ats-checker" element={<B2CGuard><ATSChecker /></B2CGuard>} />
+      <Route path="/resume-checker" element={<B2CGuard><ResumeChecker /></B2CGuard>} />
+      <Route path="/cv-checker" element={<B2CGuard><CvChecker /></B2CGuard>} />
+      <Route path="/resume-checker/:role" element={<B2CGuard><RoleChecker /></B2CGuard>} />
       <Route path="/pricing" element={<B2CGuard><Pricing /></B2CGuard>} />
       <Route path="/about" element={<About />} />
       <Route path="/privacy" element={<Privacy />} />
@@ -174,6 +180,9 @@ export function preloadPublicPage(pathname: string): Promise<unknown> {
   const p = pathname.replace(/\/+$/, "") || "/";
   const page =
     p === "/ats-checker" ? ATSChecker :
+    p === "/resume-checker" ? ResumeChecker :
+    p === "/cv-checker" ? CvChecker :
+    p.startsWith("/resume-checker/") ? RoleChecker :
     p === "/pricing" ? Pricing :
     p === "/about" ? About :
     p === "/privacy" ? Privacy :
