@@ -27,10 +27,26 @@ function words(text: string): string[] {
 /** Lines that read like achievement bullets: bullet-marked lines, or (when the PDF lost its
  *  markers) lines of 6+ words that start with a capitalised verb-like word. */
 export function bulletLines(text: string): string[] {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = text.split(/\r?\n/).flatMap(splitInlineBullets).map((l) => l.trim()).filter(Boolean);
   const marked = lines.filter((l) => BULLET_LINE.test(l));
   if (marked.length >= 3) return marked.map((l) => l.replace(/^[•●▪◦‣∙·*–-]\s+/, ""));
-  return lines.filter((l) => words(l).length >= 6 && /^[A-Z][a-z]+(ed|ing|s)?\b/.test(l));
+  return lines.filter((l) => {
+    const n = words(l).length;
+    // A run-on line of 60+ words is a paragraph or a whole page that lost its line breaks, not a bullet.
+    return n >= 6 && n <= 60 && /^[A-Z][a-z]+(ed|ing|s)?\b/.test(l);
+  });
+}
+
+/** Text extracted without line breaks keeps the bullets on one line ("… Present - Built X - Led Y").
+ *  Split before bullet glyphs always, and before " - " / " – " only when the line has two or more
+ *  of them followed by a capitalised word, so a single "2022 - Present" range stays whole. */
+function splitInlineBullets(line: string): string[] {
+  let parts = line.split(/\s+(?=[•●▪◦‣∙·]\s*\S)/);
+  parts = parts.flatMap((p) => {
+    const dashes = p.match(/\s[–-]\s+(?=[A-Z])/g) || [];
+    return dashes.length >= 2 ? p.split(/\s+(?=[–-]\s+[A-Z])/) : [p];
+  });
+  return parts;
 }
 
 export function runAtsChecks(text: string): AtsCheck[] {

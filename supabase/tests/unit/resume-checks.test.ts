@@ -86,3 +86,35 @@ describe("filterMissingKeywords", () => {
     expect(filterMissingKeywords(null, GOOD)).toEqual([]);
   });
 });
+
+describe("bullets that lost their line breaks", () => {
+  // What the old extractor produced: the whole page joined into one line.
+  const FLAT = "Arjun Mehta arjun@example.com | +91 90000 00000 Summary Software engineer with 3 years experience. "
+    + "Experience Software Engineer, Acme Tech — Jun 2022 to Present "
+    + "- Worked on backend services using Java and Spring Boot "
+    + "- Responsible for fixing bugs and production issues "
+    + "- Wrote REST APIs for the customer module "
+    + "- Participated in code reviews and daily standups "
+    + "Skills Java, Spring Boot Education B.Tech 2022";
+
+  it("splits inline dash bullets and does not count the page as one bullet", () => {
+    const bullets = bulletLines(FLAT);
+    expect(bullets.length).toBeGreaterThanOrEqual(4);
+    expect(bullets[0]).toBe("Worked on backend services using Java and Spring Boot");
+    expect(byId(FLAT).metrics.passed).toBe(false);
+    expect(byId(FLAT).metrics.detail).not.toContain("1 of 1");
+  });
+
+  it("splits inline bullet glyphs", () => {
+    const line = "• Built a pipeline that cut time by 50% • Led a team of 4 engineers on payments • Wrote the runbook for on-call";
+    expect(bulletLines(line)).toHaveLength(3);
+  });
+
+  it("keeps a single date range whole", () => {
+    expect(bulletLines("Designed and shipped the billing service for 2022 - Present across regions")).toHaveLength(1);
+  });
+
+  it("ignores a run-on page-length line", () => {
+    expect(bulletLines("Arjun " + "word ".repeat(80) + "2022")).toHaveLength(0);
+  });
+});

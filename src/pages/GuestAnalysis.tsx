@@ -187,6 +187,10 @@ export default function GuestAnalysis() {
     setGoogleLoading(false);
   };
   const useEmail = () => navigate("/auth?returnTo=guest&guestToken=" + token);
+  // One primary action on this page: the paid fix. A free account is still offered, but as the
+  // quieter option, so it doesn't read as "don't pay".
+  const price = fixPrice(pricing, result.resumeType).display;
+  const openFix = () => (result.fixPaid ? navigate(`/fix/guest/${token}`) : setCheckoutOpen(true));
 
   return (
     <div className="min-h-screen bg-background relative">
@@ -203,7 +207,7 @@ export default function GuestAnalysis() {
         >
           <div className="mb-6 space-y-1">
             <AnalyzedAs targetRole={result.targetRole} seniority={result.seniority} />
-            <p className="text-sm text-muted-foreground">Your free score is ready. The full report is free with an account.</p>
+            <p className="text-sm text-muted-foreground">Your free score is ready, with your biggest issue and one bullet rewritten.</p>
           </div>
           <div className="flex flex-col md:flex-row items-center gap-8">
             <div className="flex flex-col items-center">
@@ -262,16 +266,16 @@ export default function GuestAnalysis() {
               <p className="text-sm text-muted-foreground">
                 {result.fixPaid
                   ? "Open it any time from this link."
-                  : `Every bullet rewritten for your target role, in 5 ATS-friendly templates. ${fixPrice(pricing, result.resumeType).display} one-time, no sign-up.`}
+                  : `Every bullet rewritten for your target role, in 5 ATS-friendly templates. ${price} one-time, no sign-up.`}
               </p>
             </div>
             <Button
               size="lg"
               className="shrink-0"
-              onClick={() => (result.fixPaid ? navigate(`/fix/guest/${token}`) : setCheckoutOpen(true))}
+              onClick={openFix}
             >
               <Wand2 className="h-4 w-4 mr-2" />
-              {result.fixPaid ? "Open my fixed resume" : `Fix my resume: ${fixPrice(pricing, result.resumeType).display}`}
+              {result.fixPaid ? "Open my fixed resume" : `Fix my resume: ${price}`}
             </Button>
           </CardContent>
         </Card>
@@ -359,15 +363,28 @@ export default function GuestAnalysis() {
                 <Lock className="h-7 w-7 text-primary" />
               </div>
               <h3 className="text-xl font-bold mb-2 text-foreground">
-                {totalIssues > 0 ? `See all ${totalIssues} issues and how to fix them` : "See your full report"}
+                {result.fixPaid
+                  ? "Your fixed resume is ready"
+                  : totalIssues > 0 ? `Fix all ${totalIssues} issues for ${price}` : `Fix your resume for ${price}`}
               </h3>
               <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-                Free with an account: every issue, all your missing keywords and your recruiter-grade report. No card needed.
+                {result.fixPaid
+                  ? "Every issue below is already fixed in your new resume."
+                  : "Every issue fixed, every bullet rewritten, missing keywords added, in 5 ATS-friendly templates. One-time, no sign-up."}
               </p>
-              <GoogleButton onClick={continueWithGoogle} loading={googleLoading} className="w-full px-5 py-3 text-sm" />
-              <button onClick={useEmail} className="mt-3 text-xs text-primary hover:text-primary transition-colors">
-                Use email instead
-              </button>
+              <Button size="lg" className="w-full" onClick={openFix}>
+                <Wand2 className="h-4 w-4 mr-2" />
+                {result.fixPaid ? "Open my fixed resume" : `Fix my resume: ${price}`}
+              </Button>
+              {!result.fixPaid && (
+                <div className="mt-5 pt-4 border-t border-border/60">
+                  <p className="text-xs text-muted-foreground mb-2">Just want the list of issues? Save this report to a free account.</p>
+                  <GoogleButton onClick={continueWithGoogle} loading={googleLoading} className="w-full px-4 py-2 text-xs" />
+                  <button onClick={useEmail} className="mt-2 text-xs text-primary hover:text-primary transition-colors">
+                    Use email instead
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         </div>
@@ -376,8 +393,15 @@ export default function GuestAnalysis() {
       {/* Sticky bottom bar */}
       <div data-bottom-bar className="fixed bottom-0 left-0 right-0 z-50 glass-strong border-t border-primary/10 py-3">
         <div className="container flex items-center justify-between gap-3 max-w-5xl">
-          <p className="text-sm font-medium text-foreground hidden sm:block">See every issue and how to fix it, free</p>
-          <GoogleButton onClick={continueWithGoogle} loading={googleLoading} className="w-full sm:w-auto px-4 py-2.5 text-sm" />
+          <p className="text-sm font-medium text-foreground hidden sm:block">
+            {result.fixPaid
+              ? "Your fixed resume is ready"
+              : totalIssues > 0 ? `${totalIssues} issues found. Fix them all in one go.` : "Get your whole resume fixed"}
+          </p>
+          <Button className="w-full sm:w-auto" onClick={openFix}>
+            <Wand2 className="h-4 w-4 mr-2" />
+            {result.fixPaid ? "Open my fixed resume" : `Fix my resume: ${price}`}
+          </Button>
         </div>
       </div>
     </div>
