@@ -39,7 +39,9 @@ describe("GuestAnalysis", () => {
     expect(await screen.findByText("No measurable results in your projects")).toBeInTheDocument();
     expect(screen.getByText("Docker")).toBeInTheDocument();
     expect(screen.getByText("+4 more")).toBeInTheDocument();
-    expect(screen.getByText("See all 6 issues and how to fix them")).toBeInTheDocument();
+    expect(screen.getByText(/^Fix all 6 issues for /)).toBeInTheDocument();
+    // The paid fix is the main action everywhere; a free account is still offered.
+    expect(screen.getAllByRole("button", { name: /Fix my resume: / }).length).toBeGreaterThanOrEqual(3);
   });
 
   it("comes back to this scan after Google sign-in, which is what claims it", async () => {

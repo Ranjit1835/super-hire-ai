@@ -1,4 +1,5 @@
 import * as pdfjsLib from "pdfjs-dist";
+import { itemsToText, type PdfTextItem } from "./pdf-lines";
 
 // Use a module worker via workerPort for Vite compatibility (no CDN needed)
 if (typeof window !== "undefined" && "Worker" in window) {
@@ -16,10 +17,7 @@ export async function extractTextFromPdf(file: File): Promise<string> {
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
-    const pageText = content.items
-      .map((item: any) => item.str)
-      .join(" ");
-    textParts.push(pageText);
+    textParts.push(itemsToText(content.items as PdfTextItem[]));
   }
 
   return textParts.join("\n\n");

@@ -88,13 +88,16 @@ export function EvidenceQuote({ text }: { text?: string }) {
 
 export function AtsChecklist({ checks }: { checks?: AtsCheck[] }) {
   if (!checks?.length) return null;
-  const passed = checks.filter((c) => c.passed).length;
+  const failed = checks.filter((c) => !c.passed).length;
   return (
     <section className="mb-8" aria-labelledby="ats-checks-title">
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2 rounded-lg bg-info/10 text-info"><CheckCircle2 className="h-5 w-5" /></div>
         <h3 id="ats-checks-title" className="text-base sm:text-lg font-bold text-foreground">ATS checks</h3>
-        <Badge variant="secondary" className="text-xs">{passed}/{checks.length} passed</Badge>
+        {/* Lead with what fails: "7/10 passed" read as "mostly fine" next to a low score. */}
+        <Badge variant={failed ? "destructive" : "secondary"} className="text-xs">
+          {failed ? `${failed} of ${checks.length} failed` : `All ${checks.length} passed`}
+        </Badge>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {[...checks].sort((a, b) => Number(a.passed) - Number(b.passed)).map((c) => (
