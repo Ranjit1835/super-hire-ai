@@ -20,7 +20,7 @@ export const resumeActionVerbs: Article = {
   slug: "resume-action-verbs",
   category: "Resume Tips",
   title: `${total}+ Resume Action Verbs (Grouped, With Example Bullets)`,
-  seoTitle: `${total}+ Resume Action Verbs With Examples`,
+  seoTitle: `${total}+ Resume Action Verbs List (With Examples)`,
   description:
     "Strong action verbs to replace “responsible for” on your resume, grouped by what you did — building, improving, analysing, leading — with before-and-after examples.",
   published: "2026-09-24",

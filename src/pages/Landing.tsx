@@ -72,10 +72,10 @@ export default function Landing() {
   return (
     <div className="theme-paper min-h-screen">
       <SEOHead
-        title="HiResume - Free ATS Resume Checker, Resume Fix & AI Mock Interview"
+        title="Free ATS Resume Checker & AI Resume Fixer | HiResume"
         description="Check your resume's ATS score free in about 15 seconds, no sign-up. See the exact lines that cost you interviews, get one rewritten free, then fix the whole resume and practise with AI voice interviews."
         path="/"
-        keywords="ATS resume checker, free ATS score checker, resume score checker, AI resume fix, AI mock interview, ATS friendly resume"
+        keywords="ATS resume checker, free ATS score checker, resume score checker, resume fixer, fix my resume, AI resume fix, AI mock interview, ATS friendly resume"
         breadcrumbs={[{ name: "Home", path: "/" }]}
         jsonLd={[faqJsonLd, softwareApplicationJsonLd()]}
       />
