@@ -168,7 +168,7 @@ export const ROLE_PAGES: RolePage[] = [
     slug: "business-analyst",
     role: "Business Analyst",
     plural: "business analysts",
-    seoTitle: "Business Analyst Resume Checker (Free ATS Scan)",
+    seoTitle: "Business Analyst Resume Analysis (Free ATS Check)",
     description: "Free ATS check for business analyst resumes. See the requirements, process and tool keywords BA recruiters search for, and get a weak bullet rewritten.",
     intro: "Business analyst roles sit between the business and delivery teams, and recruiters search for both sides: requirements and process terms, and the tools you used. Hiring managers look for problems you clarified and what changed after.",
     keywords: [

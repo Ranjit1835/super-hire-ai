@@ -4,13 +4,13 @@ export const resumeMistakes: Article = {
   slug: "resume-mistakes-getting-rejected",
   category: "Common Mistakes",
   title: "10 Resume Mistakes That Get You Rejected (and How to Fix Each One)",
-  seoTitle: "10 Resume Mistakes That Get You Rejected — With Fixes",
+  seoTitle: "Bad Resume Examples: 10 Mistakes Recruiters Reject",
   description:
     "The most common reasons resumes get filtered out by ATS or skipped by recruiters — from unreadable layouts to vague bullet points — and exactly how to fix each one.",
   published: "2026-09-24",
   updated: "2026-09-24",
   readMinutes: 9,
-  keywords: ["resume mistakes", "why resume rejected", "resume rejected by ATS", "resume errors", "resume tips"],
+  keywords: ["resume mistakes", "bad resume examples", "bad resume", "why resume rejected", "resume rejected by ATS", "resume errors", "resume tips"],
   body: [
     { type: "p", text: "When applications go unanswered, it is tempting to blame luck. More often, the resume is losing information in the ATS or failing the recruiter’s quick first scan. Here are the ten problems we see most often, in roughly the order they cost people interviews." },
 
