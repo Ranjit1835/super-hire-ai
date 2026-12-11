@@ -81,7 +81,8 @@ export function EvidenceQuote({ text }: { text?: string }) {
   return (
     <p className={`flex items-start gap-1.5 text-xs leading-relaxed ${missing ? "text-warning" : "text-muted-foreground"}`}>
       <Quote className="h-3 w-3 shrink-0 mt-0.5" aria-hidden />
-      <span>{missing ? `Not found in your resume: ${text.replace(/^MISSING:\s*/i, "")}` : `“${text}”`}</span>
+      {/* Quotes now keep their own line, so drop the bullet mark that comes with it. */}
+      <span>{missing ? `Not found in your resume: ${text.replace(/^MISSING:\s*/i, "")}` : `“${text.replace(/^\s*[•●▪◦‣∙·*–-]\s+/, "")}”`}</span>
     </p>
   );
 }
