@@ -75,7 +75,7 @@ const USD_PRICING: PricingTable = {
   PRO_MONTH:            { amount: 2399,  display: "$23.99" },
   PRO_STUDENT_MONTH:    { amount: 1499,  display: "$14.99" },
   INTERVIEW_PACK_5:     { amount: 4999,  display: "$49.99" },
-  PROFILE_OPTIMIZATION: { amount: 4899,  display: "$48.99" },
+  PROFILE_OPTIMIZATION: { amount: 3999,  display: "$39.99" },
   AUTO_APPLY_STARTER:   { amount: 9899,  display: "$98.99" },
   AUTO_APPLY_PRO:       { amount: 17899, display: "$178.99" },
   STUDIO_SINGLE:        { amount: 899,   display: "$8.99" },
