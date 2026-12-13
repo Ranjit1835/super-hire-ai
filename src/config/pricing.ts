@@ -50,7 +50,7 @@ const INR_PRICING: PricingTable = {
   PRO_MONTH:            { amount: 49900,  display: "₹499" },
   PRO_STUDENT_MONTH:    { amount: 29900,  display: "₹299" },
   INTERVIEW_PACK_5:     { amount: 149900, display: "₹1,499" },
-  PROFILE_OPTIMIZATION: { amount: 149900, display: "₹1,499" },
+  PROFILE_OPTIMIZATION: { amount: 249900, display: "₹2,499" },
   AUTO_APPLY_STARTER:   { amount: 299900, display: "₹2,999" },
   AUTO_APPLY_PRO:       { amount: 599900, display: "₹5,999" },
   STUDIO_SINGLE:        { amount: 14900,  display: "₹149" },
