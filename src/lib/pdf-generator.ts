@@ -1,5 +1,6 @@
 import { PDFDocument, rgb, StandardFonts, PDFPage, PDFFont, RGB } from "pdf-lib";
 import { sanitizeDeep } from "./pdf-text";
+import { downloadBytes } from "./download";
 
 interface ResumeContent {
   name: string;
@@ -9,6 +10,9 @@ interface ResumeContent {
   experience: { title: string; company: string; duration: string; bullets: string[] }[];
   education: { degree: string; school: string; year: string }[];
   skills: string[];
+  links?: string[];
+  projects?: { name: string; tech?: string; bullets: string[] }[];
+  certifications?: string[];
 }
 
 export type TemplateType = "classic" | "modern" | "executive" | "minimal" | "impact";
@@ -62,10 +66,63 @@ function drawWrappedBlock(ctx: DrawContext, text: string, fontSize: number, inde
   return ctx;
 }
 
+/** Email, phone and profile links, wrapped so long links never run off the page. */
+function drawContact(ctx: DrawContext, content: ResumeContent, o: { x: number; size: number; color: RGB; sep: string; center?: boolean }) {
+  const right = ctx.margin + ctx.width;
+  const lines: string[] = [];
+  for (const part of [content.email, content.phone, ...(content.links || [])].filter((p): p is string => !!p)) {
+    const last = lines[lines.length - 1];
+    const joined = last ? `${last}${o.sep}${part}` : part;
+    if (last && ctx.font.widthOfTextAtSize(joined, o.size) <= right - o.x) lines[lines.length - 1] = joined;
+    else lines.push(part);
+  }
+  lines.forEach((line, i) => {
+    if (i) ctx.y -= o.size + 3;
+    drawTextLine(ctx, line, o.center ? (612 - ctx.font.widthOfTextAtSize(line, o.size)) / 2 : o.x, o.size, ctx.font, o.color);
+  });
+}
+
+interface SectionStyle { heading: (ctx: DrawContext, title: string) => void; title: RGB; body: RGB; size: number }
+
+function drawProjects(ctx: DrawContext, content: ResumeContent, s: SectionStyle): DrawContext {
+  if (!content.projects?.length) return ctx;
+  ctx = ensureSpace(ctx, 120);
+  s.heading(ctx, "Projects");
+  for (const p of content.projects) {
+    ctx = ensureSpace(ctx, 80);
+    for (const line of wrapText(p.name || "", ctx.width, 10, ctx.boldFont)) {
+      drawTextLine(ctx, line, ctx.margin, 10, ctx.boldFont, s.title);
+      ctx.y -= 13;
+    }
+    if (p.tech) ctx = drawWrappedBlock(ctx, p.tech, 8.5, 0, s.body);
+    for (const b of p.bullets || []) ctx = drawWrappedBlock(ctx, `- ${b}`, s.size, 8, s.body);
+    ctx.y -= 6;
+  }
+  return ctx;
+}
+
+function drawCertifications(ctx: DrawContext, content: ResumeContent, s: SectionStyle): DrawContext {
+  if (!content.certifications?.length) return ctx;
+  ctx.y -= 8;
+  ctx = ensureSpace(ctx, 90);
+  s.heading(ctx, "Certifications");
+  for (const c of content.certifications) ctx = drawWrappedBlock(ctx, `- ${c}`, s.size, 0, s.body);
+  return ctx;
+}
+
 // ─── TEMPLATE 1: CLASSIC ATS ───────────────────────────────────────────────
 function renderClassic(ctx: DrawContext, content: ResumeContent): DrawContext {
   const black = rgb(0.1, 0.1, 0.1);
   const grey = rgb(0.3, 0.3, 0.3);
+  const section: SectionStyle = {
+    heading: (ctx, title) => {
+      ctx.page.drawLine({ start: { x: ctx.margin, y: ctx.y }, end: { x: ctx.margin + ctx.width, y: ctx.y }, thickness: 0.5, color: grey });
+      ctx.y -= 14;
+      drawTextLine(ctx, title.toUpperCase(), ctx.margin, 11, ctx.boldFont, black);
+      ctx.y -= 16;
+    },
+    title: black, body: black, size: 9,
+  };
 
   // Name — centered, large
   const nameWidth = ctx.boldFont.widthOfTextAtSize(content.name, 20);
@@ -73,9 +130,7 @@ function renderClassic(ctx: DrawContext, content: ResumeContent): DrawContext {
   ctx.y -= 16;
 
   // Contact — centered
-  const contact = `${content.email}${content.phone ? ` | ${content.phone}` : ""}`;
-  const contactWidth = ctx.font.widthOfTextAtSize(contact, 9);
-  drawTextLine(ctx, contact, (612 - contactWidth) / 2, 9, ctx.font, grey);
+  drawContact(ctx, content, { x: ctx.margin, size: 9, color: grey, sep: "  |  ", center: true });
   ctx.y -= 20;
 
   // Divider
@@ -111,6 +166,7 @@ function renderClassic(ctx: DrawContext, content: ResumeContent): DrawContext {
   }
 
   // Education
+  ctx = drawProjects(ctx, content, section);
   if ((content.education || []).length > 0) {
     ctx.page.drawLine({ start: { x: ctx.margin, y: ctx.y }, end: { x: ctx.margin + ctx.width, y: ctx.y }, thickness: 0.5, color: grey });
     ctx.y -= 14;
@@ -134,7 +190,7 @@ function renderClassic(ctx: DrawContext, content: ResumeContent): DrawContext {
     ctx = drawWrappedBlock(ctx, content.skills.join("  |  "), 9);
   }
 
-  return ctx;
+  return drawCertifications(ctx, content, section);
 }
 
 // ─── TEMPLATE 2: MODERN TECH ───────────────────────────────────────────────
@@ -142,6 +198,13 @@ function renderModern(ctx: DrawContext, content: ResumeContent): DrawContext {
   const blue = rgb(0.1, 0.45, 0.82);
   const dark = rgb(0.12, 0.12, 0.14);
   const mid = rgb(0.4, 0.4, 0.45);
+  const section: SectionStyle = {
+    heading: (ctx, title) => {
+      drawTextLine(ctx, title.toUpperCase(), ctx.margin, 10, ctx.boldFont, blue);
+      ctx.y -= 16;
+    },
+    title: dark, body: mid, size: 9,
+  };
 
   // Bold name header with blue accent bar
   ctx.page.drawRectangle({ x: ctx.margin, y: ctx.y - 4, width: 4, height: 28, color: blue });
@@ -149,7 +212,7 @@ function renderModern(ctx: DrawContext, content: ResumeContent): DrawContext {
   ctx.y -= 18;
 
   // Contact on same line as accent
-  drawTextLine(ctx, `${content.email}${content.phone ? `  -  ${content.phone}` : ""}`, ctx.margin + 14, 9, ctx.font, mid);
+  drawContact(ctx, content, { x: ctx.margin + 14, size: 9, color: mid, sep: "  -  " });
   ctx.y -= 20;
 
   // Blue accent line
@@ -202,6 +265,7 @@ function renderModern(ctx: DrawContext, content: ResumeContent): DrawContext {
   }
 
   // Education
+  ctx = drawProjects(ctx, content, section);
   if ((content.education || []).length > 0) {
     drawTextLine(ctx, "EDUCATION", ctx.margin, 10, ctx.boldFont, blue);
     ctx.y -= 16;
@@ -212,7 +276,7 @@ function renderModern(ctx: DrawContext, content: ResumeContent): DrawContext {
     }
   }
 
-  return ctx;
+  return drawCertifications(ctx, content, section);
 }
 
 // ─── TEMPLATE 3: EXECUTIVE PROFESSIONAL ─────────────────────────────────────
@@ -220,6 +284,15 @@ function renderExecutive(ctx: DrawContext, content: ResumeContent): DrawContext 
   const navy = rgb(0.1, 0.15, 0.3);
   const gold = rgb(0.55, 0.45, 0.25);
   const body = rgb(0.2, 0.2, 0.22);
+  const section: SectionStyle = {
+    heading: (ctx, title) => {
+      ctx.page.drawLine({ start: { x: ctx.margin, y: ctx.y }, end: { x: ctx.margin + 120, y: ctx.y }, thickness: 0.5, color: gold });
+      ctx.y -= 14;
+      drawTextLine(ctx, title, ctx.margin, 12, ctx.boldFont, navy);
+      ctx.y -= 16;
+    },
+    title: navy, body: body, size: 9,
+  };
 
   drawTextLine(ctx, content.name.toUpperCase(), ctx.margin, 26, ctx.boldFont, navy);
   ctx.y -= 18;
@@ -229,7 +302,7 @@ function renderExecutive(ctx: DrawContext, content: ResumeContent): DrawContext 
     ctx.y -= 16;
   }
 
-  drawTextLine(ctx, `${content.email}${content.phone ? `  |  ${content.phone}` : ""}`, ctx.margin, 9, ctx.font, body);
+  drawContact(ctx, content, { x: ctx.margin, size: 9, color: body, sep: "  |  " });
   ctx.y -= 14;
 
   ctx.page.drawLine({ start: { x: ctx.margin, y: ctx.y }, end: { x: ctx.margin + ctx.width, y: ctx.y }, thickness: 1.5, color: navy });
@@ -263,6 +336,7 @@ function renderExecutive(ctx: DrawContext, content: ResumeContent): DrawContext 
     }
   }
 
+  ctx = drawProjects(ctx, content, section);
   if ((content.education || []).length > 0) {
     ctx.page.drawLine({ start: { x: ctx.margin, y: ctx.y }, end: { x: ctx.margin + 120, y: ctx.y }, thickness: 0.5, color: gold });
     ctx.y -= 14;
@@ -285,7 +359,7 @@ function renderExecutive(ctx: DrawContext, content: ResumeContent): DrawContext 
     ctx = drawWrappedBlock(ctx, content.skills.join("  -  "), 9, 0, body);
   }
 
-  return ctx;
+  return drawCertifications(ctx, content, section);
 }
 
 // ─── TEMPLATE 4: MINIMAL CLEAN ──────────────────────────────────────────────
@@ -293,10 +367,19 @@ function renderMinimal(ctx: DrawContext, content: ResumeContent): DrawContext {
   const dark = rgb(0.15, 0.15, 0.15);
   const light = rgb(0.55, 0.55, 0.55);
   const lineColor = rgb(0.85, 0.85, 0.85);
+  const section: SectionStyle = {
+    heading: (ctx, title) => {
+      ctx.page.drawLine({ start: { x: ctx.margin, y: ctx.y }, end: { x: ctx.margin + ctx.width, y: ctx.y }, thickness: 0.3, color: lineColor });
+      ctx.y -= 14;
+      drawTextLine(ctx, title, ctx.margin, 9, ctx.boldFont, light);
+      ctx.y -= 16;
+    },
+    title: dark, body: dark, size: 8.5,
+  };
 
   drawTextLine(ctx, content.name, ctx.margin, 20, ctx.boldFont, dark);
   ctx.y -= 15;
-  drawTextLine(ctx, `${content.email}${content.phone ? `  -  ${content.phone}` : ""}`, ctx.margin, 8.5, ctx.font, light);
+  drawContact(ctx, content, { x: ctx.margin, size: 8.5, color: light, sep: "  -  " });
   ctx.y -= 16;
 
   ctx.page.drawLine({ start: { x: ctx.margin, y: ctx.y }, end: { x: ctx.margin + ctx.width, y: ctx.y }, thickness: 0.3, color: lineColor });
@@ -326,6 +409,7 @@ function renderMinimal(ctx: DrawContext, content: ResumeContent): DrawContext {
     }
   }
 
+  ctx = drawProjects(ctx, content, section);
   if ((content.education || []).length > 0) {
     ctx.page.drawLine({ start: { x: ctx.margin, y: ctx.y }, end: { x: ctx.margin + ctx.width, y: ctx.y }, thickness: 0.3, color: lineColor });
     ctx.y -= 14;
@@ -346,7 +430,7 @@ function renderMinimal(ctx: DrawContext, content: ResumeContent): DrawContext {
     ctx = drawWrappedBlock(ctx, content.skills.join(", "), 8.5, 0, dark);
   }
 
-  return ctx;
+  return drawCertifications(ctx, content, section);
 }
 
 // ─── TEMPLATE 5: IMPACT-FOCUSED ─────────────────────────────────────────────
@@ -354,12 +438,21 @@ function renderImpact(ctx: DrawContext, content: ResumeContent): DrawContext {
   const dark = rgb(0.1, 0.1, 0.1);
   const accent = rgb(0.15, 0.5, 0.35);
   const mid = rgb(0.35, 0.35, 0.38);
+  const section: SectionStyle = {
+    heading: (ctx, title) => {
+      ctx.page.drawLine({ start: { x: ctx.margin, y: ctx.y }, end: { x: ctx.margin + ctx.width, y: ctx.y }, thickness: 0.5, color: accent });
+      ctx.y -= 14;
+      drawTextLine(ctx, title.toUpperCase(), ctx.margin, 10, ctx.boldFont, accent);
+      ctx.y -= 16;
+    },
+    title: dark, body: dark, size: 9,
+  };
 
   // Name + accent block
   ctx.page.drawRectangle({ x: ctx.margin, y: ctx.y - 8, width: ctx.width, height: 36, color: rgb(0.96, 0.97, 0.96) });
   drawTextLine(ctx, content.name.toUpperCase(), ctx.margin + 10, 22, ctx.boldFont, dark);
   ctx.y -= 18;
-  drawTextLine(ctx, `${content.email}${content.phone ? `  |  ${content.phone}` : ""}`, ctx.margin + 10, 9, ctx.font, mid);
+  drawContact(ctx, content, { x: ctx.margin + 10, size: 9, color: mid, sep: "  |  " });
   ctx.y -= 24;
 
   // Summary as "Value Proposition"
@@ -371,15 +464,16 @@ function renderImpact(ctx: DrawContext, content: ResumeContent): DrawContext {
   // Key achievements — FIXED: ensureSpace before rectangle, replaced ★ with *
   const topAchievements = (content.experience || []).flatMap(e => e.bullets || []).slice(0, 3);
   if (topAchievements.length > 0) {
-    const blockHeight = topAchievements.length * 16 + 20;
-    ctx = ensureSpace(ctx, blockHeight + 20);
+    // Wrapped: a full bullet is longer than one line and used to run off the page.
+    const lines = topAchievements.flatMap((a) => wrapText(`*  ${a}`, ctx.width - 16, 9, ctx.boldFont));
+    const blockHeight = lines.length * 13 + 24;
+    ctx = ensureSpace(ctx, blockHeight + 40);
     ctx.page.drawRectangle({ x: ctx.margin, y: ctx.y - blockHeight + 12, width: ctx.width, height: blockHeight, color: rgb(0.95, 0.97, 0.95) });
     drawTextLine(ctx, "KEY ACHIEVEMENTS", ctx.margin + 8, 10, ctx.boldFont, accent);
     ctx.y -= 16;
-    for (const ach of topAchievements) {
-      ctx = ensureSpace(ctx, 50);
-      drawTextLine(ctx, `*  ${ach}`, ctx.margin + 8, 9, ctx.boldFont, dark);
-      ctx.y -= 15;
+    for (const line of lines) {
+      drawTextLine(ctx, line, ctx.margin + 8, 9, ctx.boldFont, dark);
+      ctx.y -= 13;
     }
     ctx.y -= 10;
   }
@@ -406,6 +500,7 @@ function renderImpact(ctx: DrawContext, content: ResumeContent): DrawContext {
     }
   }
 
+  ctx = drawProjects(ctx, content, section);
   if ((content.education || []).length > 0) {
     ctx.page.drawLine({ start: { x: ctx.margin, y: ctx.y }, end: { x: ctx.margin + ctx.width, y: ctx.y }, thickness: 0.5, color: accent });
     ctx.y -= 14;
@@ -428,7 +523,7 @@ function renderImpact(ctx: DrawContext, content: ResumeContent): DrawContext {
     ctx = drawWrappedBlock(ctx, content.skills.join("  -  "), 9, 0, dark);
   }
 
-  return ctx;
+  return drawCertifications(ctx, content, section);
 }
 
 // ─── MAIN EXPORT ────────────────────────────────────────────────────────────
@@ -459,11 +554,5 @@ export async function generateResumePdf(rawContent: ResumeContent, template: Tem
 }
 
 export function downloadPdf(bytes: Uint8Array, filename: string) {
-  const blob = new Blob([bytes as unknown as BlobPart], { type: "application/pdf" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadBytes(bytes, filename, "application/pdf");
 }

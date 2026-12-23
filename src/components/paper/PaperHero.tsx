@@ -1,6 +1,7 @@
 // Landing hero, recruiter's-desk direction: the promise on the left, a sample resume marked up in red
 // pen on the right, with the kind of report a visitor gets. Everything in the sample is labelled
 // as a sample; no invented users, ratings or results.
+import { RESUME_ACCEPT } from "@/lib/resume-file";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Upload } from "lucide-react";
@@ -54,16 +55,16 @@ export function PaperHero({ dragOver, setDragOver, onDrop, onFileSelect, fileInp
                   onClick={pick}
                   className="inline-flex items-center gap-2 min-h-[56px] px-6 rounded-md bg-foreground text-background text-lg font-semibold hover:bg-foreground/90 transition-colors"
                 >
-                  <Upload className="h-5 w-5" aria-hidden /> Upload your resume (PDF)
+                  <Upload className="h-5 w-5" aria-hidden /> Upload your resume
                 </button>
-                <span className="text-sm text-muted-foreground">or drop it here · score in about 15 seconds</span>
+                <span className="text-sm text-muted-foreground">or drop it here · PDF or Word · about 15 seconds</span>
               </div>
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="application/pdf,.pdf"
+                accept={RESUME_ACCEPT}
                 className="hidden"
-                aria-label="Upload resume PDF"
+                aria-label="Upload resume file"
                 onChange={(e) => {
                   if (e.target.files?.[0]) onFileSelect(e.target.files[0]);
                   e.target.value = "";

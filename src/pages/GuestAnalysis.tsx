@@ -21,6 +21,7 @@ import { fixPrice } from "@/config/pricing";
 import { Wand2 } from "lucide-react";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { countStep } from "@/lib/visitor-stats";
+import { JobMatch } from "@/components/analysis/JobMatch";
 
 interface GuestResult {
   atsScore: number;
@@ -262,6 +263,14 @@ export default function GuestAnalysis() {
 
         <BeforeAfter pair={result.beforeAfter} />
 
+        {token && (
+          <JobMatch
+            source={{ guestToken: token }}
+            fixLabel={result.fixPaid ? undefined : `Fix my resume for this job: ${price}`}
+            onFix={openFix}
+          />
+        )}
+
         {/* Buy the fix straight from here: no account needed */}
         <Card className="glass border-primary/30 bg-primary/5 mb-8">
           <CardContent className="pt-6 flex flex-col sm:flex-row sm:items-center gap-4">
@@ -272,7 +281,7 @@ export default function GuestAnalysis() {
               <p className="text-sm text-muted-foreground">
                 {result.fixPaid
                   ? "Open it any time from this link."
-                  : `Every bullet rewritten for your target role, in 5 ATS-friendly templates. ${price} one-time, no sign-up.`}
+                  : `Every bullet rewritten for your target role, as PDF and Word. ${price} one-time, no sign-up.`}
               </p>
             </div>
             <Button
@@ -376,7 +385,7 @@ export default function GuestAnalysis() {
               <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
                 {result.fixPaid
                   ? "Every issue below is already fixed in your new resume."
-                  : "Every issue fixed, every bullet rewritten, missing keywords added, in 5 ATS-friendly templates. One-time, no sign-up."}
+                  : "Every issue fixed, every bullet rewritten, as PDF and Word, in 5 templates. One-time, no sign-up."}
               </p>
               <Button size="lg" className="w-full" onClick={openFix}>
                 <Wand2 className="h-4 w-4 mr-2" />

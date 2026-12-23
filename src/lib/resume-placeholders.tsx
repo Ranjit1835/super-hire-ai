@@ -27,7 +27,7 @@ export function Placeholders({ text }: { text: string | null | undefined }) {
   for (const m of text.matchAll(PLACEHOLDER_RE)) {
     if (m.index! > last) parts.push(text.slice(last, m.index));
     parts.push(
-      <mark key={m.index} title="Replace with your real number before downloading" className="rounded px-0.5 bg-amber-400/25 text-amber-200 font-medium">
+      <mark key={m.index} title="Replace with your real number before downloading" className="rounded px-0.5 bg-amber-300/60 text-foreground font-semibold">
         {m[0]}
       </mark>,
     );

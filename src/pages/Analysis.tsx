@@ -23,6 +23,7 @@ import { performanceLevel, TONE_BADGE } from "@/lib/score-levels";
 import { Placeholders } from "@/lib/resume-placeholders";
 import { useCurrency } from "@/hooks/useCurrency";
 import { fixPrice } from "@/config/pricing";
+import { JobMatch } from "@/components/analysis/JobMatch";
 import { AnalyzedAs, AtsChecklist, BeforeAfter, EvidenceQuote, Strengths, TopPriority } from "@/components/analysis/ReportHighlights";
 
 function AnimatedScore({ value }: { value: number }) {
@@ -380,6 +381,13 @@ export default function Analysis() {
         <PerformanceHeader result={result} />
 
         <BeforeAfter pair={result.beforeAfter} />
+        {id && (
+          <JobMatch
+            source={{ resumeAnalysisId: id }}
+            fixLabel={isFixUnlocked ? "Fix my resume for this job" : `Fix my resume for this job: ${fixDisplay}`}
+            onFix={handleFixResume}
+          />
+        )}
         <Strengths items={result.strengths} />
         <AtsChecklist checks={result.atsChecks} />
 

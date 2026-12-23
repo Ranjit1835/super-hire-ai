@@ -79,6 +79,7 @@ export function RoleLinks({ current }: { current?: string }) {
           </li>
         ))}
         <li><Link to="/cv-checker" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary">CV checker (UK, Europe, Gulf, Australia)</Link></li>
+        <li><Link to="/resume-job-match" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary">Resume and job description match</Link></li>
         <li><Link to="/ats-checker" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary">ATS resume checker</Link></li>
       </ul>
     </Section>

@@ -5,7 +5,7 @@ import { Upload, Sparkles, ArrowLeft, ArrowRight, FileText, Loader2, Check, Zap,
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AnimatedGradientMesh, SparkleParticles } from "@/components/premium";
-import { extractTextFromPdf } from "@/lib/pdf-parser";
+import { RESUME_ACCEPT, extractResumeText, resumeFileProblem } from "@/lib/resume-file";
 
 function StudioPaywallPage() {
   const navigate = useNavigate();
@@ -30,12 +30,9 @@ function StudioPaywallPage() {
 
   const handleFile = useCallback(
     async (selectedFile: File) => {
-      if (selectedFile.type !== "application/pdf") {
-        toast({ title: "Invalid file", description: "Please upload a PDF file", variant: "destructive" });
-        return;
-      }
-      if (selectedFile.size > 10 * 1024 * 1024) {
-        toast({ title: "File too large", description: "Max file size is 10MB", variant: "destructive" });
+      const problem = resumeFileProblem(selectedFile);
+      if (problem) {
+        toast({ title: problem.title, description: problem.message, variant: "destructive" });
         return;
       }
 
@@ -44,14 +41,14 @@ function StudioPaywallPage() {
       setParseStep(1);
 
       try {
-        const resumeText = await extractTextFromPdf(selectedFile);
+        const resumeText = await extractResumeText(selectedFile);
         if (resumeText.trim().length < 50) {
-          throw new Error("Could not extract enough text from this PDF");
+          throw new Error("Could not extract enough text from this file");
         }
 
         setParseStep(2);
         const { data, error } = await supabase.functions.invoke("studio-parse-resume", {
-          body: { resumeText, title: selectedFile.name.replace(".pdf", "") },
+          body: { resumeText, title: selectedFile.name.replace(/\.(pdf|docx)$/i, "") },
         });
 
         if (error) {
@@ -220,7 +217,7 @@ function StudioPaywallPage() {
             onClick={() => {
               const input = document.createElement("input");
               input.type = "file";
-              input.accept = ".pdf";
+              input.accept = RESUME_ACCEPT;
               input.onchange = (e) => {
                 const f = (e.target as HTMLInputElement).files?.[0];
                 if (f) handleFile(f);
@@ -235,8 +232,8 @@ function StudioPaywallPage() {
             >
               <Upload className="w-10 h-10 text-primary/60 mx-auto mb-4" />
             </motion.div>
-            <p className="text-sm text-foreground/80 mb-1">Drop your resume PDF here or click to upload</p>
-            <p className="text-xs text-muted-foreground/50">PDF only · Max 10MB</p>
+            <p className="text-sm text-foreground/80 mb-1">Drop your resume here or click to upload</p>
+            <p className="text-xs text-muted-foreground/50">PDF or Word · Max 10MB</p>
           </motion.div>
         )}
 

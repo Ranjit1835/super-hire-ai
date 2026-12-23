@@ -14,6 +14,9 @@ export interface FixedContent {
   experience: { title: string; company: string; duration: string; bullets: string[] }[];
   education: { degree: string; school: string; year: string }[];
   skills: string[];
+  links?: string[];
+  projects?: { name: string; tech?: string; bullets: string[] }[];
+  certifications?: string[];
 }
 
 interface Props {
@@ -92,13 +95,20 @@ function useEditor(content: FixedContent, onContentChange?: (c: FixedContent) =>
 // ─── Editable contact row ──────────────────────────────────────────
 function EditableContact({ content, editor, separator = "|" }: { content: FixedContent; editor: ReturnType<typeof useEditor>; separator?: string }) {
   if (!editor.isEditable) {
-    return <p className="text-sm text-muted-foreground">{content.email}{content.phone ? ` ${separator} ${content.phone}` : ""}</p>;
+    return <p className="text-sm text-muted-foreground">{content.email}{content.phone ? ` ${separator} ${content.phone}` : ""}{(content.links ?? []).map((l) => ` ${separator} ${l}`).join("")}</p>;
   }
   return (
     <div className="flex items-center gap-2 flex-wrap">
       <EditableText value={content.email} onChange={(v) => editor.update({ email: v })} className="text-sm w-auto" />
       <span className="text-muted-foreground text-xs">{separator}</span>
       <EditableText value={content.phone || ""} onChange={(v) => editor.update({ phone: v })} className="text-sm w-auto" />
+      <Input
+        value={(content.links ?? []).join(" , ")}
+        onChange={(e) => editor.update({ links: e.target.value ? e.target.value.split(" , ") : [] })}
+        aria-label="LinkedIn, GitHub or portfolio link"
+        placeholder="LinkedIn or portfolio link"
+        className="bg-transparent border-dashed border-primary/30 focus:border-primary/60 h-auto py-0.5 text-sm w-full sm:w-72"
+      />
     </div>
   );
 }
@@ -148,6 +158,57 @@ function EditableSkills({ content, editor, display }: { content: FixedContent; e
         <Plus className="h-3 w-3 mr-1" /> Add
       </Button>
     </div>
+  );
+}
+
+// ─── Projects and certifications (older fixes don't have them) ──────
+type Editor = ReturnType<typeof useEditor>;
+
+function ProjectsSection({ content, editor, heading }: { content: FixedContent; editor: Editor; heading: React.ReactNode }) {
+  const projects = content.projects ?? [];
+  if (!projects.length) return null;
+  const patch = (i: number, p: Partial<(typeof projects)[0]>) => editor.update({ projects: projects.map((x, k) => (k === i ? { ...x, ...p } : x)) });
+  return (
+    <section className="mt-4">
+      {heading}
+      <div className="space-y-3">
+        {projects.map((p, i) => (
+          <div key={i}>
+            {editor.isEditable ? (
+              <>
+                <EditableText value={p.name} onChange={(v) => patch(i, { name: v })} className="font-bold text-sm" />
+                <EditableText value={p.tech ?? ""} onChange={(v) => patch(i, { tech: v })} className="text-xs" />
+              </>
+            ) : (
+              <>
+                <p className="font-bold text-sm">{p.name}</p>
+                {p.tech && <p className="text-xs text-muted-foreground">{p.tech}</p>}
+              </>
+            )}
+            <ul className="space-y-0.5 mt-1">
+              {p.bullets.map((b, j) => editor.isEditable
+                ? <EditableBullet key={j} value={b} prefix="-" onChange={(v) => patch(i, { bullets: p.bullets.map((x, k) => (k === j ? v : x)) })} onRemove={() => patch(i, { bullets: p.bullets.filter((_, k) => k !== j) })} />
+                : <li key={j} className="text-sm text-muted-foreground">- <Placeholders text={b} /></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function CertificationsSection({ content, editor, heading }: { content: FixedContent; editor: Editor; heading: React.ReactNode }) {
+  const certs = content.certifications ?? [];
+  if (!certs.length) return null;
+  return (
+    <section className="mt-4">
+      {heading}
+      <ul className="space-y-0.5">
+        {certs.map((c, i) => editor.isEditable
+          ? <EditableBullet key={i} value={c} prefix="-" onChange={(v) => editor.update({ certifications: certs.map((x, k) => (k === i ? v : x)) })} onRemove={() => editor.update({ certifications: certs.filter((_, k) => k !== i) })} />
+          : <li key={i} className="text-sm text-muted-foreground">- {c}</li>)}
+      </ul>
+    </section>
   );
 }
 
@@ -204,6 +265,7 @@ function ClassicPreview({ content, editable, onContentChange }: Props) {
           </div>
         </>
       )}
+      <ProjectsSection content={content} editor={editor} heading={<SectionHeader>Projects</SectionHeader>} />
       {content.education?.length > 0 && (
         <>
           <div className="border-t border-muted-foreground/30 my-3" />
@@ -218,6 +280,7 @@ function ClassicPreview({ content, editable, onContentChange }: Props) {
           <EditableSkills content={content} editor={editor} display="inline" />
         </>
       )}
+      <CertificationsSection content={content} editor={editor} heading={<SectionHeader>Certifications</SectionHeader>} />
     </div>
   );
 }
@@ -259,12 +322,14 @@ function ModernPreview({ content, editable, onContentChange }: Props) {
           </div>
         </>
       )}
+      <ProjectsSection content={content} editor={editor} heading={<SectionHeader className="text-blue-400">Projects</SectionHeader>} />
       {content.education?.length > 0 && (
         <>
           <SectionHeader className="text-blue-400 mt-4">Education</SectionHeader>
           <EditableEducation content={content} editor={editor} format="inline" />
         </>
       )}
+      <CertificationsSection content={content} editor={editor} heading={<SectionHeader className="text-blue-400">Certifications</SectionHeader>} />
     </div>
   );
 }
@@ -302,6 +367,7 @@ function ExecutivePreview({ content, editable, onContentChange }: Props) {
           </div>
         </>
       )}
+      <ProjectsSection content={content} editor={editor} heading={<SectionHeader className="text-foreground">Projects</SectionHeader>} />
       {content.education?.length > 0 && (
         <>
           <div className="w-24 h-[0.5px] bg-amber-500/50 my-4" />
@@ -316,6 +382,7 @@ function ExecutivePreview({ content, editable, onContentChange }: Props) {
           <EditableSkills content={content} editor={editor} display="inline" />
         </>
       )}
+      <CertificationsSection content={content} editor={editor} heading={<SectionHeader className="text-foreground">Certifications</SectionHeader>} />
     </div>
   );
 }
@@ -350,6 +417,7 @@ function MinimalPreview({ content, editable, onContentChange }: Props) {
           </div>
         </>
       )}
+      <ProjectsSection content={content} editor={editor} heading={<p className="text-xs font-semibold text-muted-foreground mb-2">Projects</p>} />
       {content.education?.length > 0 && (
         <>
           <div className="h-[0.5px] bg-muted-foreground/20 my-3" />
@@ -364,6 +432,7 @@ function MinimalPreview({ content, editable, onContentChange }: Props) {
           <EditableSkills content={content} editor={editor} display="inline" />
         </>
       )}
+      <CertificationsSection content={content} editor={editor} heading={<p className="text-xs font-semibold text-muted-foreground mb-2">Certifications</p>} />
     </div>
   );
 }
@@ -410,6 +479,7 @@ function ImpactPreview({ content, editable, onContentChange }: Props) {
           </div>
         </>
       )}
+      <ProjectsSection content={content} editor={editor} heading={<SectionHeader className="text-emerald-400">Projects</SectionHeader>} />
       {content.education?.length > 0 && (
         <>
           <div className="h-[0.5px] bg-emerald-500/30 my-3" />
@@ -424,6 +494,7 @@ function ImpactPreview({ content, editable, onContentChange }: Props) {
           <EditableSkills content={content} editor={editor} display="inline" />
         </>
       )}
+      <CertificationsSection content={content} editor={editor} heading={<SectionHeader className="text-emerald-400">Certifications</SectionHeader>} />
     </div>
   );
 }

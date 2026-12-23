@@ -411,7 +411,7 @@ serve(async (req) => {
     if (resumeText.length > 50000) throw new Error("Resume text exceeds maximum size");
     if (!fileName || typeof fileName !== "string") throw new Error("Invalid file name");
     if (fileName.length > 255) throw new Error("File name too long");
-    if (!/^[\w\s.\-()]+\.pdf$/i.test(fileName)) throw new Error("Invalid file name format");
+    if (!/^[\w\s.\-()]+\.(pdf|docx)$/i.test(fileName)) throw new Error("Invalid file name format");
     if (!contentHash || typeof contentHash !== "string") throw new Error("Invalid content hash");
     if (!/^[a-f0-9]{64}$/.test(contentHash)) throw new Error("Invalid content hash format");
 

@@ -7,8 +7,8 @@ const nav = vi.hoisted(() => ({ navigate: vi.fn() }));
 vi.mock("react-router-dom", async (orig) => ({ ...(await orig<typeof import("react-router-dom")>()), useNavigate: () => nav.navigate }));
 const auth = vi.hoisted(() => ({ user: null as null | { id: string } }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: auth.user }) }));
-const pdf = vi.hoisted(() => ({ extractTextFromPdf: vi.fn(async () => "Resume text with skills"), hashContent: vi.fn(async () => "hash") }));
-vi.mock("@/lib/pdf-parser", () => pdf);
+const pdf = vi.hoisted(() => ({ extractResumeText: vi.fn(async () => "Resume text with skills"), hashContent: vi.fn(async () => "hash") }));
+vi.mock("@/lib/resume-file", async (orig) => ({ ...(await orig<typeof import("@/lib/resume-file")>()), ...pdf }));
 
 import { useGuestResumeUpload, describeAnalysisError } from "./useGuestResumeUpload";
 import { UploadFailurePanel } from "@/components/UploadFailurePanel";
@@ -49,13 +49,13 @@ describe("useGuestResumeUpload", () => {
     expect(nav.navigate).toHaveBeenCalledWith("/analysis/guest/tok");
   });
 
-  it("rejects non-PDFs and scanned PDFs without offering a pointless retry", async () => {
+  it("rejects old Word files and scanned PDFs without offering a pointless retry", async () => {
     const { result } = renderHook(() => useGuestResumeUpload(), { wrapper });
-    await act(() => result.current.upload(new File(["x"], "cv.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })));
+    await act(() => result.current.upload(new File(["x"], "cv.doc", { type: "application/msword" })));
     expect(result.current.failure).toMatchObject({ kind: "invalid", file: null });
-    expect(result.current.failure?.message).toMatch(/Save As → PDF/);
+    expect(result.current.failure?.message).toMatch(/Save As/);
 
-    pdf.extractTextFromPdf.mockResolvedValueOnce("   ");
+    pdf.extractResumeText.mockResolvedValueOnce("   ");
     await act(() => result.current.upload(pdfFile()));
     expect(result.current.failure).toMatchObject({ kind: "unreadable", file: null });
     expect(fetchMock).not.toHaveBeenCalled();
@@ -80,7 +80,7 @@ describe("UploadFailurePanel", () => {
     expect(screen.getByText(/cv\.pdf/)).toBeInTheDocument();
     rerender(<UploadFailurePanel failure={{ kind: "invalid", title: "Please upload a PDF", message: "m", file: null }} onRetry={onRetry} onPickAnother={onPick} />);
     expect(screen.queryByRole("button", { name: /Try again/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Choose a PDF/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Choose a file/ }));
     expect(onPick).toHaveBeenCalled();
   });
 });

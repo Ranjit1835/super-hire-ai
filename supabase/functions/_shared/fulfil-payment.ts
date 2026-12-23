@@ -4,11 +4,14 @@
 // also run at the same moment: the fulfilled_at claim means only the first caller grants anything.
 // Studio passes aren't here: studio-create-session creates the session because it needs the resume id.
 
+import { mailGuestFix } from "./fix-mail.ts";
+
 export interface FulfilablePayment {
   id: string;
   /** Null for a guest checkout (Resume Fix bought without an account). */
   user_id: string | null;
   guest_analysis_id?: string | null;
+  guest_email?: string | null;
   payment_type: string;
   resume_analysis_id?: string | null;
   resume_builder_id?: string | null;
@@ -155,6 +158,7 @@ export async function fulfilPayment(admin: any, payment: FulfilablePayment, now 
     throw e;
   }
   await recordReferralCommission(admin, payment.id);
+  if (!payment.user_id) await mailGuestFix(admin, payment);
   return true;
 }
 

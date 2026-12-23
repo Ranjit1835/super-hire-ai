@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { extractTextFromPdf, hashContent } from "@/lib/pdf-parser";
+import { RESUME_ACCEPT, extractResumeText, hashContent, resumeFileProblem, uploadName } from "@/lib/resume-file";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { describeAnalysisError } from "@/hooks/useGuestResumeUpload";
@@ -23,8 +23,6 @@ import { type PlanType, planLabel, hasActivePlan, isEarlyBirdActive } from "@/in
 import { SEOHead } from "@/components/SEOHead";
 import { InstitutionBanner } from "@/features/b2b/components/InstitutionBanner";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-
 /* ── Helpers ────────────────────────────────────────── */
 
 function scoreColor(score: number) {
@@ -34,17 +32,6 @@ function scoreColor(score: number) {
 }
 function competitivenessColor(level: string) {
   return { Elite: "text-primary", Strong: "text-success", Competitive: "text-warning" }[level] || "text-destructive";
-}
-function validateFile(file: File): string | null {
-  if (!file) return "No file selected";
-  if (file.type !== "application/pdf") {
-    const ext = file.name.split(".").pop()?.toLowerCase();
-    if (ext === "docx" || ext === "doc") return "DOCX not supported yet. Convert to PDF.";
-    return "Please upload a PDF file.";
-  }
-  if (file.size > MAX_FILE_SIZE) return `Too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Max 10MB.`;
-  if (file.size === 0) return "Empty file.";
-  return null;
 }
 
 /* ── Stagger config ────────────────────────────────── */
@@ -141,13 +128,13 @@ export default function Dashboard() {
   };
 
   const handleFile = async (file: File) => {
-    const err = validateFile(file);
-    if (err) { toast({ title: "Invalid file", description: err, variant: "destructive" }); return; }
+    const problem = resumeFileProblem(file);
+    if (problem) { toast({ title: problem.title, description: problem.message, variant: "destructive" }); return; }
     setUploading(true);
     let status: number | undefined;
     try {
-      const text = await extractTextFromPdf(file);
-      if (!text.trim()) throw new Error("Could not extract text. Try a different PDF.");
+      const text = await extractResumeText(file);
+      if (!text.trim()) throw new Error("Could not extract text");
       const contentHash = await hashContent(text);
       const { data: cached } = await supabase.from("resume_analyses").select("id").eq("user_id", user!.id).eq("content_hash", contentHash).maybeSingle();
       if (cached) { await new Promise(r => setTimeout(r, 1800)); navigate(`/analysis/${cached.id}`); return; }
@@ -156,7 +143,7 @@ export default function Dashboard() {
       const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-resume`, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
-        body: JSON.stringify({ resumeText: text, fileName: file.name, contentHash, previousAnalysisId }),
+        body: JSON.stringify({ resumeText: text, fileName: uploadName(file), contentHash, previousAnalysisId }),
       });
       status = res.status;
       const data = await res.json().catch(() => ({}));
@@ -386,12 +373,12 @@ export default function Dashboard() {
 
                 {/* Text */}
                 <p className={`font-semibold text-base mb-1 transition-colors duration-300 ${dragOver ? "text-primary" : "text-foreground/80"}`}>
-                  {dragOver ? "Release to analyze" : "Drop your resume PDF here"}
+                  {dragOver ? "Release to analyze" : "Drop your resume here"}
                 </p>
-                <p className="text-sm text-muted-foreground/40">or click to browse · PDF · Max 10MB</p>
+                <p className="text-sm text-muted-foreground/40">or click to browse · PDF or Word · Max 10MB</p>
               </div>
 
-              <input id="file-input" type="file" accept=".pdf" className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); e.target.value = ""; }} />
+              <input id="file-input" type="file" accept={RESUME_ACCEPT} className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); e.target.value = ""; }} />
             </div>
           </motion.div>
 
