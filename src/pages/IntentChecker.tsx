@@ -9,14 +9,39 @@ import { CheckerScanning, CheckerUpload, useCheckerUpload } from "@/components/p
 import { Faq, RoleLinks, Section, WhatWeCheck, faqJsonLd } from "@/components/paper/CheckerSections";
 import { softwareApplicationJsonLd } from "@/seo/schema";
 
-type Kind = "resume" | "cv" | "ats";
+type Kind = "resume" | "cv" | "ats" | "job";
 
 const COPY: Record<Kind, {
   path: string; title: string; description: string; keywords: string; crumb: string;
   kicker: string; h1: string; lead: string; norms: { title: string; rows: [string, string][] } | null;
   faq: { q: string; a: string }[];
   systems?: boolean;
+  steps?: [string, string][];
 }> = {
+  job: {
+    path: "/resume-job-match",
+    title: "Match Your Resume to a Job Description, Free | HiResume",
+    description: "Paste a job description and see which of its requirements your resume already shows and which are missing. Free, no sign-up. PDF or Word resume.",
+    keywords: "resume job description match, match resume to job description, resume keyword scanner, compare resume to job description, tailor resume to job",
+    crumb: "Resume and Job Match",
+    kicker: "Free resume and job description match · no sign-up",
+    h1: "Match your resume to the job description",
+    lead: "Recruiters search applications for the words in their own job post. Upload your resume, paste the post, and see which requirements your resume already shows and which ones it never mentions.",
+    norms: null,
+    steps: [
+      ["Upload your resume", "PDF or Word. You get your free score and report in about 15 seconds."],
+      ["Paste the job description", "The box is in your report. Include the requirements section."],
+      ["See what's missing", "Every requirement is listed as found or not found in your resume."],
+      ["Fix it for that job", "Edit it yourself for free, or have the whole resume rewritten for that job. We never add a skill you don't have."],
+    ],
+    faq: [
+      { q: "Is the job match free?", a: "Yes. You can compare one resume with up to five job posts without an account. You pay only if you want the resume rewritten." },
+      { q: "How is the match score worked out?", a: "We list the skills, tools and qualifications the post asks for, then search your resume for each one. Required items count twice as much as nice-to-have ones. It's a guide, not the score an employer's own system will give you." },
+      { q: "Do I need a 100% match?", a: "No. Few people have everything on the list. Make sure what you really have done is written in the same words the post uses." },
+      { q: "Should I add every missing keyword?", a: "Only the ones that are true. If you add a skill you don't have, the interview is where it goes wrong." },
+      { q: "Do you keep the job description?", a: "No. We keep the result, not the text you pasted, and it's deleted with your report. Reports checked without an account are deleted after 7 days." },
+    ],
+  },
   ats: {
     path: "/ats-checker",
     title: "Free ATS Resume Checker: Check Your ATS Score Instantly | HiResume",
@@ -49,7 +74,7 @@ const COPY: Record<Kind, {
     faq: [
       { q: "Is the resume checker really free?", a: "Yes. The score, the ATS checklist, your biggest issue, missing keywords and one rewritten bullet need no account and no card. A free account shows every issue. You pay only if you want the whole resume rewritten." },
       { q: "What's the difference between a resume checker and an ATS checker?", a: "An ATS checker looks at whether software can read your resume and find the right keywords. A resume checker should also judge it the way a recruiter does. HiResume does both in one report." },
-      { q: "Which file types work?", a: "PDF. Export it from Word, Google Docs or any resume builder. Scanned or photographed resumes have no text to read, for an ATS or for us." },
+      { q: "Which file types work?", a: "PDF and Word (.docx). Scanned or photographed resumes have no text to read, for an ATS or for us." },
       { q: "Is my resume private?", a: "Your resume is used only to produce your report. Guest checks are deleted after 7 days unless you save them to an account. We don't sell data or use it to train our own AI models." },
       { q: "Does it work for any country?", a: "Yes. The check works out your target role and level and judges against that. It also flags things recruiters in the US, UK, Europe and the Gulf expect removed, such as date of birth or marital status." },
     ],
@@ -76,7 +101,7 @@ const COPY: Record<Kind, {
       { q: "CV or resume: is there a difference?", a: "In most of the world outside the US and Canada, 'CV' just means resume. (In academia, a CV is a longer, complete record.) Our checker reads both the same way." },
       { q: "Is the CV checker free?", a: "Yes. Your score, the ATS checklist, the biggest issue, missing keywords and one rewritten bullet need no account. You pay only if you want the full CV rewritten." },
       { q: "Will it tell me to remove my photo or date of birth?", a: "It flags personal details that recruiters in the UK, Europe and the US expect removed. For Gulf roles, where they're common, it mentions them only as a minor note." },
-      { q: "What format should I upload?", a: "A PDF exported from Word, Google Docs or a CV builder. Scanned or photographed CVs have no text to read." },
+      { q: "What format should I upload?", a: "A PDF or a Word (.docx) file. Scanned or photographed CVs have no text to read." },
       { q: "Can I pay in pounds or euros?", a: "Prices are in US dollars outside India; your bank converts at checkout. Cards from any country work." },
     ],
   },
@@ -105,7 +130,7 @@ export default function IntentChecker({ kind }: { kind: Kind }) {
             <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-3">{c.kicker}</p>
             <h1 className="text-[2.4rem] sm:text-6xl leading-[1.05] mb-6">{c.h1}</h1>
             <p className="text-lg text-muted-foreground leading-relaxed mb-8 max-w-3xl">{c.lead}</p>
-            <CheckerUpload upload={upload} label={kind === "cv" ? "Upload your CV (PDF)" : "Upload your resume (PDF)"} />
+            <CheckerUpload upload={upload} label={kind === "cv" ? "Upload your CV" : "Upload your resume"} />
           </div>
         </section>
 
@@ -120,6 +145,19 @@ export default function IntentChecker({ kind }: { kind: Kind }) {
               </ul>
             </div>
           </section>
+        )}
+
+        {c.steps && (
+          <Section title="How it works" kicker="Four steps">
+            <ol className="divide-y divide-border border-y border-border">
+              {c.steps.map(([title, text], i) => (
+                <li key={title} className="grid gap-2 py-4 sm:grid-cols-[260px_1fr]">
+                  <span className="font-semibold">{i + 1}. {title}</span>
+                  <span className="text-muted-foreground leading-relaxed">{text}</span>
+                </li>
+              ))}
+            </ol>
+          </Section>
         )}
 
         <WhatWeCheck />

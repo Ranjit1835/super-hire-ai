@@ -16,6 +16,7 @@ export const PRERENDER_ROUTES: PublicRoute[] = [
   { path: "/ats-checker", priority: 0.9, changefreq: "weekly" },
   { path: "/resume-checker", priority: 0.9, changefreq: "weekly" },
   { path: "/cv-checker", priority: 0.9, changefreq: "weekly" },
+  { path: "/resume-job-match", priority: 0.9, changefreq: "weekly" },
   ...ROLE_PAGES.map((r) => ({ path: `/resume-checker/${r.slug}`, priority: 0.8, changefreq: "monthly" as const })),
   ...SERVICE_PAGES.map((s) => ({ path: s.path, priority: 0.9, changefreq: "monthly" as const })),
   { path: "/pricing", priority: 0.8, changefreq: "monthly" },

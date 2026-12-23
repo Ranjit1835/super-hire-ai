@@ -54,6 +54,7 @@ export const FOOTER_COLUMNS: { title: string; links: NavLinkItem[] }[] = [
     title: "Product",
     links: [
       { href: "/ats-checker", label: "ATS Score Checker" },
+      { href: "/resume-job-match", label: "Resume and job match" },
       { href: "/build-resume", label: "Resume Builder" },
       { href: "/studio", label: "Resume Studio" },
       { href: "/voice-interview", label: "AI Voice Interview" },

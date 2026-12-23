@@ -1,8 +1,7 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-
-export const MAX_RESUME_FILE_SIZE = 10 * 1024 * 1024;
+import { extractResumeText, hashContent, resumeFileProblem, uploadName } from "@/lib/resume-file";
 
 export type UploadFailureKind = "busy" | "unreadable" | "invalid" | "network" | "unknown";
 
@@ -25,7 +24,7 @@ export function describeAnalysisError(raw: string | undefined, status?: number):
     return { kind: "busy", title: "Our AI is busy right now", message: "Lots of people are checking resumes at the moment. Your file is fine — please try again in a minute." };
   }
   if (m.includes("extract text") || m.includes("image-based") || m.includes("corrupted") || m.includes("password")) {
-    return { kind: "unreadable", title: "We couldn't read text in this PDF", message: "It looks like a scanned or image-only PDF. Export your resume as a PDF from Word, Google Docs or a resume builder (not a photo or scan) and upload that." };
+    return { kind: "unreadable", title: "We couldn't read text in this file", message: "It looks like a scanned or image-only file. Upload the Word file, or a PDF exported from Word, Google Docs or a resume builder (not a photo or scan)." };
   }
   if (m.includes("failed to fetch") || m.includes("network") || m.includes("load failed")) {
     return { kind: "network", title: "Connection problem", message: "We couldn't reach our servers. Check your internet connection and try again." };
@@ -34,18 +33,8 @@ export function describeAnalysisError(raw: string | undefined, status?: number):
 }
 
 function validate(file: File): UploadFailure | null {
-  const ext = file.name.split(".").pop()?.toLowerCase();
-  if (file.type !== "application/pdf" && ext !== "pdf") {
-    const msg = ext === "docx" || ext === "doc"
-      ? "Word files aren't supported yet. In Word, use File → Save As → PDF, then upload the PDF."
-      : "Please upload your resume as a PDF file.";
-    return { kind: "invalid", title: "Please upload a PDF", message: msg, file: null };
-  }
-  if (file.size === 0) return { kind: "invalid", title: "This file is empty", message: "Please choose your resume PDF again.", file: null };
-  if (file.size > MAX_RESUME_FILE_SIZE) {
-    return { kind: "invalid", title: "File too large", message: `The limit is 10 MB and this file is ${(file.size / 1024 / 1024).toFixed(1)} MB. Try exporting it again without images.`, file: null };
-  }
-  return null;
+  const problem = resumeFileProblem(file);
+  return problem && { kind: "invalid", ...problem, file: null };
 }
 
 /**
@@ -66,24 +55,18 @@ export function useGuestResumeUpload() {
 
     setProcessing(true);
     try {
-      // The PDF reader is large, so it loads when someone picks a file, not with every page.
-      let reader: typeof import("@/lib/pdf-parser");
-      try {
-        reader = await import("@/lib/pdf-parser");
-      } catch {
-        throw new UploadError("network", "failed to fetch");
-      }
       let text: string;
       try {
-        text = await reader.extractTextFromPdf(file);
-      } catch {
-        throw new UploadError("unreadable", "extract text");
+        text = await extractResumeText(file);
+      } catch (e) {
+        throw e instanceof Error && e.message === "failed to fetch" ? new UploadError("network", e.message) : new UploadError("unreadable", "extract text");
       }
       if (!text.trim()) throw new UploadError("unreadable", "extract text");
-      const contentHash = await reader.hashContent(text);
+      const contentHash = await hashContent(text);
+      const fileName = uploadName(file);
 
       if (user) {
-        sessionStorage.setItem("pendingResume", JSON.stringify({ resumeText: text, fileName: file.name, contentHash }));
+        sessionStorage.setItem("pendingResume", JSON.stringify({ resumeText: text, fileName, contentHash }));
         navigate("/dashboard?autoAnalyze=true");
         return;
       }
@@ -93,7 +76,7 @@ export function useGuestResumeUpload() {
         res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-resume`, {
           method: "POST",
           headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
-          body: JSON.stringify({ resumeText: text, fileName: file.name, contentHash, guestMode: true }),
+          body: JSON.stringify({ resumeText: text, fileName, contentHash, guestMode: true }),
         });
       } catch {
         throw new UploadError("network", "failed to fetch");

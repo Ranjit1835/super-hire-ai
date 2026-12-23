@@ -3,6 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiToolCall, isRateLimit } from "../_shared/ai.ts";
 import { NO_INVENTED_METRICS_RULE } from "../_shared/resume-honesty.ts";
 import { userCanFix } from "../_shared/fix-access.ts";
+import { targetJobPrompt, type JobMatch } from "../_shared/job-match.ts";
+import { normalizeForMatch } from "../_shared/resume-checks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,6 +30,7 @@ serve(async (req) => {
     let resumeText: string;
     let analysisResult: Record<string, unknown>;
     let guestId: string | null = null;
+    let matchOwner: [string, string];
 
     if (typeof body.guestToken === "string" && UUID.test(body.guestToken)) {
       const { data: guest } = await admin
@@ -42,6 +45,7 @@ serve(async (req) => {
       resumeText = guest.resume_text ?? "";
       analysisResult = guest.analysis_result ?? {};
       guestId = guest.id;
+      matchOwner = ["guest_analysis_id", guest.id];
     } else {
       if (!authHeader) return json({ error: "Unauthorized" }, 401);
       const supabase = createClient(
@@ -62,10 +66,16 @@ serve(async (req) => {
       if (!userCanFix(profile, analysis)) return json({ error: "Payment required" }, 402);
       resumeText = analysis.resume_text ?? "";
       analysisResult = analysis.analysis_result ?? {};
+      matchOwner = ["resume_analysis_id", id];
     }
 
     if (resumeText.length < 50) throw new Error("Resume text too short");
     if (resumeText.length > 50000) throw new Error("Resume text exceeds maximum size");
+
+    // If they compared the resume with a job post, the fix is aimed at the one compared last.
+    const { data: jobMatch } = await admin.from("job_matches").select("result")
+      .eq(matchOwner[0], matchOwner[1]).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+    const match = (jobMatch?.result ?? null) as JobMatch | null;
 
     const systemPrompt = `You are an elite professional resume writer and ATS optimization specialist. Given a resume and its detailed analysis, generate a measurably improved version.
 
@@ -78,6 +88,9 @@ IMPROVEMENT REQUIREMENTS:
 
 RULES:
 - Do NOT fabricate experience, companies, or qualifications
+- Lose nothing: every job, project, certification, degree and profile link in the resume must appear in the result
+- experience holds jobs and internships only. Personal, academic and portfolio projects go in projects
+- links: copy LinkedIn, GitHub and portfolio URLs exactly as written in the resume. If the resume shows no URL, leave links empty
 - Improve existing content — don't invent new roles or achievements
 - Every bullet should follow: Strong Verb + What You Did + Result — using the candidate's real result, or a [placeholder] when the resume doesn't state one
 - The improved version must logically produce better scores when re-analyzed
@@ -90,7 +103,7 @@ ${NO_INVENTED_METRICS_RULE}`;
         system: systemPrompt,
         messages: [{
           role: "user",
-          content: `Original Resume:\n${resumeText}\n\nAnalysis Feedback:\n${JSON.stringify(analysisResult, null, 2)}\n\nGenerate an improved version.`,
+          content: `Original Resume:\n${resumeText}\n\nAnalysis Feedback:\n${JSON.stringify(analysisResult, null, 2)}\n\nGenerate an improved version.${targetJobPrompt(match)}`,
         }],
         toolName: "submit_fixed_resume",
         toolDescription: "Submit the improved resume content",
@@ -128,8 +141,22 @@ ${NO_INVENTED_METRICS_RULE}`;
               },
             },
             skills: { type: "array", items: { type: "string" } },
+            links: { type: "array", items: { type: "string" }, description: "Profile URLs written in the resume" },
+            projects: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  name: { type: "string" },
+                  tech: { type: "string", description: "Tools used, comma separated, or empty" },
+                  bullets: { type: "array", items: { type: "string" } },
+                },
+                required: ["name", "tech", "bullets"],
+              },
+            },
+            certifications: { type: "array", items: { type: "string" }, description: "Name, issuer and year as in the resume" },
           },
-          required: ["name", "email", "summary", "experience", "education", "skills"],
+          required: ["name", "email", "summary", "experience", "education", "skills", "links", "projects", "certifications"],
         },
       });
     } catch (e) {
@@ -141,6 +168,13 @@ ${NO_INVENTED_METRICS_RULE}`;
       console.error("fix-resume AI call failed:", e);
       throw new Error("AI fix generation failed");
     }
+
+    // A profile URL is only kept if the resume really has it.
+    const resumeNorm = normalizeForMatch(resumeText).replace(/\s+/g, "");
+    fixedContent.links = (Array.isArray(fixedContent.links) ? fixedContent.links : [])
+      .filter((l: unknown): l is string => typeof l === "string" && l.includes("."))
+      .filter((l: string) => resumeNorm.includes(normalizeForMatch(l).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")));
+    if (match?.jobTitle) fixedContent.targetJob = match.jobTitle;
 
     if (guestId) {
       await admin.from("guest_analyses").update({ fixed_content: fixedContent }).eq("id", guestId);

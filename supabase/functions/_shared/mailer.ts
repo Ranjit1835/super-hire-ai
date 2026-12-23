@@ -16,6 +16,7 @@ export async function sendMail(m: Mail): Promise<MailResult> {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: [m.to], subject: m.subject, html: m.html, text: m.text }),
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return { sent: false, error: `RESEND_${res.status}` };
     return { sent: true, error: null };

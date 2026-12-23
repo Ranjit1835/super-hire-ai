@@ -1,5 +1,6 @@
 // The resume upload box used on the checker landing pages (/resume-checker, /cv-checker and the role
 // pages). Same guest flow as the home page: no account, score in about 15 seconds.
+import { RESUME_ACCEPT } from "@/lib/resume-file";
 import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -23,7 +24,7 @@ export function CheckerScanning() {
   );
 }
 
-export function CheckerUpload({ upload, label = "Upload your resume (PDF)" }: { upload: ReturnType<typeof useCheckerUpload>; label?: string }) {
+export function CheckerUpload({ upload, label = "Upload your resume" }: { upload: ReturnType<typeof useCheckerUpload>; label?: string }) {
   const [dragOver, setDragOver] = useState(false);
   const { inputRef, pick, failure, retry } = upload;
 
@@ -46,16 +47,16 @@ export function CheckerUpload({ upload, label = "Upload your resume (PDF)" }: { 
             >
               <Upload className="h-5 w-5" aria-hidden /> {label}
             </button>
-            <span className="text-sm text-muted-foreground">or drop it here · free, no sign-up · about 15 seconds</span>
+            <span className="text-sm text-muted-foreground">or drop it here · PDF or Word · free, no sign-up</span>
           </div>
         </div>
       )}
       <input
         ref={inputRef}
         type="file"
-        accept="application/pdf,.pdf"
+        accept={RESUME_ACCEPT}
         className="hidden"
-        aria-label="Upload resume PDF"
+        aria-label="Upload resume file"
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload.upload(f); }}
       />
     </div>

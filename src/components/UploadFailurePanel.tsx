@@ -25,7 +25,7 @@ export function UploadFailurePanel({ failure, onRetry, onPickAnother }: {
           </Button>
         )}
         <Button variant={failure.file ? "outline" : "default"} onClick={onPickAnother} className="gap-2">
-          <Upload className="h-4 w-4" /> {failure.file ? "Choose a different file" : "Choose a PDF"}
+          <Upload className="h-4 w-4" /> {failure.file ? "Choose a different file" : "Choose a file"}
         </Button>
       </div>
       {failure.file && <p className="text-xs text-muted-foreground mt-3">Retrying uses the same file: {failure.file.name}</p>}

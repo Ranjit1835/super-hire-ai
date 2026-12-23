@@ -33,7 +33,7 @@ export function startVisitorStats() {
   });
 }
 
-export type FunnelStep = "fix_clicked" | "checkout_opened" | "whatsapp_clicked";
+export type FunnelStep = "fix_clicked" | "checkout_opened" | "whatsapp_clicked" | "job_compared";
 
 /** A step towards buying. `place` is where on the site it happened, never anything about the person. */
 export function countStep(step: FunnelStep, place: string) {

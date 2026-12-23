@@ -1,5 +1,6 @@
 // Home page, recruiter's-desk direction (owner, 2026-11-30). Theme: src/styles/paper.css, scoped to
 // this page and /pricing; the rest of the site keeps its own look.
+import { RESUME_ACCEPT } from "@/lib/resume-file";
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -50,7 +51,7 @@ export default function Landing() {
           <input
             ref={retryInputRef}
             type="file"
-            accept="application/pdf,.pdf"
+            accept={RESUME_ACCEPT}
             className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void handleGuestUpload(f); }}
           />

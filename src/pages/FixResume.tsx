@@ -13,6 +13,7 @@ import { AnimatedGradientMesh } from "@/components/premium";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { countPlaceholders } from "@/lib/resume-placeholders";
 import { rememberGuestFix } from "@/lib/razorpay";
+import { downloadBytes } from "@/lib/download";
 
 const templates: { id: TemplateType; label: string; icon: typeof FileText; desc: string; color: string }[] = [
   { id: "classic", label: "Classic ATS", icon: FileText, desc: "Black & white, maximum ATS compatibility", color: "violet" },
@@ -21,6 +22,8 @@ const templates: { id: TemplateType; label: string; icon: typeof FileText; desc:
   { id: "minimal", label: "Minimal Clean", icon: Minus, desc: "Light grey, thin lines, high readability", color: "slate" },
   { id: "impact", label: "Impact-Focused", icon: Target, desc: "Achievements highlighted, metrics emphasized", color: "emerald" },
 ];
+
+type FileKind = "pdf" | "docx";
 
 export default function FixResume() {
   // /fix/:id for a signed-in user, /fix/guest/:token for a Resume Fix bought without an account.
@@ -35,7 +38,9 @@ export default function FixResume() {
   const [generating, setGenerating] = useState(false);
   const [template, setTemplate] = useState<TemplateType>("classic");
   const [editable, setEditable] = useState(false);
-  const [confirmDownload, setConfirmDownload] = useState(false);
+  // Which file they asked for, while we warn about unfilled placeholders.
+  const [confirmDownload, setConfirmDownload] = useState<FileKind | null>(null);
+  const [targetJob, setTargetJob] = useState("");
 
   useEffect(() => {
     if (!isGuest) return;
@@ -120,6 +125,8 @@ export default function FixResume() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const applyFixedContent = (fc: any) => {
       if (!fc) throw new Error("No content returned");
+      const strings = (list: unknown): string[] => (Array.isArray(list) ? list : []).filter((s): s is string => typeof s === "string" && !!s.trim());
+      setTargetJob(typeof fc.targetJob === "string" ? fc.targetJob : "");
       setFixedContent({
         name: fc.name || "Name",
         email: fc.email || "",
@@ -136,29 +143,39 @@ export default function FixResume() {
           school: e.school || "",
           year: e.year || "",
         })),
-        skills: (fc.skills || []).filter((s: any) => typeof s === "string" && s.trim()),
+        skills: strings(fc.skills),
+        links: strings(fc.links),
+        projects: (fc.projects || []).map((p: { name?: string; tech?: string; bullets?: unknown }) => ({ name: p.name || "", tech: p.tech || "", bullets: strings(p.bullets) })),
+        certifications: strings(fc.certifications),
       });
   };
 
   // The AI leaves [placeholders] where the resume had no real number; don't let them slip into a PDF unnoticed.
   const placeholderCount = useMemo(() => countPlaceholders(fixedContent), [fixedContent]);
 
-  const handleDownload = () => {
-    if (placeholderCount > 0) setConfirmDownload(true);
-    else void downloadNow();
+  const handleDownload = (kind: FileKind) => {
+    if (placeholderCount > 0) setConfirmDownload(kind);
+    else void downloadNow(kind);
   };
 
-  const downloadNow = async () => {
+  const downloadNow = async (kind: FileKind) => {
     if (!fixedContent) return;
+    const fileName = `${fixedContent.name.normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_") || "My"}_Resume`;
     try {
+      if (kind === "docx") {
+        const { resumeDocx, DOCX_TYPE } = await import("@/lib/docx-write");
+        downloadBytes(resumeDocx(fixedContent), `${fileName}.docx`, DOCX_TYPE);
+        toast({ title: "Downloaded!", description: "Your Word file uses one simple layout, so you can edit it freely." });
+        return;
+      }
       const bytes = await generateResumePdf(fixedContent, template);
-      downloadPdf(bytes, `resume-${template}-${Date.now()}.pdf`);
+      downloadPdf(bytes, `${fileName}.pdf`);
       toast(countUnsupportedChars(fixedContent) > 0
         ? { title: "Downloaded — some characters were left out", description: "The PDF uses standard fonts (best for ATS), which can't show some characters such as Hindi script. Those characters were left out; write your name and details in English letters for the best result." }
         : { title: "Downloaded!", description: "Your fixed resume PDF has been downloaded." });
     } catch (err: any) {
       console.error("PDF generation error:", err);
-      toast({ title: "PDF generation failed", description: err.message, variant: "destructive" });
+      toast({ title: "Download failed", description: err.message, variant: "destructive" });
     }
   };
 
@@ -213,7 +230,7 @@ export default function FixResume() {
             <Button variant="ghost" size="icon" onClick={() => navigate(backTo)} className="text-muted-foreground hover:text-foreground hover:bg-primary/5">
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <span className="font-semibold text-sm text-foreground">Fix My Resume</span>
+            <span className="hidden sm:inline font-semibold text-sm text-foreground">Fix My Resume</span>
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -227,11 +244,14 @@ export default function FixResume() {
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              onClick={handleDownload}
+              onClick={() => handleDownload("pdf")}
               className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-lg hover:shadow-foreground/10 transition-all flex items-center gap-1"
             >
-              <Download className="h-4 w-4" /> Download PDF
+              <Download className="h-4 w-4" /> PDF
             </motion.button>
+            <Button variant="outline" size="sm" onClick={() => handleDownload("docx")} className="border-primary/20">
+              <Download className="h-4 w-4 mr-1" /> Word
+            </Button>
           </div>
         </div>
       </div>
@@ -251,6 +271,8 @@ export default function FixResume() {
             </Link>
           </div>
         )}
+        {targetJob && <p className="mb-6 text-sm text-foreground">Written for: <strong>{targetJob}</strong></p>}
+
         {/* Template Selection */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
           <h2 className="text-xl font-bold mb-2 text-foreground">Choose Your Template</h2>
@@ -263,7 +285,7 @@ export default function FixResume() {
                 whileTap={{ scale: 0.98 }}
                 className={`text-left p-4 rounded-xl border-2 transition-all ${
                   template === t.id
-                    ? `border-violet-500/50 bg-violet-500/10 shadow-lg shadow-violet-500/10`
+                    ? `border-primary bg-primary/5`
                     : "border-primary/10 glass hover:border-primary/30 card-hover-glow"
                 }`}
                 onClick={() => setTemplate(t.id)}
@@ -311,29 +333,32 @@ export default function FixResume() {
           />
         </motion.div>
 
-        <div className="text-center mt-8">
+        <div className="flex flex-wrap justify-center gap-3 mt-8">
           <motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            onClick={handleDownload}
+            onClick={() => handleDownload("pdf")}
             className="px-8 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-primary text-primary-foreground hover:shadow-xl hover:shadow-foreground/10 transition-all inline-flex items-center gap-2"
           >
             <Download className="h-4 w-4" /> Download as PDF
           </motion.button>
+          <Button variant="outline" size="lg" className="rounded-xl" onClick={() => handleDownload("docx")}>
+            <Download className="h-4 w-4 mr-2" /> Download as Word
+          </Button>
         </div>
       </main>
 
-      <AlertDialog open={confirmDownload} onOpenChange={setConfirmDownload}>
+      <AlertDialog open={!!confirmDownload} onOpenChange={(open) => { if (!open) setConfirmDownload(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{placeholderCount} placeholder{placeholderCount === 1 ? " is" : "s are"} still in your resume</AlertDialogTitle>
             <AlertDialogDescription>
-              Text like [X%] will appear in the PDF exactly as written. Replace it with your real figures first, or remove it.
+              Text like [X%] will appear in the file exactly as written. Replace it with your real figures first, or remove it.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setEditable(true)}>Fill them in</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void downloadNow()}>Download anyway</AlertDialogAction>
+            <AlertDialogAction onClick={() => { if (confirmDownload) void downloadNow(confirmDownload); }}>Download anyway</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
