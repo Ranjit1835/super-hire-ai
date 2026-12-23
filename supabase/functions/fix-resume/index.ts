@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiToolCall, isRateLimit } from "../_shared/ai.ts";
-import { NO_INVENTED_METRICS_RULE } from "../_shared/resume-honesty.ts";
+import { FIX_PROMPT, keepRealNumbers } from "../_shared/fix-prompt.ts";
 import { userCanFix } from "../_shared/fix-access.ts";
 import { targetJobPrompt, type JobMatch } from "../_shared/job-match.ts";
 import { normalizeForMatch } from "../_shared/resume-checks.ts";
@@ -77,37 +77,17 @@ serve(async (req) => {
       .eq(matchOwner[0], matchOwner[1]).order("updated_at", { ascending: false }).limit(1).maybeSingle();
     const match = (jobMatch?.result ?? null) as JobMatch | null;
 
-    const systemPrompt = `You are an elite professional resume writer and ATS optimization specialist. Given a resume and its detailed analysis, generate a measurably improved version.
-
-IMPROVEMENT REQUIREMENTS:
-1. QUANTIFICATION: Make impact measurable. Keep every real number from the resume and bring it to the front of the bullet. Where a bullet has no number, add a [placeholder] naming what the candidate should measure — never a made-up figure.
-2. ACTION VERBS: Replace weak verbs (helped, worked, responsible for, managed) with high-impact verbs (spearheaded, architected, accelerated, delivered, orchestrated, engineered).
-3. KEYWORD ENRICHMENT: Naturally weave in the missing high-impact keywords identified in the analysis. Ensure domain-critical terms appear in context.
-4. SECTION CLARITY: Ensure each section is clearly delineated, properly ordered, and ATS-parseable.
-5. SUMMARY: Rewrite to be a compelling 3-4 sentence value proposition that immediately communicates seniority, specialization, and measurable impact.
-
-RULES:
-- Do NOT fabricate experience, companies, or qualifications
-- Lose nothing: every job, project, certification, degree and profile link in the resume must appear in the result
-- experience holds jobs and internships only. Personal, academic and portfolio projects go in projects
-- links: copy LinkedIn, GitHub and portfolio URLs exactly as written in the resume. If the resume shows no URL, leave links empty
-- Improve existing content — don't invent new roles or achievements
-- Every bullet should follow: Strong Verb + What You Did + Result — using the candidate's real result, or a [placeholder] when the resume doesn't state one
-- The improved version must logically produce better scores when re-analyzed
-- Keep professional tone — no buzzwords without substance
-${NO_INVENTED_METRICS_RULE}`;
-
     let fixedContent: any;
     try {
       fixedContent = await aiToolCall({
-        system: systemPrompt,
+        system: FIX_PROMPT,
         messages: [{
           role: "user",
           content: `Original Resume:\n${resumeText}\n\nAnalysis Feedback:\n${JSON.stringify(analysisResult, null, 2)}\n\nGenerate an improved version.${targetJobPrompt(match)}`,
         }],
         toolName: "submit_fixed_resume",
         toolDescription: "Submit the improved resume content",
-        temperature: 0.3,
+        temperature: 0.2,
         parameters: {
           type: "object",
           properties: {
@@ -169,6 +149,7 @@ ${NO_INVENTED_METRICS_RULE}`;
       throw new Error("AI fix generation failed");
     }
 
+    fixedContent = keepRealNumbers(fixedContent, resumeText);
     // A profile URL is only kept if the resume really has it.
     const resumeNorm = normalizeForMatch(resumeText).replace(/\s+/g, "");
     fixedContent.links = (Array.isArray(fixedContent.links) ? fixedContent.links : [])

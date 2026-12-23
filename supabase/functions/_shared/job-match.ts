@@ -23,6 +23,28 @@ export function termInResume(term: string, normalizedResume: string): boolean {
   return new RegExp(`(?<![a-z0-9])${pattern}(?:s|es)?(?![a-z0-9+#])`).test(normalizedResume);
 }
 
+const BACHELOR = /bachelor|\bb\.?\s?tech\b|\bb\.\s?e\b|\bb\.?\s?sc\b|\bb\.\s?s\b|\bbs in\b|\bbca\b|\bbba\b|\bb\.?\s?com\b/;
+const MASTER = /\bmaster'?s?\b|\bm\.?\s?tech\b|\bm\.\s?e\b|\bm\.?\s?sc\b|\bm\.\s?s\b|\bms in\b|\bmca\b|\bmba\b/;
+const COMPUTING = /computer|\bcse\b|\bit\b|information technology|software/;
+
+/** A degree is written many ways ("B.Tech, CSE" is a bachelor's in computer science). Null when the term isn't a degree. */
+function degreeInResume(term: string, resume: string): boolean | null {
+  const t = normalizeForMatch(term);
+  const higher = /\bmaster'?s?\b.*(degree|\bin\b)|^master'?s$/.test(t);
+  if (!higher && !/bachelor|^(degree|undergraduate degree)$/.test(t)) return null;
+  if (!(MASTER.test(resume) || (!higher && BACHELOR.test(resume)))) return false;
+  const field = t.match(/\b(?:in|of)\s+(.+)$/)?.[1]?.replace(/\b(a |any )?(or )?(related|relevant|similar|equivalent).*$/, "").trim();
+  if (!field || /^(any|science|engineering|technology|arts)$/.test(field)) return true;
+  return resume.includes(field) || (COMPUTING.test(field) && COMPUTING.test(resume));
+}
+
+/** Job posts wrap a skill in filler ("REST API design", "Java programming"); the resume just names it. */
+function withoutFiller(term: string): string[] {
+  const plain = term.replace(/\s+(programming|experience|skills|knowledge|proficiency)$/i, "");
+  const short = plain.replace(/\s+(design|development)$/i, "");
+  return [term, plain, ...(short.split(/\s+/).length >= 2 ? [short] : [])];
+}
+
 export function scoreJobMatch(jobTitle: unknown, terms: unknown, resumeText: string): JobMatch {
   const resume = normalizeForMatch(resumeText);
   const seen = new Set<string>();
@@ -36,7 +58,7 @@ export function scoreJobMatch(jobTitle: unknown, terms: unknown, resumeText: str
     const weight = t.required === false ? 1 : 2;
     total += weight;
     const names = [t.term, ...(Array.isArray(t.also) ? t.also.filter((a) => typeof a === "string") : [])];
-    if (names.some((n) => termInResume(n, resume))) { got += weight; found.push(t.term.trim()); }
+    if (degreeInResume(t.term, resume) ?? names.flatMap(withoutFiller).some((n) => termInResume(n, resume))) { got += weight; found.push(t.term.trim()); }
     else (t.required === false ? niceToHave : missing).push(t.term.trim());
   }
   return {

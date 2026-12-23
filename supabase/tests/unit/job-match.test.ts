@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { scoreJobMatch, targetJobPrompt, termInResume } from "../../functions/_shared/job-match";
+import { FIX_PROMPT, keepRealNumbers } from "../../functions/_shared/fix-prompt";
 import { guestFixMail } from "../../functions/_shared/fix-mail";
 
 const resume = "Built REST APIs with Java and Node.js on K8s. Unit-testing, C++ and data pipelines.".toLowerCase();
@@ -22,6 +23,22 @@ describe("scoreJobMatch", () => {
     expect(m).toEqual({ jobTitle: "Backend Engineer", score: 57, found: ["Java", "Kubernetes"], missing: ["Terraform"], niceToHave: ["Kafka"] });
     expect(targetJobPrompt(m)).toMatch(/Never add a skill/);
   });
+  const found = (term: string, text: string) => scoreJobMatch("x", [{ term, also: [], required: true }], text).found.length === 1;
+  it("sees through filler words, but not to a different skill", () => {
+    expect(found("REST API design", "Built REST APIs")).toBe(true);
+    expect(found("Java programming", "Java, SQL")).toBe(true);
+    expect(found("Web development", "web portal")).toBe(false);
+    expect(found("Java programming", "JavaScript")).toBe(false);
+  });
+  it("knows how degrees are written", () => {
+    const cs = "Bachelor's Degree in Computer Science";
+    for (const r of ["B.Tech, Computer Science, JNTU", "B.E. (CSE)", "BSc Information Technology", "MCA, 2020 software"]) expect(found(cs, r), r).toBe(true);
+    expect(found("Bachelor's degree in computer science or related field", "B.Tech in CSE")).toBe(true);
+    expect(found(cs, "B.Com, Accounting")).toBe(false);
+    expect(found(cs, "To be a software tester")).toBe(false);
+    expect(found("Master's degree in Data Science", "B.Tech Data Science")).toBe(false);
+    expect(found("Master Data Management", "Master data management at SAP")).toBe(true);
+  });
   it("survives junk from the model", () => {
     expect(scoreJobMatch(null, "x", resume).score).toBe(0);
     expect(scoreJobMatch(null, [null, { term: 3 }, { term: "" }], resume).found).toEqual([]);
@@ -36,4 +53,13 @@ describe("guestFixMail", () => {
     expect(m.text).toContain("https://hiresume.in/fix/guest/tok-1");
     expect(m.html).toContain("https://hiresume.in/fix/guest/tok-1");
   });
+});
+
+describe("Resume Fix wording", () => {
+  it("puts back the resume's own number", () => {
+    const resume = "Used by 300 students, 40+ tests, phone +91 90000, over 20 stores";
+    expect(keepRealNumbers({ a: ["300+ users", "over 300 users", "40+ tests", "over 20 stores", "C++ and 2+ years"], phone: "91+", n: null }, resume))
+      .toEqual({ a: ["300 users", "300 users", "40+ tests", "over 20 stores", "C++ and 2+ years"], phone: "91+", n: null });
+  });
+  it("carries the no-invented-numbers rule", () => expect(FIX_PROMPT).toMatch(/NON-NEGOTIABLE/));
 });
