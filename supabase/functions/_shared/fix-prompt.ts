@@ -36,13 +36,13 @@ export function withoutBlanks<T>(content: T, resumeText: string): T {
     const blanks = (s.match(PLACEHOLDER_PATTERN) ?? []).filter((b) => !resumeText.includes(b));
     if (!blanks.length) return s;
     const kept: string[] = [];
-    let out = s.replace(PLACEHOLDER_PATTERN, (b) => (resumeText.includes(b) ? `\u0001${kept.push(b) - 1}\u0002` : b));
+    let out = s.replace(PLACEHOLDER_PATTERN, (b) => (resumeText.includes(b) ? `⟦${kept.push(b) - 1}⟧` : b));
     out = out
       // A clause that is only about the missing figure. One with a real number in it stays.
       .replace(new RegExp(`,(?: and)? [^,;.\\d]*${BLANK}[^,;.\\d]*(?=[,;.]|$)`, "g"), "")
       .replace(new RegExp(`\\s+(?:by|of|to|from|for|with|over|across|in|at|up to|approximately)\\s+${BLANK}(?:\\s*(?:%|percent))?(?=\\s*(?:[,;.]|$))`, "gi"), "")
       .replace(new RegExp(BLANK, "g"), "")
-      .replace(/\u0001(\d+)\u0002/g, (_, i) => kept[Number(i)])
+      .replace(/⟦(\d+)⟧/g, (_, i) => kept[Number(i)])
       .replace(/\s{2,}/g, " ").replace(/\s+([,;.])/g, "$1").trim();
     return out;
   };
