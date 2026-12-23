@@ -9,7 +9,7 @@ export function SiteFooter() {
           <div>
             <Link to="/" className="inline-flex items-center gap-2">
               <img src="/logo.svg" alt="" className="h-7 w-7 rounded-lg" />
-              <span className="font-bold text-foreground tracking-tight">HiResume</span>
+              <span className="font-display font-semibold text-xl leading-none text-foreground tracking-tight">HiResume</span>
             </Link>
             <p className="mt-3 text-xs text-muted-foreground max-w-xs">
               Check your resume against ATS, fix it with AI and practise the interview.

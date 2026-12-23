@@ -8,6 +8,7 @@ export type Block =
   | { type: "ol"; items: string[] }
   | { type: "tip"; title: string; text: string }
   | { type: "example"; bad: string; good: string; note?: string }
+  | { type: "template"; title: string; text: string } // plain text the reader copies and fills in
   | { type: "table"; head: string[]; rows: string[][] }
   | { type: "cta"; kind: "ats" | "interview" | "builder" };
 

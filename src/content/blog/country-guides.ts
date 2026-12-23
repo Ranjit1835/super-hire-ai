@@ -182,40 +182,114 @@ export const australianResumeFormat: Article = {
 export const uaeCvFormat: Article = {
   slug: "uae-cv-format",
   category: "Country Guides",
-  title: "UAE & Gulf CV Format: Dubai, Abu Dhabi, Saudi Arabia, Qatar",
-  seoTitle: "Dubai CV Format 2026: UAE & Gulf CV Guide",
-  description: "How to write a CV for jobs in the UAE and the Gulf: length, photo, nationality and visa details, licences, notice period and how Gulf recruiters scan CVs.",
+  title: "Dubai and UAE CV Format: Template, Personal Details and Examples",
+  seoTitle: "Dubai CV Format 2026: UAE Template & Examples",
+  description: "Dubai CV format for 2026 with a template you can copy: what to write for visa status, notice period, nationality and photo, plus Gulf CV examples by job.",
   published: UPDATED,
-  updated: UPDATED,
-  readMinutes: 6,
-  keywords: ["UAE CV format", "Dubai CV format", "Gulf CV format", "Saudi CV format", "CV for Dubai jobs"],
+  updated: "2026-12-23",
+  readMinutes: 9,
+  keywords: ["Dubai CV format", "UAE CV format", "Gulf CV format", "CV for Dubai jobs", "visa status in CV", "notice period in CV", "CV template UAE"],
   body: [
-    { type: "p", text: "Gulf recruiters often hire internationally and quickly, so a UAE or Saudi CV includes practical details a UK or US CV would leave out: nationality, visa status, notice period and sometimes a photo. The rest follows international norms: clear structure and results." },
-    { type: "h2", text: "Length and layout" },
-    { type: "ul", items: [
-      "**Two to three pages** is common.",
-      "Reverse-chronological, one column. Many Gulf employers and agencies use ATS (Oracle Taleo, SuccessFactors, Workday), so avoid tables and graphics.",
+    { type: "p", text: "A Dubai CV is a clean, two-page, one-column CV with one addition: a short line of personal details a UK or US CV would leave out. Recruiters hiring in the UAE want to know where you are, what visa you hold and when you can start. Put that at the top, then prove you can do the job." },
+    { type: "h2", text: "Dubai CV format at a glance" },
+    { type: "table", head: ["Part", "What to do"], rows: [
+      ["Length", "Two pages suits most people. One is enough for under about five years of experience; three is fine for long, project-based careers."],
+      ["Layout", "One column, standard headings, newest job first. No tables, text boxes or skill bars."],
+      ["Personal details", "Phone with country code, email, city, nationality, visa status, notice period."],
+      ["Photo", "Common but optional. If you add one, use a plain head-and-shoulders photo."],
+      ["Date of birth, marital status", "Leave out unless the employer asks."],
+      ["Salary", "Leave off the CV. Discuss it on the first call."],
+      ["File", "PDF, unless the job post or portal asks for Word."],
     ] },
-    { type: "h2", text: "Details Gulf employers often expect" },
-    { type: "ul", items: [
-      "**Nationality** and **current location** (in-country candidates can often start sooner).",
-      "**Visa status**: employment visa, visit visa, or \"will need sponsorship\".",
-      "**Notice period** and availability.",
-      "**Driving licence** (UAE or GCC) if the role involves driving.",
-      "**Professional licences**: DHA, DOH or MOH for healthcare; Saudi Council of Engineers; local bar admission for law.",
-      "**Photo**: common but optional. If you use one, make it a plain, professional head-and-shoulders photo.",
+    { type: "h2", text: "Dubai CV template you can copy" },
+    { type: "p", text: "Replace everything in [brackets]. Keep the order: a recruiter should see your job title, location, visa and notice period without scrolling." },
+    { type: "template", title: "UAE CV template", text: `[FULL NAME]
+[Target job title] | [X] years | [Industry]
+[+971 / +91 phone] | [email] | [LinkedIn link]
+[City, country] | Nationality: [country] | Visa: [status] | Notice: [X days]
+
+PROFILE
+[Job title] with [X] years in [industry], including [X] years in the GCC. Strong in [skill], [skill] and [skill]. [One result with a number.]
+
+KEY SKILLS
+[Skill from the job post], [tool], [system], [licence or standard]
+
+EXPERIENCE
+[Job title], [Company], [City]                [Month Year] - Present
+[One line on the company or project: sector, size, value]
+- [What you did] + [scale] + [result]
+- [What you did] + [scale] + [result]
+- [What you did] + [scale] + [result]
+
+[Job title], [Company], [City]                [Month Year] - [Month Year]
+- [What you did] + [scale] + [result]
+
+EDUCATION
+[Degree], [University], [Country], [Year]     Attested: [Yes / In progress]
+
+LICENCES AND CERTIFICATIONS
+[DHA / DOH / MOHAP, PMP, NEBOSH, UAE driving licence]
+
+LANGUAGES
+English ([level]), Arabic ([level]), [language] ([level])` },
+    { type: "h2", text: "What to write for visa status in your CV" },
+    { type: "p", text: "Be exact. \"Visa: Yes\" tells a recruiter nothing. An employer has to arrange a [work permit](https://dubai.ae/jobs-employment) before you can work, so your current status shapes how soon you can start. Pick the line that is true for you:" },
+    { type: "table", head: ["Your situation", "What to write"], rows: [
+      ["Working in the UAE", "Visa: Employment visa, [X] days' notice"],
+      ["In the UAE on a family member's visa", "Visa: Family-sponsored residence visa"],
+      ["In the UAE looking for work", "Visa: Visit visa, valid until [date]"],
+      ["Contract ended", "Visa: Employment visa cancelled, available immediately"],
+      ["Long-term residence", "Visa: Golden Visa"],
+      ["Applying from India or elsewhere", "Location: [City, country]. Will need sponsorship. Can relocate in [X] weeks"],
     ] },
-    { type: "tip", title: "Applying to roles abroad as well?", text: "Keep two versions: a Gulf CV with these details, and a UK/US version without the photo, date of birth and nationality." },
-    { type: "h2", text: "What still matters most" },
-    { type: "p", text: "Recruiters scan for title, years in the region and recognisable employers. Name the GCC projects, clients or brands you've worked with, and quantify scale: team size, budget, sites, revenue." },
-    { type: "example", bad: "Worked as site engineer for a construction company.", good: "Site engineer, [Company], Dubai (2021–Present): supervised MEP works on a 42-storey residential tower, a team of [N] and a [AED X]m package delivered on schedule.", note: "Region, project scale and outcome: the three things Gulf hiring managers look for." },
-    { type: "h2", text: "Arabic" },
-    { type: "p", text: "English CVs are standard for most private-sector roles. List Arabic under languages if you have it; it's an advantage in customer-facing and government roles." },
+    { type: "tip", title: "Applying from outside the UAE?", text: "Say so plainly. Writing a Dubai address when you live elsewhere wastes the first call and costs you trust. A clear relocation date works better." },
+    { type: "h2", text: "What to write for notice period" },
+    { type: "p", text: "In the UAE private sector, notice after probation is usually [between 30 and 90 days](https://www.arabianbusiness.com/jobs/uae-notice-period-rules-all-you-need-to-know), as set in your contract. Write the real number of days. If you have already resigned, give your last working day instead." },
+    { type: "ul", items: [
+      "**Still employed:** Notice period: 30 days",
+      "**Resigned:** Available from [date]",
+      "**Between jobs:** Available immediately",
+    ] },
+    { type: "h2", text: "Gulf CV examples: weak and strong" },
+    { type: "p", text: "Gulf hiring managers look for three things in each line: the type of project or company, its scale, and what you were responsible for. Fill the brackets with your own figures, and never guess them." },
+    { type: "h3", text: "Site or civil engineer" },
+    { type: "example", bad: "Worked as site engineer for a construction company.", good: "Site engineer on a [N]-storey residential tower in Dubai Marina: supervised MEP works and a team of [N], closing [N] inspection points a month.", note: "Names the project type, the scale and your part in it." },
+    { type: "h3", text: "Accountant" },
+    { type: "example", bad: "Handled accounts and VAT.", good: "Prepared monthly accounts and UAE VAT returns for [N] trading entities in Tally and Oracle; cut month-end closing from [N] days to [N].", note: "UAE VAT and the system names are words recruiters search for." },
+    { type: "h3", text: "Sales executive" },
+    { type: "example", bad: "Responsible for sales in the region.", good: "Managed [N] B2B accounts across Dubai and Sharjah for a building materials supplier; reached [X%] of a [AED X] annual target in 2025.", note: "The territory, the product and the target are all clear." },
+    { type: "h3", text: "Software or IT" },
+    { type: "example", bad: "Worked on web application for a client.", good: "Built payment APIs in Java and Spring Boot for a UAE retail bank's mobile app, serving [N] users a month.", note: "The stack is searchable, and the client type shows regional experience." },
+    { type: "h2", text: "Details that depend on your job" },
+    { type: "ul", items: [
+      "**Healthcare:** your licence and its status: DHA (Dubai), DOH (Abu Dhabi) or MOHAP (other emirates). If you've passed the exam but aren't licensed yet, say exactly that.",
+      "**Engineering:** the codes, software and authorities you've worked with.",
+      "**Driving and field roles:** UAE or GCC driving licence, and its type.",
+      "**Hospitality and retail:** brands, outlets and languages spoken.",
+      "**Degree attestation:** if your certificate is already attested for the UAE, add it. It can shorten the paperwork.",
+    ] },
+    { type: "h2", text: "Is the format the same in Saudi Arabia and Qatar?" },
+    { type: "p", text: "Mostly. The layout and length stay the same. Change the parts that are local: write your visa or residence status for that country, use its licensing body (SCFHS for healthcare and the Saudi Council of Engineers in Saudi Arabia), and put projects in that country first." },
+    { type: "h2", text: "Mistakes that get a Gulf CV skipped" },
+    { type: "ol", items: [
+      "No visa status or location, so the recruiter can't tell if you're available.",
+      "A long list of personal details such as passport number, religion or parents' names. Never put a passport number on a CV.",
+      "One CV for every job. Use the job title and skills from the post you're applying to.",
+      "Duties without scale. \"Managed a team\" means little without the size.",
+      "A designed template with columns and icons that applicant tracking software reads in the wrong order.",
+    ] },
+    { type: "tip", title: "Applying to the UK or US as well?", text: "Keep a second version without the photo, nationality and visa line. See our [UK CV format](/blog/uk-cv-format) and [US resume format](/blog/us-resume-format) guides." },
     { type: "cta", kind: "ats" },
+    { type: "h2", text: "Make your LinkedIn match" },
+    { type: "p", text: "Many Gulf recruiters open LinkedIn straight after your CV. Use the same job title, dates and location on both, and set your location to the city you want to work in only if you're there or have a move date. If you'd rather have it done, our team does [LinkedIn profile makeovers](/linkedin-profile-makeover) for one fixed price." },
   ],
   faq: [
-    { q: "Should I put a photo on my Dubai CV?", a: "It's common in the Gulf but not required. Use a professional photo if you include one, or leave it out. Many international firms prefer none." },
-    { q: "Do I need to mention my notice period?", a: "It helps. Gulf employers often want to know how soon you can start." },
+    { q: "What is the best CV format for Dubai jobs?", a: "A two-page, one-column CV with your newest job first, sent as a PDF. Put your job title, city, nationality, visa status and notice period at the top, then a short profile, skills, experience and education." },
+    { q: "Should I put a photo on my Dubai CV?", a: "It's common in the Gulf but not required. Use a plain, professional head-and-shoulders photo if you include one, or leave it out. Leave it out for international firms that ask for CVs without photos." },
+    { q: "How do I write visa status in a CV?", a: "Name the type and what it means for the employer, for example \"Visit visa, valid until 15 March\" or \"Employment visa, 30 days' notice\". If you live outside the UAE, write your current city and that you'll need sponsorship." },
+    { q: "How long should a UAE CV be?", a: "Two pages for most people. One page is enough with under about five years of experience, and three can work for long project-based careers." },
+    { q: "Do I need to mention my notice period?", a: "It helps, because employers want to know how soon you can start. Write the number of days in your contract, or your last working day if you've resigned." },
+    { q: "Should I write my CV in Arabic?", a: "English is standard for most private-sector jobs. An Arabic version can help for government and some customer-facing roles. List your Arabic level under languages either way." },
   ],
 };
 

@@ -114,7 +114,7 @@ export function SiteHeader({ spacer = false, variant }: { spacer?: boolean; vari
         <div className="container h-full flex items-center justify-between gap-4 px-4">
           <Link to={user ? "/dashboard" : "/"} className="flex items-center gap-2 shrink-0" aria-label="HiResume home">
             <img src="/logo.svg" alt="" className="h-8 w-8 rounded-lg" />
-            <span className="font-bold text-lg text-foreground tracking-tight">HiResume</span>
+            <span className={`text-foreground tracking-tight ${paper ? "font-display font-semibold text-[1.4rem] leading-none" : "font-bold text-lg"}`}>HiResume</span>
           </Link>
 
           <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
