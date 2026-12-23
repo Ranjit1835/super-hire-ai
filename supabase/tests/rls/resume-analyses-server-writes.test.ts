@@ -34,7 +34,7 @@ beforeAll(async () => {
   other = await createUser(db);
   await db.exec(readMigration("20261223132047_resume_analyses_server_writes.sql"));
   await db.exec(readMigration("20261223183321_resume_analyses_restore_signed_in_save.sql"));
-  await db.exec(readMigration("20261223190000_job_matches.sql"));
+  await db.exec(readMigration("20261223191917_job_matches.sql"));
   await db.query("INSERT INTO public.resume_analyses (user_id) VALUES ($1)", [user]);
 });
 
