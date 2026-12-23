@@ -26,7 +26,7 @@ describe("SiteHeader", () => {
   it("gives visitors real links to every public product page", () => {
     renderAt("/pricing");
     const hrefs = mainNav().getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/ats-checker", "/build-resume", "/voice-interview", "/college-placement", "/pricing", "/blog"]);
+    expect(hrefs).toEqual(["/ats-checker", "/build-resume", "/voice-interview", "/linkedin-profile-makeover", "/college-placement", "/pricing", "/blog"]);
     expect(mainNav().getByRole("link", { name: "Pricing" })).toHaveAttribute("aria-current", "page");
   });
 

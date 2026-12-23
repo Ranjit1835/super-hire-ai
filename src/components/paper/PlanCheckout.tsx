@@ -11,6 +11,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/hooks/useCurrency";
 import { loadRazorpay } from "@/lib/razorpay";
+import { countStep } from "@/lib/visitor-stats";
+import { PolicyNote } from "@/components/PolicyNote";
 
 export type CheckoutPlan =
   | "PRO_MONTH" | "PRO_STUDENT_MONTH" | "INTERVIEW_PACK_5"
@@ -38,7 +40,7 @@ export const PLAN_COPY: Record<CheckoutPlan, { name: string; period: string; poi
   },
   PROFILE_OPTIMIZATION: {
     name: "Job profile optimization", period: "one-time",
-    points: ["LinkedIn, Naukri and Indeed rewritten by our team", "Matched to your resume and target role", "You fill a short form after paying"],
+    points: ["Your job profiles rewritten by our team", "Matched to your resume and target role", "You fill a short form after paying"],
     after: "/services",
   },
   AUTO_APPLY_STARTER: {
@@ -112,6 +114,7 @@ export function PlanCheckout({ plan, onClose }: { plan: CheckoutPlan | null; onC
         setLoading(false);
       });
       rzp.open();
+      countStep("checkout_opened", plan);
     } catch (e) {
       toast({ title: "Payment error", description: (e as Error).message, variant: "destructive" });
       setLoading(false);
@@ -136,6 +139,7 @@ export function PlanCheckout({ plan, onClose }: { plan: CheckoutPlan | null; onC
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Lock className="h-4 w-4 mr-2" />}
               Pay {pricing[plan].display}
             </Button>
+            <PolicyNote />
           </>
         )}
       </DialogContent>

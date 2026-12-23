@@ -19,19 +19,24 @@ const COLLECT: { what: string; why: string }[] = [
     why: "To give you what you paid for, and to keep the billing records the law requires." },
   { what: "Sign-in and security records: sign-in times, device and browser, IP address, and failed sign-in attempts.",
     why: "To keep your account safe, stop abuse, and investigate problems." },
+  { what: "Visitor counts: the page viewed, the site you came from, country, and type of device and browser. No cookies, and nothing that identifies you.",
+    why: "To see which pages are useful and how people find us." },
+  { what: "Messages you send us on WhatsApp, and the resume and profile details you share for done-for-you work.",
+    why: "To answer you and do the work you asked for." },
   { what: "Resumes checked without an account (guest scans).",
     why: "To show you the result. They are deleted after 7 days unless you sign in to keep them. If you buy a Resume Fix without an account, the check and your fix are kept for 90 days after purchase." },
 ];
 
 const PROCESSORS: { name: string; does: string; where: string }[] = [
   { name: "Supabase", does: "Database, sign-in and file storage", where: "Singapore" },
-  { name: "Vercel", does: "Hosting this website", where: "Global network" },
+  { name: "Vercel", does: "Hosting this website and counting visits without cookies", where: "Global network" },
   { name: "Google (Gemini)", does: "AI analysis of resume text and interview answers", where: "Google data centres" },
   { name: "Google", does: "Sign in with Google; speech for interview voices (when enabled)", where: "Google data centres" },
   { name: "Groq", does: "Transcription for voice interviews (when enabled)", where: "United States" },
   { name: "Sarvam AI", does: "Indian-language speech for voice interviews (when enabled)", where: "India" },
   { name: "Razorpay", does: "Taking payments", where: "India" },
   { name: "Resend", does: "Sending account and invite emails", where: "United States" },
+  { name: "WhatsApp (Meta)", does: "Carrying messages when you choose to contact us there", where: "Global network" },
   { name: "country.is", does: "Working out your country from your IP address, to show and charge prices in your currency (the IP is not stored)", where: "Global network" },
 ];
 

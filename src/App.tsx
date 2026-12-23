@@ -25,11 +25,11 @@ import { ConsentGate } from "./components/ConsentGate";
  * synchronously, so hydrating its pre-rendered HTML never suspends (a suspended boundary that gets
  * an update — e.g. from AuthProvider — would throw React #421 and fall back to the spinner).
  */
-function preloadable(factory: () => Promise<{ default: ComponentType }>) {
-  let loaded: ComponentType | null = null;
+function preloadable<P extends object = object>(factory: () => Promise<{ default: ComponentType<P> }>) {
+  let loaded: ComponentType<P> | null = null;
   const preload = () => factory().then((m) => { loaded = m.default; return m; });
-  const Lazy = lazy(preload);
-  const Page = () => { const C = loaded ?? Lazy; return <C />; };
+  const Lazy = lazy(preload) as unknown as ComponentType<P>;
+  const Page = (props: P) => { const C = loaded ?? Lazy; return <C {...props} />; };
   Page.preload = preload;
   return Page;
 }
@@ -60,6 +60,8 @@ const RoleChecker = preloadable(() => import("./pages/RoleChecker"));
 const Pricing = preloadable(() => import("./pages/Pricing"));
 const About = preloadable(() => import("./pages/About"));
 const Privacy = preloadable(() => import("./pages/Privacy"));
+const ProfileService = preloadable(() => import("./pages/ProfileService"));
+const Policy = preloadable(() => import("./pages/Policy"));
 const Account = lazy(() => import("./pages/Account"));
 const Blog = preloadable(() => import("./pages/Blog"));
 const BlogPost = preloadable(() => import("./pages/BlogPost"));
@@ -127,6 +129,11 @@ function AppRoutes() {
       <Route path="/cv-checker" element={<B2CGuard><CvChecker /></B2CGuard>} />
       <Route path="/resume-checker/:role" element={<B2CGuard><RoleChecker /></B2CGuard>} />
       <Route path="/pricing" element={<B2CGuard><Pricing /></B2CGuard>} />
+      <Route path="/linkedin-profile-makeover" element={<B2CGuard><ProfileService path="/linkedin-profile-makeover" /></B2CGuard>} />
+      <Route path="/naukri-profile-optimization" element={<B2CGuard><ProfileService path="/naukri-profile-optimization" /></B2CGuard>} />
+      <Route path="/terms" element={<Policy kind="terms" />} />
+      <Route path="/refund-policy" element={<Policy kind="refund" />} />
+      <Route path="/contact" element={<Policy kind="contact" />} />
       <Route path="/about" element={<About />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
@@ -184,6 +191,8 @@ export function preloadPublicPage(pathname: string): Promise<unknown> {
     p === "/cv-checker" ? CvChecker :
     p.startsWith("/resume-checker/") ? RoleChecker :
     p === "/pricing" ? Pricing :
+    p === "/linkedin-profile-makeover" || p === "/naukri-profile-optimization" ? ProfileService :
+    p === "/terms" || p === "/refund-policy" || p === "/contact" ? Policy :
     p === "/about" ? About :
     p === "/privacy" ? Privacy :
     p === "/college-placement" ? CollegePlacement :

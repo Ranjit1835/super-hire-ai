@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { useCurrency } from "@/hooks/useCurrency";
 import { fixPrice } from "@/config/pricing";
 import { Wand2 } from "lucide-react";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { countStep } from "@/lib/visitor-stats";
 
 interface GuestResult {
   atsScore: number;
@@ -74,7 +76,7 @@ export default function GuestAnalysis() {
   const [claiming, setClaiming] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const { pricing } = useCurrency();
+  const { pricing, currency } = useCurrency();
 
   useEffect(() => {
     if (!user || !token || claiming) return;
@@ -190,7 +192,11 @@ export default function GuestAnalysis() {
   // One primary action on this page: the paid fix. A free account is still offered, but as the
   // quieter option, so it doesn't read as "don't pay".
   const price = fixPrice(pricing, result.resumeType).display;
-  const openFix = () => (result.fixPaid ? navigate(`/fix/guest/${token}`) : setCheckoutOpen(true));
+  const openFix = () => {
+    if (result.fixPaid) return navigate(`/fix/guest/${token}`);
+    countStep("fix_clicked", "guest_report");
+    setCheckoutOpen(true);
+  };
 
   return (
     <div className="min-h-screen bg-background relative">
@@ -388,6 +394,25 @@ export default function GuestAnalysis() {
             </div>
           </motion.div>
         </div>
+
+        <Card className="glass border-border mt-10 mb-16">
+          <CardContent className="pt-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex-1">
+              <h2 className="font-semibold text-foreground">Want a person to do your job profiles?</h2>
+              <p className="text-sm text-muted-foreground">
+                Our team rewrites your {currency === "INR" ? "LinkedIn, Naukri and Indeed" : "LinkedIn and Indeed"} for your target role. {pricing.PROFILE_OPTIMIZATION.display}, one-time.{" "}
+                <Link to="/linkedin-profile-makeover" className="underline underline-offset-2">See what's included</Link>
+              </p>
+            </div>
+            <WhatsAppLink
+              message={`Hi HiResume, I checked my resume and I'd like help with my job profiles.${result.targetRole ? ` My target role is ${result.targetRole}.` : ""}`}
+              place="guest_report"
+              className="shrink-0 border border-foreground/70 hover:bg-foreground hover:text-background"
+            >
+              Ask on WhatsApp
+            </WhatsAppLink>
+          </CardContent>
+        </Card>
       </main>
 
       {/* Sticky bottom bar */}
