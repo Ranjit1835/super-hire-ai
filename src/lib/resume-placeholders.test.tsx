@@ -26,14 +26,15 @@ describe("resume placeholders", () => {
 });
 
 describe("resume-writing prompts", () => {
-  // fix-resume keeps its prompt in a shared file; the function must still be the one using it.
+  // The paid fix has its own rule: a finished resume, so real facts only and no blanks to fill in.
   const read = (fn: string) => readFileSync(fn === "fix-resume" ? "supabase/functions/_shared/fix-prompt.ts" : `supabase/functions/${fn}/index.ts`, "utf8");
 
   it("every prompt that writes resume text carries the no-invented-metrics rule", () => {
-    for (const fn of ["fix-resume", "enhance-resume", "studio-chat", "analyze-resume"]) {
+    for (const fn of ["enhance-resume", "studio-chat", "analyze-resume"]) {
       expect(read(fn), fn).toContain("NO_INVENTED_METRICS_RULE");
     }
     expect(readFileSync("supabase/functions/fix-resume/index.ts", "utf8")).toMatch(/system: FIX_PROMPT/);
+    expect(read("fix-resume")).toMatch(/Never invent, estimate or round up a figure/);
     expect(readFileSync("supabase/functions/_shared/resume-honesty.ts", "utf8")).toMatch(/Never invent, estimate or "round up" figures/);
   });
 

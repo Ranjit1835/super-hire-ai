@@ -1,12 +1,12 @@
 // What the paid Resume Fix asks the model to write, and a check on what comes back. The buyer has to
 // defend every line in an interview, so a clearer line is worth more than a bigger one.
-import { NO_INVENTED_METRICS_RULE } from "./resume-honesty.ts";
+import { PLACEHOLDER_PATTERN } from "./resume-honesty.ts";
 
 export const FIX_PROMPT = `You rewrite resumes. You get a resume and a review of it. Write a clearer version that an applicant tracking system can read and a recruiter understands in seconds. The candidate will be asked about every line in an interview, so each line must describe the same work, at the same level, as the original.
 
 HOW TO WRITE
 1. BULLETS: start with a specific verb, say what they did, then the result the resume gives. Use the verb that is accurate: built, wrote, tested, fixed, maintained, designed, supported, analysed. When the resume says "worked on" or "helped with", choose a plain verb for that work, such as "Developed" or "Supported". Use led, architected, owned, designed or managed only when the resume says they did that.
-2. RESULTS: put real numbers near the front. When a bullet has no number, you may add one [placeholder] for the size of the work, such as "[number of] API endpoints". Add a placeholder for an improvement only when the resume already says something improved. Leave a bullet without a placeholder rather than add a benefit the resume doesn't mention.
+2. RESULTS: put real numbers near the front. When a bullet has no number, write it well without one: say what was built, with what, and for whom.
 3. KEYWORDS: use the exact terms recruiters search for when the resume shows the candidate did that work. Leave out every suggested keyword the resume doesn't support.
 4. SUMMARY: 2 or 3 sentences: role, years of experience if the resume gives them, main skills, strongest real fact.
 5. SECTIONS: experience holds jobs and internships only. Personal, academic and portfolio projects go in projects.
@@ -14,6 +14,9 @@ HOW TO WRITE
 RULES
 - Lose nothing: every job, project, certification, degree and profile link in the resume must appear in the result.
 - Add nothing: no adjective or claim about scale, speed, quality or success that the resume doesn't state. Not "high-throughput", "scalable", "enterprise", "optimized", "reliable" or "across the organisation" unless the resume says so.
+- The result is sent to employers as it is, so it must be finished. Never write a blank to fill in: no square brackets, no "[X%]", no "[number of]", no "XX". The review may contain such blanks; never copy them.
+- Use only numbers, percentages, amounts, team sizes, dates and outcomes that appear in the resume. Never invent, estimate or round up a figure.
+- Do not invent employers, roles, projects, tools, certifications, awards or results.
 - Copy numbers exactly. 300 stays 300, not "300+" or "over 300".
 - Skills lists only skills named somewhere in the resume.
 - Plain English. Never write: results-driven, proven track record, passionate, dynamic, leveraging, spearheaded, orchestrated, seamless, cutting-edge, value proposition.
@@ -22,8 +25,35 @@ RULES
 EXAMPLE
 Resume: "Worked on REST APIs in Java for the billing team"
 Good: "Developed REST APIs in Java for the billing team"
-Bad: "Architected high-throughput REST APIs in Java, improving billing efficiency by [X%]" (claims a role, a scale and a result the resume doesn't have)
-${NO_INVENTED_METRICS_RULE}`;
+Bad: "Architected high-throughput REST APIs in Java, improving billing efficiency by 40%" (claims a role, a scale and a result the resume doesn't have)`;
+
+const BLANK = PLACEHOLDER_PATTERN.source;
+
+/** The buyer asked for a finished resume: remove any fill-in blank the model still wrote, with the words
+ *  that only led up to it ("…, cutting costs by [X%]"). Brackets that are in the resume itself stay. */
+export function withoutBlanks<T>(content: T, resumeText: string): T {
+  const fix = (s: string) => {
+    const blanks = (s.match(PLACEHOLDER_PATTERN) ?? []).filter((b) => !resumeText.includes(b));
+    if (!blanks.length) return s;
+    const kept: string[] = [];
+    let out = s.replace(PLACEHOLDER_PATTERN, (b) => (resumeText.includes(b) ? `\u0001${kept.push(b) - 1}\u0002` : b));
+    out = out
+      // A clause that is only about the missing figure. One with a real number in it stays.
+      .replace(new RegExp(`,(?: and)? [^,;.\\d]*${BLANK}[^,;.\\d]*(?=[,;.]|$)`, "g"), "")
+      .replace(new RegExp(`\\s+(?:by|of|to|from|for|with|over|across|in|at|up to|approximately)\\s+${BLANK}(?:\\s*(?:%|percent))?(?=\\s*(?:[,;.]|$))`, "gi"), "")
+      .replace(new RegExp(BLANK, "g"), "")
+      .replace(/\u0001(\d+)\u0002/g, (_, i) => kept[Number(i)])
+      .replace(/\s{2,}/g, " ").replace(/\s+([,;.])/g, "$1").trim();
+    return out;
+  };
+  const walk = (v: unknown): unknown => {
+    if (typeof v === "string") return fix(v);
+    if (Array.isArray(v)) return v.map(walk).filter((x) => x !== "");
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
+    return v;
+  };
+  return walk(content) as T;
+}
 
 /** "300+ users" or "over 300 users" when the resume says 300: put back the number the resume gives. */
 export function keepRealNumbers<T>(content: T, resumeText: string): T {

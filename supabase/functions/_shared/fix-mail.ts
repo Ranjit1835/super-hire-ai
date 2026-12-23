@@ -7,11 +7,11 @@ export function guestFixMail(to: string, token: string): Mail {
   const link = `${SITE}/fix/guest/${token}`;
   const text = `Hi,\n\nThank you for buying a Resume Fix. Your fixed resume is here:\n${link}\n\n` +
     `The link works for 90 days. Open it to edit your resume and download it as PDF or Word. Anyone with the link can open it, so keep it to yourself.\n\n` +
-    `Lines with [brackets] need your own number. Fill those in before you apply.\n\n` +
+    `Read every line before you apply, and change anything that isn't right.\n\n` +
     `If anything looks wrong, reply to this email or write to support@hiresume.in. We'd also like to hear if it helped.\n\nHiResume\n${SITE}`;
   const html = `<p>Hi,</p><p>Thank you for buying a Resume Fix. Your fixed resume is ready.</p><p><a href="${link}">Open my fixed resume</a></p>` +
     `<p>The link works for 90 days. Open it to edit your resume and download it as PDF or Word. Anyone with the link can open it, so keep it to yourself.</p>` +
-    `<p>Lines with [brackets] need your own number. Fill those in before you apply.</p>` +
+    `<p>Read every line before you apply, and change anything that isn't right.</p>` +
     `<p>If anything looks wrong, reply to this email or write to <a href="mailto:support@hiresume.in">support@hiresume.in</a>. We'd also like to hear if it helped.</p>` +
     `<p>HiResume<br><a href="${SITE}">hiresume.in</a></p>`;
   return { to, subject: "Your fixed resume from HiResume", html, text };

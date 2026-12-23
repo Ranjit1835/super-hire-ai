@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiToolCall, isRateLimit } from "../_shared/ai.ts";
-import { FIX_PROMPT, keepRealNumbers } from "../_shared/fix-prompt.ts";
+import { FIX_PROMPT, keepRealNumbers, withoutBlanks } from "../_shared/fix-prompt.ts";
 import { userCanFix } from "../_shared/fix-access.ts";
 import { targetJobPrompt, type JobMatch } from "../_shared/job-match.ts";
 import { normalizeForMatch } from "../_shared/resume-checks.ts";
@@ -41,7 +41,8 @@ serve(async (req) => {
       if (!guest) return json({ error: "Analysis not found" }, 404);
       if (!guest.fix_paid_at) return json({ error: "Payment required" }, 402);
       // Generated once and kept, so reopening the link doesn't pay for the AI again.
-      if (guest.fixed_content) return json({ fixedContent: guest.fixed_content });
+      // Fixes made before 2026-12-24 can hold blanks like [X%].
+      if (guest.fixed_content) return json({ fixedContent: withoutBlanks(guest.fixed_content, guest.resume_text ?? "") });
       resumeText = guest.resume_text ?? "";
       analysisResult = guest.analysis_result ?? {};
       guestId = guest.id;
@@ -149,7 +150,7 @@ serve(async (req) => {
       throw new Error("AI fix generation failed");
     }
 
-    fixedContent = keepRealNumbers(fixedContent, resumeText);
+    fixedContent = withoutBlanks(keepRealNumbers(fixedContent, resumeText), resumeText);
     // A profile URL is only kept if the resume really has it.
     const resumeNorm = normalizeForMatch(resumeText).replace(/\s+/g, "");
     fixedContent.links = (Array.isArray(fixedContent.links) ? fixedContent.links : [])
