@@ -1,6 +1,6 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Clock, Lightbulb } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock, Copy, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SEOHead } from "@/components/SEOHead";
@@ -33,6 +33,29 @@ const CTAS = {
   builder: { title: "Build an ATS-friendly resume", body: "Fill in your details and get a clean, one-column resume in the format recruiters and ATS expect.", to: "/build-resume", label: "Open the resume builder" },
 } as const;
 
+function TemplateBlock({ title, text }: { title: string; text: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* clipboard blocked: the text can still be selected by hand */ }
+  };
+  return (
+    <figure className="m-0 rounded-xl border border-border bg-card overflow-hidden">
+      <figcaption className="flex items-center justify-between gap-3 px-4 py-2 border-b border-border">
+        <span className="font-semibold text-foreground">{title}</span>
+        <Button type="button" variant="outline" size="sm" onClick={copy}>
+          {copied ? <Check className="h-4 w-4 mr-1.5" aria-hidden /> : <Copy className="h-4 w-4 mr-1.5" aria-hidden />}
+          <span aria-live="polite">{copied ? "Copied" : "Copy template"}</span>
+        </Button>
+      </figcaption>
+      <pre className="p-4 text-[13px] leading-relaxed text-foreground whitespace-pre-wrap font-sans m-0">{text}</pre>
+    </figure>
+  );
+}
+
 function BlockView({ block }: { block: Block }) {
   switch (block.type) {
     case "p": return <p>{renderInline(block.text)}</p>;
@@ -47,6 +70,7 @@ function BlockView({ block }: { block: Block }) {
           <div><p className="font-semibold text-foreground mb-1">{block.title}</p><p>{renderInline(block.text)}</p></div>
         </aside>
       );
+    case "template": return <TemplateBlock title={block.title} text={block.text} />;
     case "example":
       return (
         <div className="rounded-xl border border-border overflow-hidden text-sm">
