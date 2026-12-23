@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { scoreJobMatch, targetJobPrompt, termInResume } from "../../functions/_shared/job-match";
-import { FIX_PROMPT, keepRealNumbers } from "../../functions/_shared/fix-prompt";
+import { FIX_PROMPT, keepRealNumbers, withoutBlanks } from "../../functions/_shared/fix-prompt";
 import { guestFixMail } from "../../functions/_shared/fix-mail";
 
 const resume = "Built REST APIs with Java and Node.js on K8s. Unit-testing, C++ and data pipelines.".toLowerCase();
@@ -61,5 +61,18 @@ describe("Resume Fix wording", () => {
     expect(keepRealNumbers({ a: ["300+ users", "over 300 users", "40+ tests", "over 20 stores", "C++ and 2+ years"], phone: "91+", n: null }, resume))
       .toEqual({ a: ["300 users", "300 users", "40+ tests", "over 20 stores", "C++ and 2+ years"], phone: "91+", n: null });
   });
-  it("carries the no-invented-numbers rule", () => expect(FIX_PROMPT).toMatch(/NON-NEGOTIABLE/));
+  it("asks for a finished resume", () => {
+    expect(FIX_PROMPT).toMatch(/Never invent, estimate or round up/);
+    expect(FIX_PROMPT).toMatch(/Never write a blank/);
+  });
+  it("removes blanks the model still wrote, and keeps the sentence readable", () => {
+    const clean = (s: string, resume = "") => withoutBlanks({ b: [s] }, resume).b[0];
+    expect(clean("Developed [number of] REST APIs in Java.")).toBe("Developed REST APIs in Java.");
+    expect(clean("Built billing APIs, improving throughput by [X%].")).toBe("Built billing APIs.");
+    expect(clean("Reduced report time by [X%]")).toBe("Reduced report time");
+    expect(clean("Built an app, used by [N] users across 12 stores.")).toBe("Built an app, used by users across 12 stores.");
+    expect(clean("Cut costs by [X%], serving 12 stores.")).toBe("Cut costs, serving 12 stores.");
+    expect(clean("Tools: [AWS] and [X]", "Tools: [AWS]")).toBe("Tools: [AWS] and");
+    expect(withoutBlanks({ b: ["[X%]", "ok"], n: null }, "")).toEqual({ b: ["ok"], n: null });
+  });
 });
