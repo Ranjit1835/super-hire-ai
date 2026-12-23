@@ -11,6 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/hooks/useCurrency";
 import { fixPrice } from "@/config/pricing";
 import { loadRazorpay, rememberGuestFix } from "@/lib/razorpay";
+import { countStep } from "@/lib/visitor-stats";
+import { PolicyNote } from "@/components/PolicyNote";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -86,6 +88,7 @@ export default function GuestFixCheckout({ open, onOpenChange, guestToken, resum
         setLoading(false);
       });
       rzp.open();
+      countStep("checkout_opened", "RESUME_FIX_GUEST");
     } catch (e) {
       toast({ title: "Payment error", description: (e as Error).message, variant: "destructive" });
       setLoading(false);
@@ -114,6 +117,7 @@ export default function GuestFixCheckout({ open, onOpenChange, guestToken, resum
           {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Lock className="h-4 w-4 mr-2" />}
           Pay {price}
         </Button>
+        <PolicyNote />
       </DialogContent>
     </Dialog>
   );

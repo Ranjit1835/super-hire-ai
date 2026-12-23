@@ -64,8 +64,8 @@ export function PriceList({ onCheckResume, initialPlan = null }: { onCheckResume
       price: pricing.INTERVIEW_PACK_5.display, action: { label: "Buy 5", run: () => buy("INTERVIEW_PACK_5") } },
   ];
   const team: Row[] = [
-    { name: "Job profile optimization", desc: "LinkedIn, Naukri and Indeed profiles rewritten by our team to match your resume. One-time.",
-      price: pricing.PROFILE_OPTIMIZATION.display, action: { label: "Get it done", run: () => buy("PROFILE_OPTIMIZATION") } },
+    { name: "Job profile optimization", desc: `${currency === "INR" ? "LinkedIn, Naukri and Indeed" : "LinkedIn and Indeed"} profiles rewritten by our team to match your resume. One-time.`,
+      price: pricing.PROFILE_OPTIMIZATION.display, action: { label: "See what's included", run: () => navigate("/linkedin-profile-makeover") } },
     { name: "Profiles + we apply for you",
       desc: `We pick relevant jobs and apply by hand: about 60 applications (${pricing.AUTO_APPLY_STARTER.display}) or about 150 (${pricing.AUTO_APPLY_PRO.display}) in 30 days.`,
       price: pricing.AUTO_APPLY_STARTER.display, per: "/ 30 days", action: { label: "Start", run: () => buy("AUTO_APPLY_STARTER") } },
@@ -81,7 +81,7 @@ export function PriceList({ onCheckResume, initialPlan = null }: { onCheckResume
       <h3 className="font-display text-3xl mt-14 mb-2">Done by our team</h3>
       <div className="border-t-2 border-foreground">{team.map((r) => <PriceRow key={r.name} row={r} />)}</div>
       <p className="text-sm text-muted-foreground mt-3">
-        Want about 150 applications? <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => buy("AUTO_APPLY_PRO")}>Choose Pro ({pricing.AUTO_APPLY_PRO.display})</button>.
+        Want about 150 applications? <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => buy("AUTO_APPLY_PRO")}>Choose the larger plan ({pricing.AUTO_APPLY_PRO.display})</button>.
         {" "}Students: <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => buy("PRO_STUDENT_MONTH")}>Student Pro ({pricing.PRO_STUDENT_MONTH.display})</button>.
       </p>
 

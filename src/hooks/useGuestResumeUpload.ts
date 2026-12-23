@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { extractTextFromPdf, hashContent } from "@/lib/pdf-parser";
 
 export const MAX_RESUME_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -67,14 +66,21 @@ export function useGuestResumeUpload() {
 
     setProcessing(true);
     try {
+      // The PDF reader is large, so it loads when someone picks a file, not with every page.
+      let reader: typeof import("@/lib/pdf-parser");
+      try {
+        reader = await import("@/lib/pdf-parser");
+      } catch {
+        throw new UploadError("network", "failed to fetch");
+      }
       let text: string;
       try {
-        text = await extractTextFromPdf(file);
+        text = await reader.extractTextFromPdf(file);
       } catch {
         throw new UploadError("unreadable", "extract text");
       }
       if (!text.trim()) throw new UploadError("unreadable", "extract text");
-      const contentHash = await hashContent(text);
+      const contentHash = await reader.hashContent(text);
 
       if (user) {
         sessionStorage.setItem("pendingResume", JSON.stringify({ resumeText: text, fileName: file.name, contentHash }));

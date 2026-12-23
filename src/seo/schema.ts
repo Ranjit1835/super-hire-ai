@@ -36,6 +36,21 @@ export function softwareApplicationJsonLd() {
   };
 }
 
+/** A done-for-you service page. Offers match the price the page and checkout show. */
+export function serviceJsonLd(s: { name: string; description: string; path: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: s.name,
+    description: s.description,
+    url: `${SITE_URL}${s.path}`,
+    provider: { "@type": "Organization", name: "HiResume", url: `${SITE_URL}/` },
+    offers: (["USD", "INR"] as const).map((c) => ({
+      "@type": "Offer", price: (PRICING[c].PROFILE_OPTIMIZATION.amount / 100).toFixed(2), priceCurrency: c,
+    })),
+  };
+}
+
 export interface ArticleMeta {
   slug: string;
   title: string;

@@ -5,9 +5,7 @@ import { Upload, Sparkles, ArrowLeft, ArrowRight, FileText, Loader2, Check, Zap,
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AnimatedGradientMesh, SparkleParticles } from "@/components/premium";
-import * as pdfjsLib from "pdfjs-dist";
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+import { extractTextFromPdf } from "@/lib/pdf-parser";
 
 function StudioPaywallPage() {
   const navigate = useNavigate();
@@ -30,18 +28,6 @@ function StudioPaywallPage() {
       });
   }, []);
 
-  const extractText = async (pdfFile: File): Promise<string> => {
-    const arrayBuffer = await pdfFile.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-    let text = "";
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const content = await page.getTextContent();
-      text += content.items.map((item: any) => item.str).join(" ") + "\n";
-    }
-    return text;
-  };
-
   const handleFile = useCallback(
     async (selectedFile: File) => {
       if (selectedFile.type !== "application/pdf") {
@@ -58,7 +44,7 @@ function StudioPaywallPage() {
       setParseStep(1);
 
       try {
-        const resumeText = await extractText(selectedFile);
+        const resumeText = await extractTextFromPdf(selectedFile);
         if (resumeText.trim().length < 50) {
           throw new Error("Could not extract enough text from this PDF");
         }

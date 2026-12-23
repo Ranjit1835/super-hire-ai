@@ -16,6 +16,7 @@ export const PUBLIC_NAV: NavLinkItem[] = [
   { href: "/ats-checker", label: "ATS Checker" },
   { href: "/build-resume", label: "Resume Builder" },
   { href: "/voice-interview", label: "AI Interview" },
+  { href: "/linkedin-profile-makeover", label: "Makeover" },
   { href: "/college-placement", label: "For Colleges" },
   { href: "/pricing", label: "Pricing" },
   { href: "/blog", label: "Blog" },
@@ -56,6 +57,8 @@ export const FOOTER_COLUMNS: { title: string; links: NavLinkItem[] }[] = [
       { href: "/build-resume", label: "Resume Builder" },
       { href: "/studio", label: "Resume Studio" },
       { href: "/voice-interview", label: "AI Voice Interview" },
+      { href: "/linkedin-profile-makeover", label: "LinkedIn makeover" },
+      { href: "/naukri-profile-optimization", label: "Naukri optimization" },
       { href: "/pricing", label: "Pricing" },
     ],
   },
@@ -68,7 +71,6 @@ export const FOOTER_COLUMNS: { title: string; links: NavLinkItem[] }[] = [
       { href: "/blog/us-resume-format", label: "US resume format" },
       { href: "/blog/uk-cv-format", label: "UK CV format" },
       { href: "/blog/uae-cv-format", label: "UAE & Gulf CV format" },
-      { href: "/leaderboard", label: "Leaderboard" },
     ],
   },
   {
@@ -76,7 +78,10 @@ export const FOOTER_COLUMNS: { title: string; links: NavLinkItem[] }[] = [
     links: [
       { href: "/about", label: "About" },
       { href: "/college-placement", label: "For Colleges" },
+      { href: "/contact", label: "Contact" },
       { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+      { href: "/refund-policy", label: "Refund policy" },
     ],
   },
 ];

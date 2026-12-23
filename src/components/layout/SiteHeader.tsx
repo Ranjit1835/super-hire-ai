@@ -123,7 +123,7 @@ export function SiteHeader({ spacer = false, variant }: { spacer?: boolean; vari
                 key={l.href}
                 to={l.href}
                 aria-current={isActive(l, location.pathname) ? "page" : undefined}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   isActive(l, location.pathname)
                     ? `text-foreground ${activeBg}`
                     : `text-muted-foreground hover:text-foreground ${hover}`
@@ -144,7 +144,7 @@ export function SiteHeader({ spacer = false, variant }: { spacer?: boolean; vari
               <>
                 <Link
                   to={authUrlFor(here)}
-                  className={`hidden sm:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground ${hover} transition-colors`}
+                  className={`hidden sm:inline-flex whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground ${hover} transition-colors`}
                 >
                   Sign in
                 </Link>
