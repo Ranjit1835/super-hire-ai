@@ -26,12 +26,14 @@ describe("resume placeholders", () => {
 });
 
 describe("resume-writing prompts", () => {
-  const read = (fn: string) => readFileSync(`supabase/functions/${fn}/index.ts`, "utf8");
+  // fix-resume keeps its prompt in a shared file; the function must still be the one using it.
+  const read = (fn: string) => readFileSync(fn === "fix-resume" ? "supabase/functions/_shared/fix-prompt.ts" : `supabase/functions/${fn}/index.ts`, "utf8");
 
   it("every prompt that writes resume text carries the no-invented-metrics rule", () => {
     for (const fn of ["fix-resume", "enhance-resume", "studio-chat", "analyze-resume"]) {
       expect(read(fn), fn).toContain("NO_INVENTED_METRICS_RULE");
     }
+    expect(readFileSync("supabase/functions/fix-resume/index.ts", "utf8")).toMatch(/system: FIX_PROMPT/);
     expect(readFileSync("supabase/functions/_shared/resume-honesty.ts", "utf8")).toMatch(/Never invent, estimate or "round up" figures/);
   });
 
