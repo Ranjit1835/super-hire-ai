@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiToolCall, isRateLimit } from "../_shared/ai.ts";
 import { FIX_PROMPT, keepRealNumbers, withoutBlanks } from "../_shared/fix-prompt.ts";
+import { compareChecks } from "../_shared/fixed-text.ts";
 import { userCanFix } from "../_shared/fix-access.ts";
 import { targetJobPrompt, type JobMatch } from "../_shared/job-match.ts";
 import { normalizeForMatch } from "../_shared/resume-checks.ts";
@@ -42,7 +43,10 @@ serve(async (req) => {
       if (!guest.fix_paid_at) return json({ error: "Payment required" }, 402);
       // Generated once and kept, so reopening the link doesn't pay for the AI again.
       // Fixes made before 2026-12-24 can hold blanks like [X%].
-      if (guest.fixed_content) return json({ fixedContent: withoutBlanks(guest.fixed_content, guest.resume_text ?? "") });
+      if (guest.fixed_content) {
+        const kept = withoutBlanks(guest.fixed_content, guest.resume_text ?? "");
+        return json({ fixedContent: kept, checks: compareChecks(guest.resume_text ?? "", kept) });
+      }
       resumeText = guest.resume_text ?? "";
       analysisResult = guest.analysis_result ?? {};
       guestId = guest.id;
@@ -162,7 +166,7 @@ serve(async (req) => {
       await admin.from("guest_analyses").update({ fixed_content: fixedContent }).eq("id", guestId);
     }
 
-    return json({ fixedContent });
+    return json({ fixedContent, checks: compareChecks(resumeText, fixedContent) });
   } catch (e) {
     console.error("fix-resume error:", e);
     return new Response(

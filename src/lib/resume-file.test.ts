@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { strToU8, zipSync } from "fflate";
-import { resumeDocx } from "./docx-write";
+import { letterDocx, resumeDocx } from "./docx-write";
 import { extractTextFromDocx } from "./docx-read";
 import { resumeFileProblem, uploadName } from "./resume-file";
 
@@ -38,6 +38,11 @@ describe("resume files", () => {
     const at = order.map((t) => text.indexOf(t));
     expect(at).not.toContain(-1);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+
+  it("a cover letter keeps its paragraphs and line breaks", async () => {
+    const text = await extractTextFromDocx(file("l.docx", letterDocx({ name: "Asha", contact: "a@x.in" }, "Dear A & B hiring team,\n\nI build APIs.\n\nKind regards,\nAsha")));
+    expect(text).toBe("Asha\na@x.in\nDear A & B hiring team,\nI build APIs.\nKind regards,\nAsha");
   });
 
   it("reads the page header and text boxes once, and skips deleted text", async () => {

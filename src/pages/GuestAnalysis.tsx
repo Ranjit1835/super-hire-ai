@@ -281,7 +281,7 @@ export default function GuestAnalysis() {
               <p className="text-sm text-muted-foreground">
                 {result.fixPaid
                   ? "Open it any time from this link."
-                  : `Every bullet rewritten for your target role, as PDF and Word. ${price} one-time, no sign-up.`}
+                  : `Every bullet rewritten for your target role, plus a cover letter. PDF and Word. ${price} one-time, no sign-up.`}
               </p>
             </div>
             <Button
@@ -385,7 +385,7 @@ export default function GuestAnalysis() {
               <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
                 {result.fixPaid
                   ? "Every issue below is already fixed in your new resume."
-                  : "Every issue fixed, every bullet rewritten, as PDF and Word, in 5 templates. One-time, no sign-up."}
+                  : "Every bullet rewritten, plus a cover letter. PDF and Word, 5 templates. One-time, no sign-up."}
               </p>
               <Button size="lg" className="w-full" onClick={openFix}>
                 <Wand2 className="h-4 w-4 mr-2" />

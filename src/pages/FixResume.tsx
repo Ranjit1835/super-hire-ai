@@ -10,6 +10,8 @@ import { ArrowLeft, Download, FileText, Briefcase, Award, Minus, Target, Pencil,
 import { motion } from "framer-motion";
 import ResumePreview, { FixedContent } from "@/components/fix-resume/ResumePreview";
 import { AnimatedGradientMesh } from "@/components/premium";
+import { CoverLetter } from "@/components/fix-resume/CoverLetter";
+import { FixChecks, type CheckChange } from "@/components/fix-resume/FixChecks";
 import { rememberGuestFix } from "@/lib/razorpay";
 import { downloadBytes } from "@/lib/download";
 
@@ -37,6 +39,7 @@ export default function FixResume() {
   const [template, setTemplate] = useState<TemplateType>("classic");
   const [editable, setEditable] = useState(false);
   const [targetJob, setTargetJob] = useState("");
+  const [checks, setChecks] = useState<CheckChange[]>([]);
 
   useEffect(() => {
     if (!isGuest) return;
@@ -57,6 +60,7 @@ export default function FixResume() {
         return;
       }
       applyFixedContent(data.fixedContent);
+      setChecks(Array.isArray(data.checks) ? data.checks : []);
     };
     setGenerating(true);
     run().catch((e) => toast({ title: "Fix generation failed", description: e.message, variant: "destructive" }))
@@ -109,6 +113,7 @@ export default function FixResume() {
       });
       if (error) throw error;
       applyFixedContent(data?.fixedContent);
+      setChecks(Array.isArray(data?.checks) ? data.checks : []);
     } catch (err: any) {
       console.error("Fix generation failed:", err);
       toast({ title: "Fix generation failed", description: err.message, variant: "destructive" });
@@ -261,6 +266,8 @@ export default function FixResume() {
         )}
         {targetJob && <p className="mb-6 text-sm text-foreground">Written for: <strong>{targetJob}</strong></p>}
 
+        <FixChecks checks={checks} />
+
         {/* Template Selection */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
           <h2 className="text-xl font-bold mb-2 text-foreground">Choose Your Template</h2>
@@ -317,6 +324,12 @@ export default function FixResume() {
             <Download className="h-4 w-4 mr-2" /> Download as Word
           </Button>
         </div>
+
+        <CoverLetter
+          source={isGuest ? { guestToken: token! } : { resumeAnalysisId: id! }}
+          sender={{ name: fixedContent.name, contact: [fixedContent.email, fixedContent.phone, ...(fixedContent.links ?? [])].filter(Boolean).join("  |  ") }}
+          targetJob={targetJob}
+        />
       </main>
     </div>
   );
