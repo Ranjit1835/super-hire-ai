@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { rememberCheck } from "@/lib/check-history";
 import { extractResumeText, hashContent, resumeFileProblem, uploadName } from "@/lib/resume-file";
 
 export type UploadFailureKind = "busy" | "unreadable" | "invalid" | "network" | "unknown";
@@ -86,7 +87,10 @@ export function useGuestResumeUpload() {
         const d = describeAnalysisError(data?.error, res.status);
         throw new UploadError(d.kind, data?.error || "");
       }
-      if (data.guestToken) navigate(`/analysis/guest/${data.guestToken}`);
+      if (data.guestToken) {
+        await rememberCheck(data.guestToken, text, contentHash, data.atsScore);
+        navigate(`/analysis/guest/${data.guestToken}`);
+      }
       else if (data.id) navigate(`/analysis/${data.id}`);
       else throw new UploadError("unknown", "");
     } catch (err) {

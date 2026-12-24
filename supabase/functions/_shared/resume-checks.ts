@@ -55,7 +55,9 @@ export function runAtsChecks(text: string): AtsCheck[] {
   const checks: AtsCheck[] = [];
 
   const email = /[\w.+-]+@[\w-]+\.[\w.]+/.test(text);
-  const phone = /(\+?\d[\d\s().-]{8,}\d)/.test(text);
+  // "2023 - 2025" has the shape of a phone number, so years come out first and 10 digits are needed.
+  const phone = (text.replace(/\b(?:19|20)\d{2}\b(?=\s*[-–—])|(?<=[-–—]\s*)\b(?:19|20)\d{2}\b/g, " ").match(/\+?\d[\d\s().-]{8,}\d/g) ?? [])
+    .some((m) => m.replace(/\D/g, "").length >= 10);
   checks.push({
     id: "contact",
     label: "Email and phone number",

@@ -36,6 +36,7 @@ beforeAll(async () => {
   await db.exec(readMigration("20261223183321_resume_analyses_restore_signed_in_save.sql"));
   await db.exec(readMigration("20261223191917_job_matches.sql"));
   await db.exec(readMigration("20261224032659_cover_letters.sql"));
+  await db.exec(readMigration("20261224100113_fix_preview.sql"));
   await db.query("INSERT INTO public.resume_analyses (user_id) VALUES ($1)", [user]);
 });
 
@@ -63,8 +64,20 @@ describe("resume_analyses writes", () => {
   });
 });
 
-describe.each(["job_matches", "cover_letters"])("%s", (table) => {
+describe.each(["job_matches", "cover_letters", "funnel_daily"])("%s", (table) => {
   it("is closed to the browser", async () => {
     await asUser(db, user, async (tx) => expect(await expectRejected(tx, `SELECT * FROM public.${table}`)).toMatch(/permission denied/));
+  });
+});
+
+describe("count_funnel_step", () => {
+  const ADD = "SELECT public.count_funnel_step('price_clicked')";
+  it("adds up per day, for the server only", async () => {
+    await asService(db, async (tx) => {
+      await tx.query(ADD);
+      await tx.query(ADD);
+      expect((await tx.query("SELECT n FROM public.funnel_daily WHERE step = 'price_clicked'")).rows).toEqual([{ n: 2 }]);
+    });
+    await asUser(db, user, async (tx) => expect(await expectRejected(tx, ADD)).toMatch(/permission denied/));
   });
 });
