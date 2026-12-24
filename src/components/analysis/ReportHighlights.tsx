@@ -4,7 +4,7 @@
 // reports made before prompt v2 don't have them.
 import { ArrowRight, CheckCircle2, Crosshair, Quote, Sparkles, ThumbsUp, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Placeholders } from "@/lib/resume-placeholders";
+import { Placeholders, hasPlaceholder } from "@/lib/resume-placeholders";
 import type { AnalysisResult, AtsCheck } from "@/lib/analysis-types";
 
 export function AnalyzedAs({ targetRole, seniority }: { targetRole?: string | null; seniority?: string | null }) {
@@ -49,7 +49,11 @@ export function BeforeAfter({ pair }: { pair?: AnalysisResult["beforeAfter"] }) 
           <p className="text-sm text-foreground leading-relaxed"><Placeholders text={pair.after} /></p>
         </div>
       </div>
-      <p className="text-xs text-muted-foreground mt-2">Text in [brackets] is a number only you know. Fill it in before you send the resume.</p>
+      <p className="text-xs text-muted-foreground mt-2">
+        {hasPlaceholder(pair.after)
+          ? "Text in [brackets] is a number only you know. Fill it in before you send the resume."
+          : "Written only from facts in your resume."}
+      </p>
     </section>
   );
 }

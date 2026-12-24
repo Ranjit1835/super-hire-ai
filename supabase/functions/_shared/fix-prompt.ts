@@ -2,6 +2,15 @@
 // defend every line in an interview, so a clearer line is worth more than a bigger one.
 import { PLACEHOLDER_PATTERN } from "./resume-honesty.ts";
 
+/** For rewrites shown or sold as finished text: the free report's samples and the paid fix. */
+export const FINISHED_TEXT_RULE = `
+REWRITES ARE FINISHED TEXT:
+- A rewrite describes the same work at the same level as the original line. "Worked on" becomes a plain verb such as "Developed", "Tested" or "Supported", not "Architected", "Led" or "Spearheaded".
+- Use only numbers, percentages, amounts, team sizes, dates and outcomes that appear in the resume. Never invent, estimate or round up a figure, and never add a scale, quality or benefit the resume doesn't state.
+- Never write a blank to fill in: no square brackets, no "[X%]", no "[number of]", no "XX". When the resume has no number, write the line well without one.
+- When a number would help, say so in fixRecommendation in plain words and name what to count, for example "Add how many stores use these reports."
+- Do not invent employers, roles, projects, tools, certifications, awards or results.`;
+
 export const FIX_PROMPT = `You rewrite resumes. You get a resume and a review of it. Write a clearer version that an applicant tracking system can read and a recruiter understands in seconds. The candidate will be asked about every line in an interview, so each line must describe the same work, at the same level, as the original.
 
 HOW TO WRITE

@@ -97,10 +97,10 @@ export function PaperHero({ dragOver, setDragOver, onDrop, onFileSelect, fileInp
                 <p className="font-display text-3xl">58<span className="text-base text-background/70">/100</span></p>
               </div>
               <p className="text-xs tracking-[0.12em] text-background/70 mb-1">REWRITTEN FOR YOU</p>
-              <p className="text-base leading-snug">Built [N] Spring Boot REST APIs for payments, handling [N] transactions a day</p>
+              <p className="text-base leading-snug">Developed REST APIs for the payments module at Acme Payments</p>
             </div>
             <figcaption className="text-xs text-muted-foreground mt-3">
-              Sample. [Brackets] are numbers only you know; we never invent them.
+              Sample. We use only facts from your resume and never invent a number.
             </figcaption>
           </figure>
         </div>

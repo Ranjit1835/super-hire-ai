@@ -14,7 +14,7 @@ export const faqs = [
   },
   {
     q: "How does the AI resume rewrite work?",
-    a: "After your free check, the Resume Fix rewrites every bullet for the role your resume targets: stronger verbs, outcomes first, and the missing keywords added where they are true. It never invents numbers; where a bullet needs one your resume doesn't have, it leaves a [bracket] for you to fill in. You get it in 5 ATS-friendly PDF templates and can edit it before downloading.",
+    a: "After your free check, the Resume Fix rewrites every bullet for the role your resume targets: clearer verbs, real numbers first, and the missing keywords added where they are true. It uses only facts from your resume and never invents a number. You can edit it, then download it as PDF (5 templates) or Word.",
   },
   {
     q: "What's included in the AI Mock Interview?",

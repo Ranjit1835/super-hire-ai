@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiToolCall, AiError } from "../_shared/ai.ts";
-import { NO_INVENTED_METRICS_RULE } from "../_shared/resume-honesty.ts";
+import { FINISHED_TEXT_RULE, keepRealNumbers, withoutBlanks } from "../_shared/fix-prompt.ts";
 import { filterMissingKeywords, quoteInResume, runAtsChecks } from "../_shared/resume-checks.ts";
 
 const corsHeaders = {
@@ -109,7 +109,7 @@ function computeDeterministicAtsScore(aiScores: Record<string, number>, textMetr
 
 // Bump when the prompt or schema changes: cached results from an older version are re-analysed
 // instead of being served (resume_score_cache is keyed by file hash only).
-const PROMPT_VERSION = "2026-11-30.v2";
+const PROMPT_VERSION = "2026-12-24.v3";
 
 const SYSTEM_PROMPT = `You are HiResume's resume reviewer: a senior recruiter who has screened thousands of resumes for companies in the US, UK, Europe, the Gulf and India, and who knows how applicant tracking systems (Workday, Greenhouse, Lever, iCIMS, Taleo) parse and keyword-match resumes.
 
@@ -143,12 +143,12 @@ Evidence rule (the most important rule in this prompt):
 strengths (2-3): what this resume genuinely does well, specific and earned. A recruiter would notice these. Never pad with generic praise ("good formatting").
 criticalIssues (3-5): the problems costing the most interviews for targetRole, worst first. Each: issue (a short headline naming the specific thing, max 12 words), whyItMatters (what the recruiter or ATS does because of it, one or two sentences), fixRecommendation (exactly what to change, in their context), exampleRewrite (when the issue is about a line: that line rewritten; otherwise "").
 warnings (2-3), optimizationOpportunities (2-3), advancedRefinements (0-2, only for resumes scoring 75+): same shape, lower impact. Never repeat an issue across lists.
-beforeAfter: pick the ONE bullet whose rewrite will make the biggest visible difference. "before" is that bullet copied exactly. "after" is the rewrite: strong specific verb, what they did, the outcome — using only facts in the resume plus [placeholders] for missing numbers.
+beforeAfter: pick the ONE bullet whose rewrite will make the biggest visible difference. "before" is that bullet copied exactly. "after" is the rewrite: accurate specific verb, what they did, with what and for whom, and the outcome if the resume gives one. Choose a bullet where the resume holds enough facts for a clearly better line.
 topPriority: one sentence, the single change that would move this resume the most, addressed to the candidate ("Lead your summary with...").
 missingHighImpactKeywords (5-12): skills/terms job descriptions for targetRole commonly require that do NOT appear anywhere in the resume. Only list ones the candidate plausibly has or can honestly learn and mention; order by importance.
 keywordEnrichmentSuggestions (3-6): concrete phrases that fit their actual experience, e.g. "REST APIs with Spring Boot" when they built Spring services but never say REST.
-rewrittenSummary: a 2-3 sentence summary for targetRole built only from facts in the resume; [placeholders] for missing figures.
-rewrittenStrongBullets (3-5): their existing bullets rewritten, impact-first.
+rewrittenSummary: a 2-3 sentence summary for targetRole built only from facts in the resume.
+rewrittenStrongBullets (3-5): their existing bullets rewritten, clearest fact or real number first.
 contextStatement: one sentence placing this resume against other applicants for targetRole at this seniority, specific to what you saw.
 recruiterPsychologyInsight: 2-3 sentences, written as the recruiter's honest inner monologue during the 6-second scan of THIS resume.
 finalVerdict: 2 sentences: where it stands for targetRole and what it would take to be shortlisted.
@@ -210,14 +210,14 @@ const AI_TOOL_SCHEMA = {
           type: "object",
           properties: {
             before: { type: "string", description: "One bullet copied exactly from the resume" },
-            after: { type: "string", description: "That bullet rewritten; only resume facts plus [placeholders]" },
+            after: { type: "string", description: "That bullet rewritten as finished text; only resume facts, no brackets" },
           },
           required: ["before", "after"],
         },
         topPriority: { type: "string" },
         contextStatement: { type: "string" },
-        rewrittenSummary: { type: "string", description: "2-3 sentences; only facts from the resume; [placeholders] for missing metrics" },
-        rewrittenStrongBullets: { type: "array", items: { type: "string" }, description: "3-5 of their bullets rewritten; only real numbers; [placeholders] like [X%] where a metric is missing" },
+        rewrittenSummary: { type: "string", description: "2-3 sentences; only facts from the resume, no brackets" },
+        rewrittenStrongBullets: { type: "array", items: { type: "string" }, description: "3-5 of their bullets rewritten; only real numbers, no brackets" },
         missingHighImpactKeywords: { type: "array", items: { type: "string" } },
         keywordEnrichmentSuggestions: { type: "array", items: { type: "string" } },
         recruiterPsychologyInsight: { type: "string" },
@@ -273,7 +273,7 @@ async function runAiAnalysis(
   // Without this the model assumes its training-time date and flags correct "Present" tenures as
   // "timeline inconsistencies" that make the candidate look dishonest.
   const today = new Date().toISOString().slice(0, 10);
-  systemPrompt += `\n${NO_INVENTED_METRICS_RULE}`;
+  systemPrompt += `\n${FINISHED_TEXT_RULE}`;
   systemPrompt += `
 
 TODAY'S DATE: ${today}. Treat "Present"/"Current" as ${today} when working out durations and years of experience. Only call dates inconsistent if the resume's own dates contradict each other (e.g. an end date before a start date, or a stated duration that disagrees with the listed dates as of today).`;
@@ -306,6 +306,10 @@ TODAY'S DATE: ${today}. Treat "Present"/"Current" as ${today} when working out d
     console.error("analyze-resume AI call failed:", e);
     throw new Error("AI analysis failed");
   }
+
+  // The samples are the buyer's preview of the fix: no blanks to fill in, and the resume's own numbers.
+  analysisResult = withoutBlanks(analysisResult, resumeText);
+  for (const key of ["beforeAfter", "rewrittenSummary", "rewrittenStrongBullets"]) analysisResult[key] = keepRealNumbers(analysisResult[key], resumeText);
 
   const clampScore = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : null);
   for (const key of ["recruiterScanScore", "keywordStrengthScore", "quantificationScore", "structureScore"] as const) {
