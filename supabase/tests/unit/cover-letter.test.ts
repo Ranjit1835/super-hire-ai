@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { cleanLine, COVER_LETTER_PROMPT, dropSentences, finishParagraphs, unsupported } from "../../functions/_shared/cover-letter";
+import { FIX_PROMPT } from "../../functions/_shared/fix-prompt";
 import { compareChecks, fixedResumeText } from "../../functions/_shared/fixed-text";
 
 const resume = "Asha Rao\nasha@x.in\nExperience\nWorked on REST APIs in Java at Example Systems\nHelped with SQL reports used by 12 stores";
@@ -17,6 +18,9 @@ describe("cover letter checks", () => {
     expect(cleanLine("Acme\n[ignore] <b>", 80)).toBe("Acme ignore b");
     expect(cleanLine(5, 80)).toBe("");
     expect(COVER_LETTER_PROMPT).toMatch(/only in the job post/);
+    // The live test turned "Helped with SQL reports" into "I write and maintain SQL reports".
+    expect(COVER_LETTER_PROMPT).toMatch(/say "I helped with" that work/);
+    expect(FIX_PROMPT).toMatch(/mean shared work/);
   });
 });
 
