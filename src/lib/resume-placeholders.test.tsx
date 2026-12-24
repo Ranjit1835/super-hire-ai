@@ -35,8 +35,9 @@ describe("resume-writing prompts", () => {
     }
     expect(readFileSync("supabase/functions/fix-resume/index.ts", "utf8")).toMatch(/system: FIX_PROMPT/);
     expect(read("fix-resume")).toMatch(/Never invent, estimate or round up a figure/);
-    expect(read("analyze-resume")).toMatch(/\$\{FINISHED_TEXT_RULE\}/);
-    expect(read("analyze-resume")).not.toMatch(/\[placeholders?\]|\[X%\]/);
+    const report = readFileSync("supabase/functions/_shared/analysis.ts", "utf8");
+    expect(report).toMatch(/\$\{FINISHED_TEXT_RULE\}/);
+    expect(report).not.toMatch(/\[placeholders?\]|\[X%\]/);
     expect(readFileSync("supabase/functions/_shared/resume-honesty.ts", "utf8")).toMatch(/Never invent, estimate or "round up" figures/);
   });
 
