@@ -12,6 +12,7 @@ import ResumePreview, { FixedContent } from "@/components/fix-resume/ResumePrevi
 import { AnimatedGradientMesh } from "@/components/premium";
 import { CoverLetter } from "@/components/fix-resume/CoverLetter";
 import { EmailLink } from "@/components/fix-resume/EmailLink";
+import { FixQuestions, type FixQuestion } from "@/components/fix-resume/FixQuestions";
 import { FixChecks, type CheckChange } from "@/components/fix-resume/FixChecks";
 import { rememberGuestFix } from "@/lib/razorpay";
 import { downloadBytes } from "@/lib/download";
@@ -41,6 +42,7 @@ export default function FixResume() {
   const [editable, setEditable] = useState(false);
   const [targetJob, setTargetJob] = useState("");
   const [checks, setChecks] = useState<CheckChange[]>([]);
+  const [questions, setQuestions] = useState<FixQuestion[]>([]);
 
   useEffect(() => {
     if (!isGuest) return;
@@ -62,6 +64,7 @@ export default function FixResume() {
       }
       applyFixedContent(data.fixedContent);
       setChecks(Array.isArray(data.checks) ? data.checks : []);
+      setQuestions(Array.isArray(data.questions) ? data.questions : []);
     };
     setGenerating(true);
     run().catch((e) => toast({ title: "Fix generation failed", description: e.message, variant: "destructive" }))
@@ -115,6 +118,7 @@ export default function FixResume() {
       if (error) throw error;
       applyFixedContent(data?.fixedContent);
       setChecks(Array.isArray(data?.checks) ? data.checks : []);
+      setQuestions(Array.isArray(data?.questions) ? data.questions : []);
     } catch (err: any) {
       console.error("Fix generation failed:", err);
       toast({ title: "Fix generation failed", description: err.message, variant: "destructive" });
@@ -269,6 +273,13 @@ export default function FixResume() {
         {targetJob && <p className="mb-6 text-sm text-foreground">Written for: <strong>{targetJob}</strong></p>}
 
         <FixChecks checks={checks} />
+
+        <FixQuestions
+          source={isGuest ? { guestToken: token! } : { resumeAnalysisId: id! }}
+          content={fixedContent}
+          questions={questions}
+          onAnswered={(fix) => { applyFixedContent(fix.fixedContent); setChecks(fix.checks); setQuestions(fix.questions); }}
+        />
 
         {/* Template Selection */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-10">

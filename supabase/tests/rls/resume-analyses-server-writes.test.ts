@@ -37,6 +37,7 @@ beforeAll(async () => {
   await db.exec(readMigration("20261223191917_job_matches.sql"));
   await db.exec(readMigration("20261224032659_cover_letters.sql"));
   await db.exec(readMigration("20261224100113_fix_preview.sql"));
+  await db.exec(readMigration("20261224110000_resume_analyses_fixed_content.sql"));
   await db.query("INSERT INTO public.resume_analyses (user_id) VALUES ($1)", [user]);
 });
 
@@ -52,6 +53,7 @@ describe("resume_analyses writes", () => {
     await asUser(db, user, async (tx) => {
       expect(await expectRejected(tx, "INSERT INTO public.resume_analyses (user_id, is_paid_fix_unlocked) VALUES ($1, true)", [user])).toMatch(/permission denied/);
       expect(await expectRejected(tx, "UPDATE public.resume_analyses SET is_paid_fix_unlocked = true WHERE user_id = $1", [user])).toMatch(/permission denied/);
+      expect(await expectRejected(tx, "INSERT INTO public.resume_analyses (user_id, fixed_content) VALUES ($1, '{}')", [user])).toMatch(/permission denied/);
     });
   });
 

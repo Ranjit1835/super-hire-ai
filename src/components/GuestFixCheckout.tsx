@@ -103,7 +103,7 @@ export default function GuestFixCheckout({ open, onOpenChange, guestToken, resum
           <DialogDescription>One-time payment. No account needed.</DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm">
-          {["Every bullet rewritten for your target role", "Missing keywords added where they're true", "Cover letter for the job, included", "Download as PDF (5 templates) and Word, editable"].map((t) => (
+          {["Every bullet rewritten for your target role", "Missing keywords added where they're true", "A few quick questions to add facts only you know", "Cover letter for the job, included", "Download as PDF (5 templates) and Word, editable"].map((t) => (
             <li key={t} className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-success shrink-0 mt-0.5" />{t}</li>
           ))}
         </ul>

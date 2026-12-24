@@ -3,6 +3,9 @@ project_id = "zhfahrrxuguagwbujkiz"
 [functions.analyze-resume]
 verify_jwt = false
 
+[functions.fix-answers]
+verify_jwt = false
+
 [functions.fix-preview]
 verify_jwt = false
 

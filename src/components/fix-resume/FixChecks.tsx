@@ -23,7 +23,7 @@ export function FixChecks({ checks }: { checks: CheckChange[] }) {
         {fixed.map((c) => <li key={c.id} className="flex gap-2 text-foreground"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden /> <span>Fixed: {c.label}</span></li>)}
         {left.map((c) => <li key={c.id} className="flex gap-2 text-foreground"><X className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden /> <span>Still open: {c.label}. <span className="text-muted-foreground">{c.detail}</span></span></li>)}
       </ul>
-      {left.length > 0 && <p className="mt-3 text-sm text-muted-foreground">We left these because only you have the facts. Use Edit to add them.</p>}
+      {left.length > 0 && <p className="mt-3 text-sm text-muted-foreground">We left these because only you have the facts.</p>}
     </section>
   );
 }

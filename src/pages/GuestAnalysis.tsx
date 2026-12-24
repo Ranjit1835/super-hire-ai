@@ -389,12 +389,12 @@ export default function GuestAnalysis() {
               <h3 className="text-xl font-bold mb-2 text-foreground">
                 {result.fixPaid
                   ? "Your fixed resume is ready"
-                  : totalIssues > 0 ? `Fix all ${totalIssues} issues for ${price}` : `Fix your resume for ${price}`}
+                  : `Your whole resume, rewritten for ${price}`}
               </h3>
               <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
                 {result.fixPaid
-                  ? "Every issue below is already fixed in your new resume."
-                  : "Every bullet rewritten, plus a cover letter. PDF and Word, 5 templates. One-time, no sign-up."}
+                  ? "Open it any time from this link."
+                  : "Every bullet rewritten, then a few quick questions to add the facts only you know. Cover letter, PDF and Word included. One-time, no sign-up."}
               </p>
               <Button size="lg" className="w-full" onClick={openFix}>
                 <Wand2 className="h-4 w-4 mr-2" />
@@ -439,7 +439,7 @@ export default function GuestAnalysis() {
           <p className="text-sm font-medium text-foreground hidden sm:block">
             {result.fixPaid
               ? "Your fixed resume is ready"
-              : totalIssues > 0 ? `${totalIssues} issues found. Fix them all in one go.` : "Get your whole resume fixed"}
+              : totalIssues > 0 ? `${totalIssues} issues found. Get your whole resume rewritten.` : "Get your whole resume fixed"}
           </p>
           <Button className="w-full sm:w-auto" onClick={openFix}>
             <Wand2 className="h-4 w-4 mr-2" />
