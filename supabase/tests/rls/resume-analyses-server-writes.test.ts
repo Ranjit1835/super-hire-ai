@@ -35,6 +35,7 @@ beforeAll(async () => {
   await db.exec(readMigration("20261223132047_resume_analyses_server_writes.sql"));
   await db.exec(readMigration("20261223183321_resume_analyses_restore_signed_in_save.sql"));
   await db.exec(readMigration("20261223191917_job_matches.sql"));
+  await db.exec(readMigration("20261224032659_cover_letters.sql"));
   await db.query("INSERT INTO public.resume_analyses (user_id) VALUES ($1)", [user]);
 });
 
@@ -62,8 +63,8 @@ describe("resume_analyses writes", () => {
   });
 });
 
-describe("job_matches", () => {
+describe.each(["job_matches", "cover_letters"])("%s", (table) => {
   it("is closed to the browser", async () => {
-    await asUser(db, user, async (tx) => expect(await expectRejected(tx, "SELECT * FROM public.job_matches")).toMatch(/permission denied/));
+    await asUser(db, user, async (tx) => expect(await expectRejected(tx, `SELECT * FROM public.${table}`)).toMatch(/permission denied/));
   });
 });

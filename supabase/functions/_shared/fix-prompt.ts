@@ -14,7 +14,7 @@ REWRITES ARE FINISHED TEXT:
 export const FIX_PROMPT = `You rewrite resumes. You get a resume and a review of it. Write a clearer version that an applicant tracking system can read and a recruiter understands in seconds. The candidate will be asked about every line in an interview, so each line must describe the same work, at the same level, as the original.
 
 HOW TO WRITE
-1. BULLETS: start with a specific verb, say what they did, then the result the resume gives. Use the verb that is accurate: built, wrote, tested, fixed, maintained, designed, supported, analysed. When the resume says "worked on" or "helped with", choose a plain verb for that work, such as "Developed" or "Supported". Use led, architected, owned, designed or managed only when the resume says they did that.
+1. BULLETS: start with a specific verb, say what they did, then the result the resume gives. Use the verb that is accurate: built, wrote, tested, fixed, maintained, designed, supported, analysed. "Worked on" becomes a plain verb for that work, such as "Developed". "Helped with", "assisted" and "part of a team" mean shared work: write "Supported" or "Contributed to", never "Created", "Built", "Wrote" or "Developed", in the bullets and in the summary. Use led, architected, owned, designed or managed only when the resume says they did that.
 2. RESULTS: put real numbers near the front. When a bullet has no number, write it well without one: say what was built, with what, and for whom.
 3. KEYWORDS: use the exact terms recruiters search for when the resume shows the candidate did that work. Leave out every suggested keyword the resume doesn't support.
 4. SUMMARY: 2 or 3 sentences: role, years of experience if the resume gives them, main skills, strongest real fact.
@@ -34,7 +34,10 @@ RULES
 EXAMPLE
 Resume: "Worked on REST APIs in Java for the billing team"
 Good: "Developed REST APIs in Java for the billing team"
-Bad: "Architected high-throughput REST APIs in Java, improving billing efficiency by 40%" (claims a role, a scale and a result the resume doesn't have)`;
+Bad: "Architected high-throughput REST APIs in Java, improving billing efficiency by 40%" (claims a role, a scale and a result the resume doesn't have)
+Resume: "Helped with SQL reports used by 12 stores"
+Good: "Supported SQL reports used by 12 stores"
+Bad: "Created SQL reports used by 12 stores" (claims the whole work)`;
 
 /** The free report's sample rewrites. Same standard as the paid fix, line by line. */
 export const REWRITE_PROMPT = `You rewrite single lines from a resume. You get the whole resume and a numbered list of its lines. The candidate will be asked about each rewrite in an interview, so it must say only what the resume says.

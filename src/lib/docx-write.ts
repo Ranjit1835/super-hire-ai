@@ -19,6 +19,16 @@ const bullet = (text: string) => para(run(text), "ListBullet");
 const titled = (title: string, right?: string) =>
   `<w:p><w:pPr><w:keepNext/><w:tabs><w:tab w:val="right" w:pos="9720"/></w:tabs><w:spacing w:before="100" w:after="0"/></w:pPr>${run(title, true)}${right ? `<w:r><w:tab/></w:r>${run(right)}` : ""}</w:p>`;
 
+/** A cover letter: blank lines separate paragraphs, single line breaks stay inside one. */
+export function letterDocx(sender: { name: string; contact: string }, text: string): Uint8Array {
+  const paragraphs = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return pack([
+    para(run(sender.name), "Title"),
+    para(run(sender.contact), "Contact"),
+    ...paragraphs.map((p) => `<w:p><w:pPr><w:spacing w:before="120" w:after="120"/></w:pPr>${p.split("\n").map((l, i) => (i ? `<w:r><w:br/></w:r>` : "") + run(l)).join("")}</w:p>`),
+  ]);
+}
+
 export function resumeDocx(c: FixedContent): Uint8Array {
   const out: string[] = [para(run(c.name), "Title"), para(run([c.email, c.phone, ...(c.links ?? [])].filter(Boolean).join("  |  ")), "Contact")];
   const section = (title: string, body: string[]) => { if (body.length) out.push(para(run(title), "Heading1"), ...body); };
@@ -28,7 +38,10 @@ export function resumeDocx(c: FixedContent): Uint8Array {
   section("Skills", c.skills.length ? [para(run(c.skills.join(", ")))] : []);
   section("Education", c.education.flatMap((e) => [titled(e.degree, e.year), ...(e.school ? [para(run(e.school))] : [])]));
   section("Certifications", (c.certifications ?? []).map(bullet));
+  return pack(out);
+}
 
+function pack(out: string[]): Uint8Array {
   const document = `${HEAD}<w:document ${W}><w:body>${out.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="1080" w:bottom="900" w:left="1080" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const style = (id: string, name: string, pPr: string, rPr = "") =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr>${pPr}</w:pPr><w:rPr>${rPr}</w:rPr></w:style>`;

@@ -556,3 +556,27 @@ export async function generateResumePdf(rawContent: ResumeContent, template: Tem
 export function downloadPdf(bytes: Uint8Array, filename: string) {
   downloadBytes(bytes, filename, "application/pdf");
 }
+
+/** The cover letter, one plain layout that matches the Classic template. */
+export async function generateLetterPdf(sender: { name: string; contact: string }, text: string): Promise<Uint8Array> {
+  const s = sanitizeDeep({ ...sender, paragraphs: text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => p.split("\n")) });
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
+  let ctx: DrawContext = { doc, page: doc.addPage([612, 792]), font, boldFont, y: 720, margin: 64, width: 612 - 128 };
+  drawTextLine(ctx, s.name, ctx.margin, 17, boldFont);
+  ctx.y -= 17;
+  for (const line of wrapText(s.contact, ctx.width, 9.5, font)) { drawTextLine(ctx, line, ctx.margin, 9.5, font, rgb(0.35, 0.35, 0.35)); ctx.y -= 13; }
+  ctx.y -= 20;
+  for (const p of s.paragraphs) {
+    for (const part of p) {
+      for (const line of wrapText(part, ctx.width, 11, font)) {
+        ctx = ensureSpace(ctx, 60);
+        drawTextLine(ctx, line, ctx.margin, 11, font);
+        ctx.y -= 16;
+      }
+    }
+    ctx.y -= 10;
+  }
+  return doc.save();
+}

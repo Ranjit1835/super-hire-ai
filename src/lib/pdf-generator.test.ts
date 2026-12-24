@@ -4,7 +4,7 @@ import { describe, it, expect } from "vitest";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-import { generateResumePdf, type TemplateType } from "./pdf-generator";
+import { generateLetterPdf, generateResumePdf, type TemplateType } from "./pdf-generator";
 
 const standardFontDataUrl = pathToFileURL(resolve("node_modules/pdfjs-dist/standard_fonts")).href + "/";
 const long = "Rebuilt the monthly billing service in Java and Spring Boot so that support staff could correct invoices without a developer, which cut open billing tickets by a third";
@@ -31,4 +31,16 @@ describe.each<TemplateType>(["classic", "modern", "executive", "minimal", "impac
     expect(text).toMatch(/projects/i);
     expect(text).toMatch(/certifications/i);
   });
+});
+
+it("a long cover letter wraps and stays on the page", async () => {
+  const text = `Dear Acme hiring team,\n\n${`${long}. `.repeat(3)}\n\n${`${long}. `.repeat(12)}\n\nKind regards,\nAsha Rao`;
+  const doc = await pdfjs.getDocument({ data: await generateLetterPdf({ name: "Asha Rao", contact: "asha@example.com  |  +91 90000 00000" }, text), standardFontDataUrl, disableFontFace: true, verbosity: 0 }).promise;
+  let all = "";
+  for (let p = 1; p <= doc.numPages; p++) for (const item of (await (await doc.getPage(p)).getTextContent()).items as { str: string; width: number; transform: number[] }[]) {
+    all += item.str + "|";
+    expect(item.transform[4] + item.width, item.str).toBeLessThanOrEqual(549);
+    expect(item.transform[5]).toBeGreaterThan(30);
+  }
+  expect(all).toMatch(/Kind regards,\|+Asha Rao/);
 });
