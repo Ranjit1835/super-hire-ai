@@ -11,6 +11,7 @@ import { motion } from "framer-motion";
 import ResumePreview, { FixedContent } from "@/components/fix-resume/ResumePreview";
 import { AnimatedGradientMesh } from "@/components/premium";
 import { CoverLetter } from "@/components/fix-resume/CoverLetter";
+import { EmailLink } from "@/components/fix-resume/EmailLink";
 import { FixChecks, type CheckChange } from "@/components/fix-resume/FixChecks";
 import { rememberGuestFix } from "@/lib/razorpay";
 import { downloadBytes } from "@/lib/download";
@@ -256,6 +257,7 @@ export default function FixResume() {
               <span className="font-semibold">Bookmark this page.</span> This link is your access to the fix you bought.
               Create a free account to keep it with your resume checks.
             </p>
+            <EmailLink token={token!} />
             <Link
               to={`/auth?returnTo=guest&guestToken=${token}`}
               className="shrink-0 px-3 py-1.5 rounded-lg border border-primary/40 text-primary font-medium hover:bg-primary/10"
