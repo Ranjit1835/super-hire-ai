@@ -10,7 +10,7 @@ export const WHAT_WE_CHECK = [
   { title: "Impact in your bullets", text: "How many bullets show a number or an outcome, which ones only list duties, and weak phrases like \"responsible for\"." },
   { title: "The 6-second recruiter scan", text: "Whether a recruiter can tell your role, level and strongest proof point at a glance, written as the recruiter's own first impression." },
   { title: "Your lines, quoted", text: "Every issue quotes the exact line from your resume it's about, so you know what to change. Nothing generic." },
-  { title: "One bullet rewritten, free", text: "We rewrite the bullet that will make the biggest difference, using only facts from your resume. Missing numbers become [placeholders] for you to fill in." },
+  { title: "One bullet rewritten, free", text: "We rewrite the bullet that will make the biggest difference, using only facts from your resume. We never invent a number." },
 ];
 
 export function Section({ title, kicker, children, band = false }: { title: string; kicker?: string; children: React.ReactNode; band?: boolean }) {

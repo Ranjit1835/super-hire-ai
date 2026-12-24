@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { scoreJobMatch, targetJobPrompt, termInResume } from "../../functions/_shared/job-match";
-import { FIX_PROMPT, keepRealNumbers, withoutBlanks } from "../../functions/_shared/fix-prompt";
+import { FIX_PROMPT, keepRealNumbers, staysWithResume, withoutBlanks } from "../../functions/_shared/fix-prompt";
 import { guestFixMail } from "../../functions/_shared/fix-mail";
 
 const resume = "Built REST APIs with Java and Node.js on K8s. Unit-testing, C++ and data pipelines.".toLowerCase();
@@ -74,5 +74,10 @@ describe("Resume Fix wording", () => {
     expect(clean("Cut costs by [X%], serving 12 stores.")).toBe("Cut costs, serving 12 stores.");
     expect(clean("Tools: [AWS] and [X]", "Tools: [AWS]")).toBe("Tools: [AWS] and");
     expect(withoutBlanks({ b: ["[X%]", "ok"], n: null }, "")).toEqual({ b: ["ok"], n: null });
+  });
+  it("spots a rewrite that names something the resume doesn't", () => {
+    const resume = "Example Systems, 2024. Worked on REST APIs in Java and Spring Boot. SQL reports used by 12 stores. B.Tech, Node.js, C++, UI/UX";
+    for (const t of ["Developed REST APIs in Java and Spring Boot", "Wrote SQL reports used by 12 stores.", "Java developer. Built Node.js and C++ tools.", "Developed a REST API at Example Systems", "UI/UX work, B.Tech"]) expect(staysWithResume(t, resume), t).toBe(true);
+    for (const t of ["Developed REST APIs in Java 17", "Tested with JUnit", "Used Docker", "Wrote reports for 20 stores", "Java developer. Used Kafka daily."]) expect(staysWithResume(t, resume), t).toBe(false);
   });
 });

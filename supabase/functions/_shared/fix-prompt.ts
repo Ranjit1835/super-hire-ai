@@ -2,6 +2,15 @@
 // defend every line in an interview, so a clearer line is worth more than a bigger one.
 import { PLACEHOLDER_PATTERN } from "./resume-honesty.ts";
 
+/** For rewrites shown or sold as finished text: the free report's samples and the paid fix. */
+export const FINISHED_TEXT_RULE = `
+REWRITES ARE FINISHED TEXT:
+- A rewrite describes the same work at the same level as the original line. "Worked on" becomes a plain verb such as "Developed", "Tested" or "Supported", not "Architected", "Led" or "Spearheaded".
+- Use only numbers, percentages, amounts, team sizes, dates and outcomes that appear in the resume. Never invent, estimate or round up a figure, and never add a scale, quality or benefit the resume doesn't state.
+- Never write a blank to fill in: no square brackets, no "[X%]", no "[number of]", no "XX". When the resume has no number, write the line well without one.
+- When a number would help, say so in fixRecommendation in plain words and name what to count, for example "Add how many stores use these reports."
+- Do not invent employers, roles, projects, tools, certifications, awards or results.`;
+
 export const FIX_PROMPT = `You rewrite resumes. You get a resume and a review of it. Write a clearer version that an applicant tracking system can read and a recruiter understands in seconds. The candidate will be asked about every line in an interview, so each line must describe the same work, at the same level, as the original.
 
 HOW TO WRITE
@@ -26,6 +35,39 @@ EXAMPLE
 Resume: "Worked on REST APIs in Java for the billing team"
 Good: "Developed REST APIs in Java for the billing team"
 Bad: "Architected high-throughput REST APIs in Java, improving billing efficiency by 40%" (claims a role, a scale and a result the resume doesn't have)`;
+
+/** The free report's sample rewrites. Same standard as the paid fix, line by line. */
+export const REWRITE_PROMPT = `You rewrite single lines from a resume. You get the whole resume and a numbered list of its lines. The candidate will be asked about each rewrite in an interview, so it must say only what the resume says.
+
+- Rewrite each numbered line as finished text: an accurate verb, then what they did, with what and for whom, taken from the line and the job or project it sits under.
+- summary: 2 or 3 sentences: role, years of experience if the resume gives them, main skills, strongest real fact.
+- bullets: 3 to 5 other bullets from the resume, rewritten the same way.
+- Keep what each number counts. "SQL reports used by 12 stores" is 12 stores, not 12 reports.
+- Name only tools, versions, products and methods that are written in the resume. If the resume says "testing", don't name a testing tool or a kind of test.
+- Add no purpose, benefit, scale or quality the resume doesn't state. Not "to support transactions", "automated", "optimized", "full-stack", "enterprise" or "custom" unless the resume says so.
+- "Worked on" becomes a plain verb such as "Developed"; "helped with" becomes "Supported". Never raise the candidate's role.
+- No square brackets or blanks. No clichés such as "proven track record" or "results-driven".
+- If a line is already clear or the resume gives nothing to improve it with, return an empty string for it.
+
+EXAMPLES
+"Worked on REST APIs in Java and Spring Boot for the billing team" -> "Developed REST APIs in Java and Spring Boot for the billing team"
+"Responsible for SQL reports used by 12 stores" -> "Wrote SQL reports used by 12 stores"
+"Helped with testing before releases" -> "Supported testing before each release"`;
+
+/** False when a rewrite names a number or a proper name (tool, version, company) the resume never mentions. */
+export function staysWithResume(text: string, resumeText: string): boolean {
+  const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9+#]/g, "");
+  const resume = squash(resumeText);
+  const numbers = new Set(resumeText.match(/\d+(?:[.,]\d+)*/g) ?? []);
+  if ((text.match(/\d+(?:[.,]\d+)*/g) ?? []).some((n) => !numbers.has(n))) return false;
+  return text.split(/(?<=[.!?])\s+/).every((sentence) =>
+    sentence.split(/[\s/,;:()]+/).filter(Boolean).every((word, i) => {
+      const w = word.replace(/^[^\w+#]+|[^\w+#]+$/g, "");
+      // A capital after the first letter (JUnit, APIs) marks a name anywhere; a leading one only mid-sentence.
+      const isName = /^.+[A-Z]/.test(w) || (i > 0 && /^[A-Z]/.test(w));
+      return !isName || resume.includes(squash(w).replace(/s$/, ""));
+    }));
+}
 
 const BLANK = PLACEHOLDER_PATTERN.source;
 

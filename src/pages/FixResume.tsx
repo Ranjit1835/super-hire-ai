@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { countUnsupportedChars } from "@/lib/pdf-text";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,8 +10,6 @@ import { ArrowLeft, Download, FileText, Briefcase, Award, Minus, Target, Pencil,
 import { motion } from "framer-motion";
 import ResumePreview, { FixedContent } from "@/components/fix-resume/ResumePreview";
 import { AnimatedGradientMesh } from "@/components/premium";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { countPlaceholders } from "@/lib/resume-placeholders";
 import { rememberGuestFix } from "@/lib/razorpay";
 import { downloadBytes } from "@/lib/download";
 
@@ -38,8 +36,6 @@ export default function FixResume() {
   const [generating, setGenerating] = useState(false);
   const [template, setTemplate] = useState<TemplateType>("classic");
   const [editable, setEditable] = useState(false);
-  // Which file they asked for, while we warn about unfilled placeholders.
-  const [confirmDownload, setConfirmDownload] = useState<FileKind | null>(null);
   const [targetJob, setTargetJob] = useState("");
 
   useEffect(() => {
@@ -150,15 +146,7 @@ export default function FixResume() {
       });
   };
 
-  // The AI leaves [placeholders] where the resume had no real number; don't let them slip into a PDF unnoticed.
-  const placeholderCount = useMemo(() => countPlaceholders(fixedContent), [fixedContent]);
-
-  const handleDownload = (kind: FileKind) => {
-    if (placeholderCount > 0) setConfirmDownload(kind);
-    else void downloadNow(kind);
-  };
-
-  const downloadNow = async (kind: FileKind) => {
+  const handleDownload = async (kind: FileKind) => {
     if (!fixedContent) return;
     const fileName = `${fixedContent.name.normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_") || "My"}_Resume`;
     try {
@@ -302,23 +290,6 @@ export default function FixResume() {
           </div>
         </motion.div>
 
-        {placeholderCount > 0 && (
-          <div role="status" className="mb-6 rounded-xl border border-warning/30 bg-warning/10 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex-1 text-sm">
-              <p className="font-semibold text-warning">
-                {placeholderCount} {placeholderCount === 1 ? "spot needs" : "spots need"} your real numbers
-              </p>
-              <p className="text-muted-foreground mt-1">
-                Where your resume didn't include a figure, we left a highlighted placeholder like <mark className="rounded px-0.5 bg-warning/25 text-warning">[X%]</mark> instead of inventing one.
-                Replace each with a number you can explain in an interview — or remove it.
-              </p>
-            </div>
-            {!editable && (
-              <Button size="sm" onClick={() => setEditable(true)} className="shrink-0"><Pencil className="h-4 w-4 mr-1" /> Fill them in</Button>
-            )}
-          </div>
-        )}
-
         {/* Preview */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <h2 className="text-xl font-bold mb-4 text-foreground">
@@ -347,21 +318,6 @@ export default function FixResume() {
           </Button>
         </div>
       </main>
-
-      <AlertDialog open={!!confirmDownload} onOpenChange={(open) => { if (!open) setConfirmDownload(null); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{placeholderCount} placeholder{placeholderCount === 1 ? " is" : "s are"} still in your resume</AlertDialogTitle>
-            <AlertDialogDescription>
-              Text like [X%] will appear in the file exactly as written. Replace it with your real figures first, or remove it.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setEditable(true)}>Fill them in</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { if (confirmDownload) void downloadNow(confirmDownload); }}>Download anyway</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

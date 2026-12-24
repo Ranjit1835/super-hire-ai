@@ -2,7 +2,7 @@
 // the upload, the keywords recruiters in that role search for, before/after bullets and the mistakes
 // we see most. Pre-rendered and in the sitemap (src/seo/routes.ts). Keep every page specific to its
 // role; a page that could be any role adds nothing for the reader or for search.
-// Bracketed numbers in "after" bullets are placeholders, the way HiResume's own rewrites show them:
+// Bracketed numbers in "after" bullets are placeholders, not text HiResume writes:
 // the reader puts in their real figure.
 
 export interface RolePage {

@@ -16,7 +16,7 @@ describe("performanceLevel", () => {
   });
 
   it("matches the thresholds analyze-resume enforces on the server", () => {
-    const fn = readFileSync("supabase/functions/analyze-resume/index.ts", "utf8");
+    const fn = readFileSync("supabase/functions/_shared/analysis.ts", "utf8");
     expect(fn).toMatch(/finalScore >= 80 \? "Strong & Market Ready"/);
     expect(fn).toMatch(/finalScore >= 65 \? "Competitive but Optimizable"/);
     expect(fn).toMatch(/finalScore >= 50 \? "Needs Strategic Improvement"/);

@@ -524,7 +524,7 @@ export default function Analysis() {
             <Card className="glass relative overflow-hidden">
               <CardContent className="py-6">
                 <p className="text-sm leading-relaxed mb-2">
-                  <Placeholders text={result.rewrittenSummary.split(". ").slice(0, 2).join(". ") + "."} />
+                  <Placeholders text={result.rewrittenSummary.split(". ").slice(0, 2).join(". ").replace(/\.?$/, ".")} />
                 </p>
                 <div className="filter blur-[6px] select-none pointer-events-none">
                   <p className="text-sm leading-relaxed text-muted-foreground">
