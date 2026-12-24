@@ -22,6 +22,8 @@ HOW TO WRITE
 
 RULES
 - Lose nothing: every job, project, certification, degree and profile link in the resume must appear in the result.
+- Keep every bullet: write one bullet for each bullet in the original, in the same job or project. Don't merge or drop any, unless two say the same thing or one says nothing about the work.
+- tech lists only the tools the resume names for that project, not the skills section.
 - Add nothing: no adjective or claim about scale, speed, quality or success that the resume doesn't state. Not "high-throughput", "scalable", "enterprise", "optimized", "reliable" or "across the organisation" unless the resume says so.
 - The result is sent to employers as it is, so it must be finished. Never write a blank to fill in: no square brackets, no "[X%]", no "[number of]", no "XX". The review may contain such blanks; never copy them.
 - Use only numbers, percentages, amounts, team sizes, dates and outcomes that appear in the resume. Never invent, estimate or round up a figure.

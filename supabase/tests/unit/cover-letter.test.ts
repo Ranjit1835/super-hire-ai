@@ -21,6 +21,8 @@ describe("cover letter checks", () => {
     // The live test turned "Helped with SQL reports" into "I write and maintain SQL reports".
     expect(COVER_LETTER_PROMPT).toMatch(/say "I helped with" that work/);
     expect(FIX_PROMPT).toMatch(/mean shared work/);
+    // A real order came back with 10 project bullets merged into 6.
+    expect(FIX_PROMPT).toMatch(/one bullet for each bullet in the original/);
   });
 });
 
