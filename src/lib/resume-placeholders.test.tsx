@@ -33,7 +33,7 @@ describe("resume-writing prompts", () => {
     for (const fn of ["enhance-resume", "studio-chat"]) {
       expect(read(fn), fn).toContain("NO_INVENTED_METRICS_RULE");
     }
-    expect(readFileSync("supabase/functions/fix-resume/index.ts", "utf8")).toMatch(/system: FIX_PROMPT/);
+    expect(readFileSync("supabase/functions/_shared/make-fix.ts", "utf8")).toMatch(/system: FIX_PROMPT/);
     expect(read("fix-resume")).toMatch(/Never invent, estimate or round up a figure/);
     const report = readFileSync("supabase/functions/_shared/analysis.ts", "utf8");
     expect(report).toMatch(/\$\{FINISHED_TEXT_RULE\}/);

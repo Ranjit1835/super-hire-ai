@@ -21,6 +21,8 @@ const COLLECT: { what: string; why: string }[] = [
     why: "To keep your account safe, stop abuse, and investigate problems." },
   { what: "Visitor counts: the page viewed, the site you came from, country, and type of device and browser. No cookies, and nothing that identifies you.",
     why: "To see which pages are useful and how people find us." },
+  { what: "Your earlier free checks: the report's link, its score, and a hash of the email in your resume. This stays in your own browser for 30 days and isn't sent to us.",
+    why: "To show you how your score changed after you edited your resume." },
   { what: "Messages you send us on WhatsApp, and the resume and profile details you share for done-for-you work.",
     why: "To answer you and do the work you asked for." },
   { what: "Resumes checked without an account (guest scans).",

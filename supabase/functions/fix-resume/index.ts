@@ -1,11 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { aiToolCall, isRateLimit } from "../_shared/ai.ts";
-import { FIX_PROMPT, keepRealNumbers, withoutBlanks } from "../_shared/fix-prompt.ts";
+import { isRateLimit } from "../_shared/ai.ts";
+import { withoutBlanks } from "../_shared/fix-prompt.ts";
 import { compareChecks } from "../_shared/fixed-text.ts";
 import { userCanFix } from "../_shared/fix-access.ts";
-import { targetJobPrompt, type JobMatch } from "../_shared/job-match.ts";
-import { normalizeForMatch } from "../_shared/resume-checks.ts";
+import type { JobMatch } from "../_shared/job-match.ts";
+import { type FixedResume, makeFix } from "../_shared/make-fix.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -32,11 +32,12 @@ serve(async (req) => {
     let analysisResult: Record<string, unknown>;
     let guestId: string | null = null;
     let matchOwner: [string, string];
+    let preview: FixedResume | null = null;
 
     if (typeof body.guestToken === "string" && UUID.test(body.guestToken)) {
       const { data: guest } = await admin
         .from("guest_analyses")
-        .select("id, resume_text, analysis_result, fix_paid_at, fixed_content")
+        .select("id, resume_text, analysis_result, fix_paid_at, fixed_content, fix_preview")
         .eq("session_token", body.guestToken)
         .maybeSingle();
       if (!guest) return json({ error: "Analysis not found" }, 404);
@@ -50,6 +51,7 @@ serve(async (req) => {
       resumeText = guest.resume_text ?? "";
       analysisResult = guest.analysis_result ?? {};
       guestId = guest.id;
+      preview = guest.fix_preview;
       matchOwner = ["guest_analysis_id", guest.id];
     } else {
       if (!authHeader) return json({ error: "Unauthorized" }, 401);
@@ -82,85 +84,20 @@ serve(async (req) => {
       .eq(matchOwner[0], matchOwner[1]).order("updated_at", { ascending: false }).limit(1).maybeSingle();
     const match = (jobMatch?.result ?? null) as JobMatch | null;
 
-    let fixedContent: any;
-    try {
-      fixedContent = await aiToolCall({
-        system: FIX_PROMPT,
-        messages: [{
-          role: "user",
-          content: `Original Resume:\n${resumeText}\n\nAnalysis Feedback:\n${JSON.stringify(analysisResult, null, 2)}\n\nGenerate an improved version.${targetJobPrompt(match)}`,
-        }],
-        toolName: "submit_fixed_resume",
-        toolDescription: "Submit the improved resume content",
-        temperature: 0.2,
-        parameters: {
-          type: "object",
-          properties: {
-            name: { type: "string" },
-            email: { type: "string" },
-            phone: { type: "string" },
-            summary: { type: "string" },
-            experience: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  title: { type: "string" },
-                  company: { type: "string" },
-                  duration: { type: "string" },
-                  bullets: { type: "array", items: { type: "string" } },
-                },
-                required: ["title", "company", "duration", "bullets"],
-              },
-            },
-            education: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  degree: { type: "string" },
-                  school: { type: "string" },
-                  year: { type: "string" },
-                },
-                required: ["degree", "school", "year"],
-              },
-            },
-            skills: { type: "array", items: { type: "string" } },
-            links: { type: "array", items: { type: "string" }, description: "Profile URLs written in the resume" },
-            projects: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  name: { type: "string" },
-                  tech: { type: "string", description: "Tools used, comma separated, or empty" },
-                  bullets: { type: "array", items: { type: "string" } },
-                },
-                required: ["name", "tech", "bullets"],
-              },
-            },
-            certifications: { type: "array", items: { type: "string" }, description: "Name, issuer and year as in the resume" },
-          },
-          required: ["name", "email", "summary", "experience", "education", "skills", "links", "projects", "certifications"],
-        },
-      });
-    } catch (e) {
-      if (isRateLimit(e)) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded" }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+    let fixedContent: FixedResume;
+    // The report already showed the start of this fix, so the buyer gets that one, unless they have since
+    // compared the resume with a job.
+    if (preview && (preview.targetJob ?? "") === (match?.jobTitle ?? "")) {
+      fixedContent = preview;
+    } else {
+      try {
+        fixedContent = await makeFix(resumeText, analysisResult, match);
+      } catch (e) {
+        if (isRateLimit(e)) return json({ error: "Rate limit exceeded" }, 429);
+        console.error("fix-resume AI call failed:", e);
+        throw new Error("AI fix generation failed");
       }
-      console.error("fix-resume AI call failed:", e);
-      throw new Error("AI fix generation failed");
     }
-
-    fixedContent = withoutBlanks(keepRealNumbers(fixedContent, resumeText), resumeText);
-    // A profile URL is only kept if the resume really has it.
-    const resumeNorm = normalizeForMatch(resumeText).replace(/\s+/g, "");
-    fixedContent.links = (Array.isArray(fixedContent.links) ? fixedContent.links : [])
-      .filter((l: unknown): l is string => typeof l === "string" && l.includes("."))
-      .filter((l: string) => resumeNorm.includes(normalizeForMatch(l).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")));
-    if (match?.jobTitle) fixedContent.targetJob = match.jobTitle;
 
     if (guestId) {
       await admin.from("guest_analyses").update({ fixed_content: fixedContent }).eq("id", guestId);

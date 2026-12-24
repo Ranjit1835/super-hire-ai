@@ -118,3 +118,12 @@ describe("bullets that lost their line breaks", () => {
     expect(bulletLines("Arjun " + "word ".repeat(80) + "2022")).toHaveLength(0);
   });
 });
+
+describe("phone number check", () => {
+  const phone = (t: string) => runAtsChecks(`a@x.in\n${t}`)[0].passed;
+  it("doesn't take a date range for a phone number", () => {
+    expect(phone("Developer, 2023 - 2025")).toBe(false);
+    expect(phone("Jan 2019 – 2021, 2022 - 2024")).toBe(false);
+  });
+  it.each(["+91 98765 43210", "98765-43210", "(555) 123-4567", "+44 20 7946 0958", "+971 50 123 4567", "+91-2087654321"])("finds %s", (n) => expect(phone(n)).toBe(true));
+});

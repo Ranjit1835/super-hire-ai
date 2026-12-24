@@ -21,7 +21,10 @@ import { fixPrice } from "@/config/pricing";
 import { Wand2 } from "lucide-react";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { countStep } from "@/lib/visitor-stats";
+import { FixPreview, fixPreviewCall } from "@/components/analysis/FixPreview";
 import { JobMatch } from "@/components/analysis/JobMatch";
+import { ScoreProgress } from "@/components/analysis/ScoreProgress";
+import { earlierScores } from "@/lib/check-history";
 
 interface GuestResult {
   atsScore: number;
@@ -178,6 +181,7 @@ export default function GuestAnalysis() {
 
   if (!result) return null;
 
+  const earlier = token ? earlierScores(token) : null;
   const level = performanceLevel(result.atsScore);
   const totalIssues = result.criticalIssuesCount + result.warningsCount + result.optimizationsCount;
   const keywords = result.missingKeywords ?? [];
@@ -196,6 +200,7 @@ export default function GuestAnalysis() {
   const openFix = () => {
     if (result.fixPaid) return navigate(`/fix/guest/${token}`);
     countStep("fix_clicked", "guest_report");
+    void fixPreviewCall({ guestToken: token, priceClicked: true }).catch(() => {});
     setCheckoutOpen(true);
   };
 
@@ -230,6 +235,8 @@ export default function GuestAnalysis() {
           </div>
         </motion.div>
 
+        {earlier && <ScoreProgress score={result.atsScore} earlier={earlier} checks={result.atsChecks} />}
+
         {/* One real finding, so signing in has something behind it */}
         {(result.topIssue || keywords.length > 0) && (
           <motion.section className="mb-10 space-y-4" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
@@ -261,7 +268,9 @@ export default function GuestAnalysis() {
           </motion.section>
         )}
 
-        <BeforeAfter pair={result.beforeAfter} />
+        {token && !result.fixPaid
+          ? <FixPreview token={token} price={price} onFix={openFix} fallback={<BeforeAfter pair={result.beforeAfter} />} />
+          : <BeforeAfter pair={result.beforeAfter} />}
 
         {token && (
           <JobMatch
