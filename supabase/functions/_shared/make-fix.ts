@@ -57,8 +57,20 @@ const FIX_SCHEMA = {
       },
     },
     certifications: { type: "array", items: { type: "string" }, description: "Name, issuer and year as in the resume" },
+    questions: {
+      type: "array",
+      description: "Up to 3 questions to the candidate, for the bullets that would gain most from a real number",
+      items: {
+        type: "object",
+        properties: {
+          bullet: { type: "string", description: "One of your bullets that has no number, copied exactly" },
+          ask: { type: "string", description: "A short, simple question they can answer with a number they'd remember, e.g. 'How many people used this app?'" },
+        },
+        required: ["bullet", "ask"],
+      },
+    },
   },
-  required: ["name", "email", "summary", "experience", "education", "skills", "links", "projects", "certifications"],
+  required: ["name", "email", "summary", "experience", "education", "skills", "links", "projects", "certifications", "questions"],
 };
 
 const list = (v: unknown) => (Array.isArray(v) ? v : []);

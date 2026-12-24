@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { isRateLimit } from "../_shared/ai.ts";
 import { withoutBlanks } from "../_shared/fix-prompt.ts";
 import { compareChecks } from "../_shared/fixed-text.ts";
+import { questionsFor } from "../_shared/fix-questions.ts";
 import { userCanFix } from "../_shared/fix-access.ts";
 import type { JobMatch } from "../_shared/job-match.ts";
 import { type FixedResume, makeFix } from "../_shared/make-fix.ts";
@@ -31,6 +32,7 @@ serve(async (req) => {
     let resumeText: string;
     let analysisResult: Record<string, unknown>;
     let guestId: string | null = null;
+    let analysisId: string | null = null;
     let matchOwner: [string, string];
     let preview: FixedResume | null = null;
 
@@ -46,7 +48,7 @@ serve(async (req) => {
       // Fixes made before 2026-12-24 can hold blanks like [X%].
       if (guest.fixed_content) {
         const kept = withoutBlanks(guest.fixed_content, guest.resume_text ?? "");
-        return json({ fixedContent: kept, checks: compareChecks(guest.resume_text ?? "", kept) });
+        return json({ fixedContent: kept, checks: compareChecks(guest.resume_text ?? "", kept), questions: questionsFor(kept) });
       }
       resumeText = guest.resume_text ?? "";
       analysisResult = guest.analysis_result ?? {};
@@ -66,13 +68,16 @@ serve(async (req) => {
       const id = body.resumeAnalysisId;
       if (typeof id !== "string" || !UUID.test(id)) return json({ error: "resumeAnalysisId required" }, 400);
       const [{ data: analysis }, { data: profile }] = await Promise.all([
-        admin.from("resume_analyses").select("resume_text, analysis_result, is_paid_fix_unlocked").eq("id", id).eq("user_id", user.id).maybeSingle(),
+        admin.from("resume_analyses").select("resume_text, analysis_result, is_paid_fix_unlocked, fixed_content").eq("id", id).eq("user_id", user.id).maybeSingle(),
         admin.from("profiles").select("plan_type, plan_expiry_date, early_bird_active, early_bird_expiry_date").eq("user_id", user.id).maybeSingle(),
       ]);
       if (!analysis) return json({ error: "Analysis not found" }, 404);
       if (!userCanFix(profile, analysis)) return json({ error: "Payment required" }, 402);
       resumeText = analysis.resume_text ?? "";
       analysisResult = analysis.analysis_result ?? {};
+      analysisId = id;
+      // Kept from last time, and still right unless they have compared the resume with another job since.
+      preview = analysis.fixed_content;
       matchOwner = ["resume_analysis_id", id];
     }
 
@@ -85,8 +90,8 @@ serve(async (req) => {
     const match = (jobMatch?.result ?? null) as JobMatch | null;
 
     let fixedContent: FixedResume;
-    // The report already showed the start of this fix, so the buyer gets that one, unless they have since
-    // compared the resume with a job.
+    // A guest's report already showed the start of this fix, so they get that one, unless they have since
+    // compared the resume with a job. A signed-in buyer gets the fix they had.
     if (preview && (preview.targetJob ?? "") === (match?.jobTitle ?? "")) {
       fixedContent = preview;
     } else {
@@ -101,9 +106,11 @@ serve(async (req) => {
 
     if (guestId) {
       await admin.from("guest_analyses").update({ fixed_content: fixedContent }).eq("id", guestId);
+    } else if (analysisId && fixedContent !== preview) {
+      await admin.from("resume_analyses").update({ fixed_content: fixedContent }).eq("id", analysisId);
     }
 
-    return json({ fixedContent, checks: compareChecks(resumeText, fixedContent) });
+    return json({ fixedContent, checks: compareChecks(resumeText, fixedContent), questions: questionsFor(fixedContent) });
   } catch (e) {
     console.error("fix-resume error:", e);
     return new Response(

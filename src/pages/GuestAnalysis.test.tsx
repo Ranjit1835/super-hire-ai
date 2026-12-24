@@ -39,7 +39,7 @@ describe("GuestAnalysis", () => {
     expect(await screen.findByText("No measurable results in your projects")).toBeInTheDocument();
     expect(screen.getByText("Docker")).toBeInTheDocument();
     expect(screen.getByText("+4 more")).toBeInTheDocument();
-    expect(screen.getByText(/^Fix all 6 issues for /)).toBeInTheDocument();
+    expect(screen.getByText(/^Your whole resume, rewritten for /)).toBeInTheDocument();
     // The paid fix is the main action everywhere; a free account is still offered.
     expect(screen.getAllByRole("button", { name: /Fix my resume: / }).length).toBeGreaterThanOrEqual(3);
   });

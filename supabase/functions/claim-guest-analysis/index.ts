@@ -70,6 +70,8 @@ serve(async (req) => {
       await admin.from("resume_analyses").update({
         is_paid_fix_unlocked: true,
         paid_fix_unlocked_at: guest.fix_paid_at,
+        // With the answers and edits they saved.
+        ...(guest.fixed_content ? { fixed_content: guest.fixed_content } : {}),
       }).eq("id", analysisId);
       await admin.from("payments").update({ user_id: user.id, resume_analysis_id: analysisId })
         .eq("guest_analysis_id", guest.id).is("user_id", null);
